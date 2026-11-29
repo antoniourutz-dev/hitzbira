@@ -170,3 +170,80 @@ body.hb-kit #app,body.hb-kit #app>:is(.bd-gaur,.bd-mapa,.catalog-screen,.learnin
 @media(max-height:500px){
  .hb-kit .hb-common-header .hb-account-pop,.hb-kit .hb-common-header .hb-streak-pop{max-height:calc(100dvh - 74px)}
 }
+
+/* UX-09.4 / BIRA FORM: first working visual slice, Gaur only.
+   Preserve all learning actions, DOM reading order and the original Bira assets. */
+.hb-kit .bd-gaur-polished{
+ --bf-plum:#5a0f3a;--bf-yellow:#ffd43b;--bf-teal:#076f69;
+ --bf-cream:#fff6e6;--bf-card:#fffdf7;--bf-line:#ead9bf;
+ --bf-ink:#3b2638;--bf-muted:#695766;--bf-green:#366b38;
+ --bf-shadow:0 3px 0 #e6d3b9,0 9px 22px #5a0f3a0b;
+ --bd-ink:var(--bf-ink);--bd-muted:var(--bf-muted);--bd-paper:var(--bf-card);
+ --bd-canvas:var(--bf-cream);--bd-line:var(--bf-line);--bd-lav:#f4e4f0;
+ --bd-acc:var(--bf-teal);--bd-sun:var(--bf-yellow);--bd-r:22px;
+}
+html[data-theme="dark"] .hb-kit .bd-gaur-polished{
+ --bf-plum:#f6c4d8;--bf-cream:#201c28;--bf-card:#28212f;--bf-line:#594457;
+ --bf-ink:#fff2e7;--bf-muted:#d5c0cb;--bf-teal:#8dded0;--bf-green:#b6e8a9;
+ --bf-shadow:0 2px 0 #16121b;--bd-lav:#3f3044;
+}
+.hb-kit .bd-gaur-polished .bd-desk-greet h1{color:var(--bf-plum);font-weight:850}
+.hb-kit .bd-gaur-polished .bd-desk-greet p{color:var(--bf-muted)}
+.hb-kit .bd-gaur-polished .bd-card:not(.bd-today){border:1.5px solid var(--bf-line);border-radius:22px;box-shadow:var(--bf-shadow)}
+.hb-kit .bd-gaur-polished .bd-card:not(.bd-today) .bd-kicker{color:var(--bf-teal)}
+.hb-kit .bd-gaur-polished .bd-card:not(.bd-today) :is(h2,h3){color:var(--bf-ink)}
+.hb-kit .bd-gaur-polished .bd-level-switch{border:1.5px solid var(--bf-line);background:var(--bf-card);box-shadow:none}
+.hb-kit .bd-gaur-polished button.bd-lvl-pill.is-on{background:var(--bf-yellow);color:#3b2638;box-shadow:0 2px 0 #c99b22}
+.hb-kit .bd-gaur-polished .bd-today{
+ display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1fr);
+ grid-template-areas:"art copy";gap:0;padding:0;
+ min-height:285px;align-items:stretch;background:var(--bf-card);
+ color:var(--bf-ink);border:2px solid var(--bf-line);
+ border-radius:26px;box-shadow:var(--bf-shadow);overflow:hidden;
+}
+.hb-kit .bd-gaur-polished .bd-today::after{display:none}
+.hb-kit .bd-gaur-polished .bd-today-body{
+ grid-area:copy;display:flex;flex-direction:column;justify-content:center;
+ align-items:flex-start;padding:clamp(16px,2vw,24px);min-width:0;gap:4px;
+}
+.hb-kit .bd-gaur-polished .bd-today .bd-kicker{
+ display:inline-block;max-width:100%;border-radius:9px;padding:6px 9px;
+ background:#5a0f3a;color:#fff6e6;font-size:.66rem;line-height:1.4;
+ letter-spacing:.035em;overflow-wrap:anywhere;
+}
+.hb-kit .bd-gaur-polished .bd-today h2{color:var(--bf-plum);font-size:clamp(1.35rem,2.1vw,2rem);line-height:1.18;margin:8px 0 2px;overflow-wrap:anywhere}
+.hb-kit .bd-gaur-polished .bd-today :is(p,.bd-es,.bd-note){color:var(--bf-muted);line-height:1.55;overflow-wrap:anywhere}
+.hb-kit .bd-gaur-polished .bd-today .bd-chip{background:var(--bf-cream);color:var(--bf-ink);border:1px solid var(--bf-line);font-weight:700}
+.hb-kit .bd-gaur-polished .bd-today-art{
+ grid-area:art;display:grid;place-items:end center;min-width:0;
+ min-height:235px;position:relative;padding:12px;
+ background:#7aab47 url("/assets/scenes/gaur-bira-form.svg") center center/cover no-repeat;
+ isolation:isolate;overflow:hidden;
+}
+.hb-kit .bd-gaur-polished .bd-today-art::after{
+ content:"";position:absolute;inset:auto 0 0;height:32%;
+ background:linear-gradient(transparent,#234d3429);pointer-events:none;z-index:-1;
+}
+.hb-kit .bd-gaur-polished .bd-today .bd-hero-halo{display:none}
+.hb-kit .bd-gaur-polished .bd-today .bd-bira-hero{display:block;width:min(100%,180px);height:auto;max-height:225px;object-fit:contain;filter:drop-shadow(0 8px 5px #26452e55)}
+.hb-kit .bd-gaur-polished .bd-today .bd-btn-main{
+ width:100%;min-height:48px;white-space:normal;justify-content:center;
+ background:var(--bf-yellow);color:#3b2638;border:1.5px solid #b58a25;
+ border-radius:14px;box-shadow:0 3px 0 #c89920;font-weight:850;
+}
+.hb-kit .bd-gaur-polished .bd-today .bd-btn-main:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 4px 0 #c89920}
+.hb-kit .bd-gaur-polished .bd-today .bd-btn-ghost{color:var(--bf-ink);border:1px solid var(--bf-line);box-shadow:none}
+.hb-kit .bd-gaur-polished :is(.bd-route-overview,.bd-account-card) .bd-btn-ghost{background:var(--bf-cream);color:var(--bf-teal);border:1.5px solid var(--bf-line)}
+.hb-kit .bd-gaur-polished .bd-world-games .bd-game-tile{border:1.5px solid var(--bf-line);border-radius:16px;background:var(--bf-card);box-shadow:0 2px 0 var(--bf-line);color:var(--bf-ink)}
+.hb-kit .bd-gaur-polished .bd-world-games .bd-game-tile:hover{border-color:var(--bf-teal);background:var(--bf-cream)}
+.hb-kit .bd-gaur-polished .bd-rev-ico{background:#dcf2e4;color:#246b52}
+.hb-kit .bd-gaur-polished :is(.bd-btn,.bd-game-tile,.bd-lvl-pill):focus-visible{outline:3px solid var(--bf-teal);outline-offset:3px}
+@media(max-width:759px){
+ .hb-kit .bd-gaur-polished .bd-today{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "copy";min-height:0}
+ .hb-kit .bd-gaur-polished .bd-today-art{min-height:0;aspect-ratio:2.5;place-items:end center;padding:6px}
+ .hb-kit .bd-gaur-polished .bd-today .bd-bira-hero{width:clamp(84px,25vw,142px);max-height:100%}
+ .hb-kit .bd-gaur-polished .bd-today-body{padding:18px 16px 20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hb-kit .bd-gaur-polished .bd-today:hover .bd-bira-hero,.hb-kit .bd-gaur-polished .bd-today .bd-btn-main:hover{transform:none}
+}
