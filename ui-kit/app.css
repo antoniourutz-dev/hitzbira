@@ -92,3 +92,32 @@ html[data-theme=dark] .hb-kit .academy-area,html[data-theme=dark] .hb-kit .acade
 .hb-kit .session-screen .answer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;white-space:normal}
 .hb-kit .session-screen .answer .hb-answer-status{font-size:.8rem;font-weight:750;white-space:nowrap;color:inherit}
 @media(max-width:540px){.hb-kit .session-screen .answer{grid-template-columns:auto minmax(0,1fr)}.hb-kit .session-screen .answer .hb-answer-status{grid-column:2;justify-self:start}}
+
+/* UX-07: lesson reading hierarchy; preserve the source text and existing illustrations. */
+.hb-kit .lesson-detail{gap:16px}
+.hb-kit .lesson-detail .lesson-position{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:-8px;color:var(--muted);font-size:.85rem}
+.hb-kit .lesson-detail .lesson-position strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.hb-kit .lesson-detail .learn-examples{grid-template-columns:1fr;gap:10px}
+.hb-kit .lesson-detail .learn-example{padding:16px 18px}
+.hb-kit .lesson-detail .learn-example p{font-size:clamp(17px,2vw,20px);line-height:1.6;overflow-wrap:anywhere}
+.hb-kit .lesson-detail .learn-rule p,.hb-kit .lesson-detail .learn-contrast p{max-width:75ch;line-height:1.7;overflow-wrap:anywhere}
+.hb-kit .lesson-detail .lesson-stepper .step-tab{min-width:0;white-space:normal}
+.hb-kit .lesson-detail .step-tab span{overflow-wrap:anywhere}
+.hb-kit .lesson-detail .learn-options .answer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}
+.hb-kit .lesson-detail .hb-answer-status{font-size:.8rem;font-weight:750;color:inherit;white-space:nowrap}
+.hb-kit .lesson-detail .lesson-step-nav{flex-wrap:wrap}
+.hb-kit .lesson-detail .lesson-step-nav button,.hb-kit .lesson-detail .learn-actions button{white-space:normal;min-height:48px;text-align:center}
+.hb-kit .lesson-detail .learn-source summary{min-height:44px;display:flex;align-items:center;gap:8px}
+.hb-kit .lesson-detail .learn-source summary::before{content:"▸";flex:none}
+.hb-kit .lesson-detail .learn-source[open] summary::before{content:"▾"}
+.hb-kit .lesson-detail .learn-source a{overflow-wrap:anywhere}
+html[data-theme="dark"] .hb-kit .lesson-detail .learn-source{background:var(--kit-paper);border-color:var(--kit-line)}
+@media(max-width:620px){
+ .hb-kit .lesson-detail .lesson-stepper{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
+ .hb-kit .lesson-detail .learn-example{padding:13px}
+ .hb-kit .lesson-detail .lesson-step-nav{position:static;padding:12px 0 0;box-shadow:none;border-width:1px 0 0;border-radius:0;background:transparent}
+ .hb-kit .lesson-detail .lesson-step-nav button{flex:1 1 120px;justify-content:center}
+ .hb-kit .lesson-detail .lesson-step-nav>span:empty{display:none}
+ .hb-kit .lesson-detail .learn-options .answer{grid-template-columns:auto minmax(0,1fr)}
+ .hb-kit .lesson-detail .hb-answer-status{grid-column:2;justify-self:start}
+}
