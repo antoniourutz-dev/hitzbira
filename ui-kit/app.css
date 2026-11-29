@@ -87,3 +87,8 @@ html[data-theme=dark] .hb-kit .academy-area,html[data-theme=dark] .hb-kit .acade
 .hb-kit .app-loading{display:flex;align-items:center;justify-content:center;gap:18px;min-height:40vh;padding:24px}.hb-kit .app-loading p{color:var(--muted);margin:6px 0}.hb-kit .app-loading img{object-fit:contain}
 .hb-kit .bd-level-switch .bd-lvl-pill{background:transparent;color:var(--bd-muted);min-height:44px;border:1px solid transparent}.hb-kit .bd-level-switch .bd-lvl-pill.is-on{background:var(--bd-acc);color:#fff;border-color:var(--bd-acc)}.hb-kit .bd-level-switch .bd-lvl-pill:not(.is-on):hover{background:var(--kit-lav);color:var(--ink)}
 #hb-login-message.connection-ok{color:var(--kit-good,#166534)}
+
+/* UX-06: practice feedback remains readable at narrow widths. */
+.hb-kit .session-screen .answer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;white-space:normal}
+.hb-kit .session-screen .answer .hb-answer-status{font-size:.8rem;font-weight:750;white-space:nowrap;color:inherit}
+@media(max-width:540px){.hb-kit .session-screen .answer{grid-template-columns:auto minmax(0,1fr)}.hb-kit .session-screen .answer .hb-answer-status{grid-column:2;justify-self:start}}
