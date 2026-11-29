@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#82cde0"/><stop offset="1" stop-color="#edf3c5"/></linearGradient>
+ <linearGradient id="ground" x2=".8" y2="1"><stop stop-color="#b7d86b"/><stop offset="1" stop-color="#4d8e59"/></linearGradient>
+ <linearGradient id="bark"><stop stop-color="#583b45"/><stop offset=".4" stop-color="#b27945"/><stop offset=".7" stop-color="#d5a05b"/><stop offset="1" stop-color="#775047"/></linearGradient>
+ <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#fff6cd"/><stop offset="1" stop-color="#e4b96c"/></linearGradient>
+ <g id="leaf"><path d="M0 0Q-21-24-1-46 25-25 0 0Z" fill="currentColor"/><path d="M0 0-1-35" stroke="#37674a" stroke-width="2" opacity=".55"/></g>
+ <g id="sprig"><path d="M0 5Q4-26 0-55" stroke="#325e41" stroke-width="4" fill="none"/><use href="#leaf" transform="translate(0 -8) rotate(-50) scale(.65)" color="#52924c"/><use href="#leaf" transform="translate(0 -22) rotate(48) scale(.75)" color="#86b94e"/><use href="#leaf" transform="translate(0 -40) rotate(-25) scale(.55)" color="#a9ce63"/></g>
+ <g id="pine"><path d="M0 24v77" stroke="#765c4c" stroke-width="12" stroke-linecap="round"/><path d="M-51 54 0-40 51 54 25 49 62 88-62 88-25 49Z" fill="#47855f"/><path d="M0-40 0 88-62 88-25 49-51 54Z" fill="#366f58"/></g>
+ <g id="shrub"><path d="M-55 15Q-66-13-40-18-38-49-11-33 2-63 28-35 64-41 65-7 81 4 62 18Z" fill="currentColor"/></g>
+</defs>
+<rect width="960" height="540" fill="url(#sky)"/>
+<circle cx="375" cy="92" r="53" fill="#ffe78a" opacity=".88"/>
+<path d="M0 151Q64 110 121 150t105-2 106 0M394 81q37-33 79-3 42-28 84 8" fill="none" stroke="#fff9df" stroke-width="14" stroke-linecap="round" opacity=".76"/>
+<path d="M0 256 115 135 211 208 325 114 425 204 533 132 682 228 812 167 960 252V540H0Z" fill="#70aeb1"/>
+<path d="M0 280 133 218 235 251 388 187 523 269 672 211 803 252 960 208V540H0Z" fill="#91ba8b"/>
+<path d="M0 306Q220 241 418 303T960 279V540H0Z" fill="#a4c276"/>
+<g opacity=".83"><use href="#pine" transform="translate(80 225) scale(.84)"/><use href="#pine" transform="translate(145 241) scale(.6)"/><use href="#pine" transform="translate(458 241) scale(.72)"/><use href="#pine" transform="translate(527 233) scale(.92)"/><use href="#pine" transform="translate(579 248) scale(.65)"/></g>
+<g transform="translate(247 263)" stroke="#694b4d" stroke-width="3" stroke-linejoin="round"><path d="M-48 4 0-32 50 4v59H-48Z" fill="#fff1d3"/><path d="m-60 5 60-46 62 46-10 8L0-25-48 14Z" fill="#c76d4e"/><path d="M-10 63V32h20v31M-35 22h16v15h-16zm54 0h16v15H19Z" fill="#557b81"/><path d="M28-21v-25h11v33" fill="#a45f48"/></g>
+<path d="M0 342Q190 282 350 340T960 302V540H0Z" fill="url(#ground)"/>
+<path d="M174 540Q147 475 288 409T392 331" fill="none" stroke="#dec28b" stroke-width="87"/><path d="M174 540Q147 475 288 409T392 331" fill="none" stroke="#f1dba1" stroke-width="62"/>
+<path d="M0 410Q64 366 134 402t124 17L195 540H0Z" fill="#78a94e"/><path d="M472 424Q540 362 663 406T960 372V540H401Z" fill="#699c52"/>
+<g fill="#4f7e49"><use href="#shrub" transform="translate(52 420)"/><use href="#shrub" transform="translate(149 395) scale(.65)"/><use href="#shrub" transform="translate(484 430) scale(.76)"/><use href="#shrub" transform="translate(578 376) scale(.65)"/></g>
+<!-- Foreground tree, letter and root layers; scene only, no UI or text. -->
+<g stroke="#583b45" stroke-width="5" stroke-linejoin="round">
+<path d="M738-30Q705 57 656 91 605 129 560 115L532 83Q620 44 657-30Z" fill="#946441"/>
+<path d="M784-35Q748 52 822 87 904 124 976 64V-30Z" fill="#a66b40"/>
+<path d="M741-25Q673 115 687 210 701 305 637 381 615 413 537 444l-20 37Q619 489 704 451 736 479 804 467 890 494 960 505V-25Z" fill="url(#bark)"/>
+<path d="M824-14Q785 101 804 165M748 36Q706 153 732 214t-13 116M891 10q-41 117-22 210t-40 192M951 127q-30 128-21 257" fill="none" stroke="#68483f" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+<path d="M773 0q-30 98-17 151m-6 170q-19 52-71 88m215-135q-4 95-51 149" fill="none" stroke="#e6b572" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+<path d="M735 345Q691 312 722 239 748 169 810 177 866 185 878 259 885 319 848 355Z" fill="#4d343c"/>
+<path d="M741 338Q713 299 739 246 762 198 810 201 850 205 864 265 873 308 844 339Z" fill="#69433b" stroke="none"/>
+<path d="M715 351q81-16 142 0l-12 24q-72 18-130-3Z" fill="#9e703d"/>
+<g transform="translate(791 304) rotate(-9)"><path d="M-48-21H38q17 0 17 19T38 17H-48Z" fill="url(#paper)"/><ellipse cx="-48" cy="-2" rx="11" ry="19" fill="#efce8c"/><path d="M-48-11q8 1 5 10t-6 5" fill="none" stroke-width="2"/><path d="M-5-22v40" stroke="#9b623c" stroke-width="7"/><path d="M-5-1q-18-21-25-10t25 10q17-22 24-11T-5-1Z" fill="none" stroke="#9b623c" stroke-width="4"/></g>
+</g>
+<path d="M653 377q33-33 62-23 20-23 42-8 27-10 53 5 35-8 61 20l-24 16q-108 0-194 29Z" fill="#a0ba4b"/><path d="M533 445q66-30 112-29 30-20 62-14l-6 24q-49 29-147 44Z" fill="#85a94a"/>
+<!-- Branch canopy and foliage, deterministic reusable shapes. -->
+<g fill="#397348"><use href="#shrub" transform="translate(35 8) scale(2.3)"/><use href="#shrub" transform="translate(210 -5) scale(1.85)"/><use href="#shrub" transform="translate(490 -18) scale(1.7)"/><use href="#shrub" transform="translate(637 8) scale(1.8)"/><use href="#shrub" transform="translate(899 0) scale(2.4)"/></g>
+<g><use href="#leaf" transform="translate(65 97) rotate(160) scale(1.1)" color="#7db34e"/><use href="#leaf" transform="translate(122 83) rotate(210)" color="#a7cb54"/><use href="#leaf" transform="translate(192 74) rotate(153)" color="#6b9d45"/><use href="#leaf" transform="translate(249 44) rotate(195)" color="#b5d45e"/><use href="#leaf" transform="translate(533 56) rotate(160) scale(1.2)" color="#80ac42"/><use href="#leaf" transform="translate(589 80) rotate(205)" color="#b3d44b"/><use href="#leaf" transform="translate(648 85) rotate(160)" color="#a9c44e"/><use href="#leaf" transform="translate(925 106) rotate(180) scale(1.3)" color="#6da34c"/><use href="#leaf" transform="translate(871 73) rotate(215)" color="#b5d55d"/></g>
+<g fill="#517e49"><use href="#shrub" transform="translate(22 512) scale(1.5)"/><use href="#shrub" transform="translate(115 531) scale(1.2)"/><use href="#shrub" transform="translate(872 517) scale(1.65)"/></g>
+<g><use href="#sprig" transform="translate(24 530) scale(1.8) rotate(-12)"/><use href="#sprig" transform="translate(89 540) scale(1.3) rotate(25)"/><use href="#sprig" transform="translate(921 540) scale(2) rotate(18)"/><use href="#sprig" transform="translate(864 540) scale(1.3) rotate(-30)"/><use href="#sprig" transform="translate(548 514) scale(.9)"/></g>
+<g stroke="#624d50" stroke-width="3"><path d="M590 520q10-28 38-29 27 4 38 29Z" fill="#a5a09a"/><path d="M614 498 632 519" stroke="#d8c9b2"/><path d="M94 540q18-37 57-30 24 6 35 30Z" fill="#9e9d91"/></g>
+<g fill="#fff0a6"><circle cx="288" cy="385" r="5"/><circle cx="494" cy="362" r="4"/><circle cx="634" cy="357" r="5"/><circle cx="345" cy="160" r="3"/><circle cx="510" cy="130" r="4"/></g>
+</svg>

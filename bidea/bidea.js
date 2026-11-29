@@ -238,11 +238,11 @@ function homeModules(){
   ["context","Irakurketa","Irakurri eta erabaki","HBBidea.startWorldGame('context')"],
   ["verbs","Aditzak","Aditzen erronka","HBBidea.startWorldGame('verbs')"]
  ];
- return '<section class="hb-form-modules" aria-labelledby="hb-form-modules-title"><h2 id="hb-form-modules-title">Ikasi eta praktikatu</h2><div class="hb-form-module-grid">'+modules.map(([kind,title,desc,action])=>'<button type="button" class="hb-form-module hb-form-'+kind+'" onclick="'+action+'">'+gameArt(kind).replace('class="bd-game-art"','class="hb-form-module-art"')+'<span class="hb-form-module-copy"><strong>'+title+'</strong><small>'+desc+'</small></span>'+svg("arrow")+'</button>').join("")+'</div></section>';
+ return '<section class="hb-form-modules" aria-labelledby="hb-form-modules-title"><h2 id="hb-form-modules-title">Ikasi eta praktikatu</h2><div class="hb-form-module-grid">'+modules.map(([kind,title,desc,action])=>'<button type="button" class="hb-form-module hb-form-'+kind+'" onclick="'+action+'">'+'<img class="hb-form-module-art" src="/assets/bira-form/'+kind+'.svg" alt="" width="160" height="112" decoding="async">'+'<span class="hb-form-module-copy"><strong>'+title+'</strong><small>'+desc+'</small></span>'+svg("arrow")+'</button>').join("")+'</div></section>';
 }
 function homeHeroArt(family,n){
- const id="HB-EP-"+family+"-0"+n;
- return '<div class="bd-today-art hb-form-art" aria-hidden="true"><img class="hb-form-scene" src="/assets/scenes/'+id+'.svg" alt="" width="960" height="420" fetchpriority="high" decoding="async">'+bira("curious","bd-bira-hero")+'</div>';
+ const id="HB-EP-"+family+"-0"+n,featured=family==="FOREST"&&n===1,src=featured?"/assets/bira-form/enborreko-mezua.svg":"/assets/scenes/"+id+".svg";
+ return '<div class="bd-today-art hb-form-art" aria-hidden="true"><img class="hb-form-scene" src="'+src+'" alt="" width="960" height="'+(featured?540:420)+'" fetchpriority="high" decoding="async">'+bira("curious","bd-bira-hero")+'</div>';
 }
 function gaur(){applyLevel();if(!S.level)return `<div class="bd-gaur bd-gaur-first">${onboarding()}</div>`;
  if(guestLimited())return `<div class="bd-gaur bd-gaur-polished hb-form-home"><div class="bd-desk-greet"><div><h1>Ongi etorri!</h1><p>${esc(forestTitle())} · Gonbidatua</p></div></div>${episodeCard()}${homeModules()}<div class="bd-gaur-top"><div class="bd-col">${dueRecallHtml()}${worldGamesHtml()}</div><div class="bd-col bd-side">${adventureOverview()}${collectionHtml()}${guestAccessCard()}</div></div>${forestMissionsHtml()}</div>`;
