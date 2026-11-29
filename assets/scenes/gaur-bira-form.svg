@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+<title>HITZBIRA · Euskal paisaia</title>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#53bfdc"/><stop offset="1" stop-color="#e9f8df"/></linearGradient>
+<linearGradient id="grass" x2=".1" y2="1"><stop stop-color="#c4dc47"/><stop offset="1" stop-color="#73a72e"/></linearGradient>
+<linearGradient id="bark" x2="1" y2=".15"><stop stop-color="#512c30"/><stop offset=".55" stop-color="#87513a"/><stop offset="1" stop-color="#c38a47"/></linearGradient>
+<linearGradient id="path" x2="0" y2="1"><stop stop-color="#fff1c1"/><stop offset="1" stop-color="#e2b575"/></linearGradient>
+<g id="leaf"><path d="M0 8Q-12-10 8-24Q27-16 23-1Q14 14 0 8Z" fill="currentColor"/><path d="M1 6 13-14" stroke="#e6f18c" stroke-opacity=".44" stroke-width="2" fill="none"/></g>
+<g id="tree"><path d="M-13 4-22 111H24L13 4Z" fill="url(#bark)" stroke="#573035" stroke-width="4"/><path d="M0 75-18 45M5 54 27 26" fill="none" stroke="#9e6c42" stroke-width="8" stroke-linecap="round"/><path d="M-67 20Q-79-17-48-33Q-53-62-13-65Q7-86 39-58Q72-57 72-26Q100-6 69 24Q45 44 20 29Q-1 48-27 29Q-53 40-67 20Z" fill="#25774d" stroke="#205b45" stroke-width="4"/><path d="M-62-7Q-55-35-31-32Q-33-58-4-55Q15-70 35-42Q63-44 66-18Q43-1 22-11Q-9 9-29-5Z" fill="#75a933"/><path d="M-41-29Q-17-53 3-43Q11-60 31-39Q45-36 45-24Q12-17-10-27Z" fill="#afd043"/></g>
+<g id="cloud" fill="#fff8e7"><path d="M0 31Q-4 13 19 13Q22-9 47 0Q69-12 82 10Q105 10 108 31Z"/></g>
+<g id="bush"><path d="M0 38Q-7 9 16 8Q21-13 47-3Q70-17 86 10Q117 5 119 38Z" fill="#347c42" stroke="#235d44" stroke-width="3"/><path d="M8 22Q14 7 30 13Q38-7 57 8Q75-2 91 16Q104 14 111 25Q69 15 43 29Z" fill="#91bc39"/></g>
+<g id="rock"><path d="M0 45 12 12 40 0 71 15 88 45Z" fill="#7b8490" stroke="#455967" stroke-width="3"/><path d="M12 12 40 0 71 15 45 24 27 19Z" fill="#b5c2bc"/><path d="M45 24 71 15 88 45 55 45Z" fill="#5e6e7b"/><path d="M5 31 14 12 40 0 53 7 34 12 19 25Z" fill="#91b846"/></g>
+</defs>
+<rect width="960" height="540" fill="url(#sky)"/>
+<use href="#cloud" transform="translate(119 54) scale(1.25)"/><use href="#cloud" transform="translate(661 35) scale(.84)"/><use href="#cloud" transform="translate(780 107) scale(.52)"/>
+<path d="M0 225 145 118 231 180 359 52 408 78 465 156 511 125 657 216 790 113 960 225V360H0Z" fill="#6fabc0"/>
+<path d="m231 180 128-128 49 26 57 78-71-38-25 9-12-32-50 43Z" fill="#d8e8e5"/>
+<path d="m359 52 39 37 67 67-71-38-35 15-2-38Z" fill="#a2c8d0"/>
+<path d="M0 228Q112 184 230 234T471 204T696 220T960 188V360H0Z" fill="#639b79"/>
+<path d="M0 258Q146 190 290 269T542 243Q735 167 960 246V540H0Z" fill="#93ba48"/>
+<path d="M0 309Q230 218 416 314Q635 269 960 271V540H0Z" fill="url(#grass)"/>
+<path d="M0 414Q163 339 357 391Q550 446 720 350Q840 315 960 337V540H0Z" fill="#6fa033"/>
+<path d="M960 263Q825 274 768 317Q699 359 744 394Q785 428 624 461Q514 486 486 540H960Z" fill="#4b9a8b"/>
+<path d="M960 280Q824 293 791 327Q742 358 780 387Q846 440 664 478Q571 500 557 540H960Z" fill="#74cbd0"/>
+<path d="M960 306Q839 316 822 342M838 423Q798 448 733 457M692 505 627 526" fill="none" stroke="#e6f9e7" stroke-width="9" stroke-linecap="round"/>
+<path d="M550 540Q388 469 430 409Q455 375 535 344Q568 327 570 298Q577 267 625 242" fill="none" stroke="#b68b4c" stroke-width="78" stroke-linecap="round"/>
+<path d="M550 540Q388 469 430 409Q455 375 535 344Q568 327 570 298Q577 267 625 242" fill="none" stroke="url(#path)" stroke-width="68" stroke-linecap="round"/>
+<g transform="translate(616 182) scale(.87)" stroke="#6e3c35" stroke-linejoin="round" stroke-width="4">
+<path d="M0 53 78-6 165 51V123H0Z" fill="#fff2d5"/><path d="M-12 54 78-16 180 48 171 63 78 6-5 66Z" fill="#e46d38"/><path d="M78-16 171 48 180 48 91-19Z" fill="#a84d36"/><path d="M0 79H165M78 10V78M30 46V79M127 42V79" stroke="#a75a3d" stroke-width="7"/><rect x="66" y="85" width="30" height="38" rx="12" fill="#8a5036"/><rect x="16" y="87" width="28" height="26" rx="3" fill="#378e99"/><rect x="122" y="87" width="28" height="26" rx="3" fill="#378e99"/><rect x="60" y="37" width="36" height="32" rx="3" fill="#4b9ba3"/><path d="M78 37V69M60 53H96M30 87v26m107-26v26" stroke="#fbe7bd" stroke-width="3"/></g>
+<g opacity=".95"><use href="#tree" transform="translate(44 256) scale(.85)"/><use href="#tree" transform="translate(164 220) scale(.69)"/><use href="#tree" transform="translate(260 245) scale(.58)"/><use href="#tree" transform="translate(852 220) scale(.67)"/><use href="#tree" transform="translate(934 217) scale(.96)"/></g>
+<use href="#bush" transform="translate(68 340) scale(1.1)"/><use href="#bush" transform="translate(226 310) scale(.8)"/><use href="#bush" transform="translate(650 326) scale(.7)"/>
+<path d="M33 540Q75 380 62 276Q63 179 9 91L0 0H190Q162 120 145 224Q136 349 195 540Z" fill="url(#bark)" stroke="#59312f" stroke-width="6"/>
+<path d="M89 507Q115 380 99 273Q101 178 69 102M142 513Q119 414 128 326" fill="none" stroke="#d2a164" stroke-opacity=".65" stroke-width="12" stroke-linecap="round"/>
+<path d="M96 195Q165 152 235 51M100 104Q148 89 162 0" fill="none" stroke="#6d4031" stroke-width="45" stroke-linecap="round"/>
+<path d="M0 0H960V50Q914 109 864 74Q815 117 767 62Q701 90 657 50Q595 91 541 45Q465 85 416 44Q361 102 306 63Q239 111 184 62Q111 128 54 79L0 96Z" fill="#235f43"/>
+<path d="M0 0H960V28Q921 63 877 38Q830 79 783 34Q735 67 693 30Q646 66 587 24Q530 61 479 25Q423 78 368 29Q315 64 258 25Q193 77 147 30Q83 66 32 39L0 51Z" fill="#689e32"/>
+<g color="#afd043"><use href="#leaf" transform="translate(224 69) rotate(-25) scale(1.1)"/><use href="#leaf" transform="translate(348 45) rotate(32)"/><use href="#leaf" transform="translate(569 55) rotate(-28)"/><use href="#leaf" transform="translate(770 62) rotate(48)"/><use href="#leaf" transform="translate(875 70) rotate(-22)"/></g>
+<path d="M252 50 291 61 520 379 424 355Z" fill="#fff4a5" opacity=".18"/>
+<path d="M0 480Q104 414 220 487Q344 435 424 540H0Z" fill="#498a39"/>
+<use href="#rock" transform="translate(36 466) scale(1.55)"/><use href="#rock" transform="translate(834 452) scale(1.45)"/><use href="#rock" transform="translate(713 406) scale(.55)"/>
+<use href="#bush" transform="translate(-12 480) scale(1.4)"/><use href="#bush" transform="translate(852 488) scale(1.25)"/>
+<g fill="#ffce3b" stroke="#7a6931" stroke-width="1.5"><circle cx="186" cy="484" r="6"/><circle cx="208" cy="501" r="5"/><circle cx="346" cy="469" r="5"/><circle cx="799" cy="444" r="5"/></g>
+<g color="#a5c942"><use href="#leaf" transform="translate(192 539) rotate(-40) scale(1.5)"/><use href="#leaf" transform="translate(228 540) rotate(20) scale(1.4)"/><use href="#leaf" transform="translate(849 539) rotate(12) scale(1.45)"/><use href="#leaf" transform="translate(875 540) rotate(50) scale(1.1)"/></g>
+</svg>
