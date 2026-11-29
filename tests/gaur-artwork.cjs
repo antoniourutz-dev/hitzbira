@@ -9,7 +9,8 @@ for(const family of ['FOREST','SHELTER','MIRROR','CAUSE'])for(let n=1;n<=5;n++){
  const id=`HB-EP-${family}-0${n}`,html=context.adventureArtwork(id);
  assert.ok(html.includes(`/assets/scenes/${id}.svg`));
  assert.ok(fs.existsSync(require('node:path').join(__dirname,'../assets/scenes',id+'.svg')));
- assert.ok(html.includes('width="960" height="420"')&&html.includes('fetchpriority="high"'));
+ assert.ok(html.includes('fetchpriority="high"'));
+ if(id==="HB-EP-FOREST-01")assert.ok(html.includes("<picture>")&&html.includes("1280.webp")&&html.includes("768.webp"));
  assert.ok(!/<button|<h[1-6]|<svg/.test(html));
 }
 assert.ok(context.adventureArtwork('../../bad').includes('/assets/scenes/gaur-bira-form.svg'));
@@ -22,7 +23,7 @@ vm.runInNewContext(read('sw.js'),swctx);
  let pending;handlers.install({waitUntil(p){pending=p}});await pending;
  handlers.activate({waitUntil(p){pending=p}});await pending;
  assert.ok(!names.has(old)&&names.has('unrelated-cache'));
- for(const p of ['/','/bidea/bidea.js','/ui-kit/app.css','/assets/scenes/gaur-bira-form.svg','/assets/bira/bira_02_jakin-mina_v02.svg',...['FOREST','SHELTER','MIRROR','CAUSE'].flatMap(f=>Array.from({length:5},(_,i)=>`/assets/scenes/HB-EP-${f}-0${i+1}.svg`))]){
+ for(const p of ['/','/bidea/bidea.js','/ui-kit/app.css','/assets/scenes/gaur-bira-form.svg','/assets/scenes/gaur-forest-v1-768.webp','/assets/scenes/gaur-forest-v1-1280.webp','/assets/bira/bira_02_jakin-mina_v02.svg',...['FOREST','SHELTER','MIRROR','CAUSE'].flatMap(f=>Array.from({length:5},(_,i)=>`/assets/scenes/HB-EP-${f}-0${i+1}.svg`))]){
   let response;handlers.fetch({request:{url:'https://test.invalid'+p,method:'GET'},respondWith(r){response=r}});
   assert.ok(response,p+' intercepted');assert.ok((await response).ok,p+' available offline');
  }

@@ -269,3 +269,15 @@ html[data-theme="dark"] .hb-kit .bd-gaur-polished{
  .hb-kit .bd-gaur-polished .bd-today:has(.bd-adventure-art){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"art copy"}
  .hb-kit .bd-gaur-polished .bd-today .bd-adventure-art{aspect-ratio:auto;min-height:250px}
 }
+
+/* Finished forest background; keep the character and all actions independent. */
+.hb-kit .bd-gaur-polished .bd-today:has(.bd-forest-art){border-width:1px;border-radius:22px;box-shadow:0 8px 28px #30234c0b;flex:none}
+.hb-kit .bd-gaur-polished .bd-today .bd-forest-art{aspect-ratio:16/9;background:#4d7048}
+.hb-kit .bd-gaur-polished .bd-forest-art .bd-adventure-scene{object-fit:cover;object-position:center 58%}
+.hb-kit .bd-gaur-polished .bd-today .bd-forest-art .bd-bira-hero{left:12%;bottom:6%;width:25%;filter:drop-shadow(0 5px 3px #162b3b50)}
+.hb-kit .bd-gaur-polished .bd-today:has(.bd-forest-art) .bd-today-body{gap:6px;padding:20px 24px 24px}
+.hb-kit .bd-gaur-polished .bd-today:has(.bd-forest-art) h2{margin:4px 0;font-size:clamp(1.5rem,2.5vw,2rem)}
+.hb-kit .bd-gaur-polished .bd-today:has(.bd-forest-art) .bd-today-body>p{margin:4px 0}
+.hb-kit .bd-gaur-polished .bd-today:has(.bd-forest-art) .bd-btn-main{margin-top:8px}
+.hb-kit .bd-gaur-polished .bd-world-games .bd-playroom-scene{display:none}
+@media(max-width:759px){.hb-kit .bd-gaur-polished .bd-today:has(.bd-forest-art) .bd-today-body{padding:18px 16px 20px}}

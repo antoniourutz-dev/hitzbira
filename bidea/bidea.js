@@ -830,6 +830,7 @@ function worldMissionHtml(){
 function resumeLabel(){const d=activeDraft();if(!d)return "";const phase=({gogoratu:"Gogoratu",intro:"Eszena",play:"Erronka",altxorra:"Altxorra"})[d.phase];return phase?"<p class=\"bd-note\">Gordetako urratsa: "+esc(phase)+(d.phase==="play"&&d.segment==="story"?" · "+Math.min(d.pos+1,7)+"/7":"")+"</p>":""}
 /* Existing narrative assets only: replace these with approved production art when recovered. */
 function adventureArtwork(id){
+ if(id==="HB-EP-FOREST-01")return '<div class="bd-today-art bd-adventure-art bd-forest-art" aria-hidden="true" data-scene-id="HB-EP-FOREST-01"><picture><source type="image/webp" srcset="/assets/scenes/gaur-forest-v1-768.webp 768w, /assets/scenes/gaur-forest-v1-1280.webp 1280w" sizes="(max-width: 759px) 100vw, 720px"><img class="bd-adventure-scene" src="/assets/scenes/HB-EP-FOREST-01.svg" alt="" width="1536" height="1024" fetchpriority="high" decoding="async" onerror="this.hidden=true"></picture>'+bira("curious","bd-bira-hero")+'</div>';
  const scene=/^HB-EP-(FOREST|SHELTER|MIRROR|CAUSE)-0[1-5]$/.test(id)?id:"gaur-bira-form";
  return '<div class="bd-today-art bd-adventure-art" aria-hidden="true" data-scene-id="'+scene+'"><img class="bd-adventure-scene" src="/assets/scenes/'+scene+'.svg" alt="" width="960" height="420" decoding="async" fetchpriority="high" onerror="this.hidden=true">'+bira("curious","bd-bira-hero")+'</div>';
 }
