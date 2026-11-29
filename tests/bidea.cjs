@@ -231,14 +231,16 @@ check('writeCheckList avoids -ra and -an false positives',(()=>{const r=Object.f
  check('Gaur offers optional vocabulary and connector games after discovering treasures',w.HBBidea.gaur().includes('Hitzak lotu')&&w.HBBidea.bidea().includes('Loturen erronka'));
  for(let n=4;n<=5;n++){
   w.HBBidea.startEpisode();w.HBBidea.begin();
-  check('next narrative episode includes a bounded complex writing task',w.HBBidea._player().L.n===n&&w.HBBidea._player().queue.length===8);
+  check('next narrative episode includes bounded writing and final transfer',w.HBBidea._player().L.n===n&&w.HBBidea._player().queue.length===(n===5?9:8));
   w.HBBidea.begin();
   for(let i=0;i<6;i++){const it=w.HBBidea._player().queue[i].item;if(it.t==='mc')w.HBBidea.sel(it.a[0]);else w.HBBidea.typed(it.a[0]);w.HBBidea.check();w.HBBidea.next()}
   w.HBBidea.typed('Hodia buxatuta zegoen. Beraz, garbitu egin dugu.');w.HBBidea.check();
   check('missing required cause form prompts a rewrite rather than a grammar penalty',w.HBBidea._player().state.writeAssessment.status==='task'&&!w.HBBidea._player().state.checked);
   w.HBBidea.typed(w.HBBidea._player().queue[6].item.model);w.HBBidea.check();
   check('written production is neutral and not automatically certified',w.HBBidea._player().state.neutral);
-  w.HBBidea.next();w.HBBidea.typed(w.HBBidea._player().queue[7].item.model);w.HBBidea.check();w.HBBidea.next();w.HBBidea.finishEpisode();
+  w.HBBidea.next();
+  while(w.HBBidea._player().phase==='play'){const p=w.HBBidea._player();w.HBBidea.typed(p.queue[p.pos].item.model);w.HBBidea.check();w.HBBidea.next()}
+  w.HBBidea.finishEpisode();
   if(n===5)check('mission ends with resolved story and optional game, not a nonexistent episode',els.get('bd-player').innerHTML.includes('Misterioa argituta!')&&els.get('bd-player').innerHTML.includes('Jolastokira')&&!els.get('bd-player').innerHTML.includes('startEpisode(6)'));
   w.HBBidea.close(true);
  }
@@ -434,3 +436,4 @@ check('writeCheckList avoids -ra and -an false positives',(()=>{const r=Object.f
  check('responsive CSS covers mobile tables, tablet (760px), and desktop workspace (960px/1024px)',bcss.includes('.bd-table{min-width:0}')&&bcss.includes('@media (min-width:760px)')&&bcss.includes('@media (min-width:960px)')&&bcss.includes('@media (min-width:1024px)'));
 })();
 console.log(n+' checks passed (bidea)');
+

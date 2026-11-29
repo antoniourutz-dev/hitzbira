@@ -836,3 +836,10 @@ html[data-theme=dark] body[data-hb-level=a1a2] :is(button.bd-chip-btn.is-on,.bd-
 html[data-theme=dark] body[data-hb-level=a1a2] .bd-node.is-done button.bd-dot{color:#30234c}
 
 .bd-placement-results{display:grid;gap:8px;text-align:left;width:100%;max-width:440px;margin:12px auto}.bd-placement-results>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:11px 14px;background:var(--bd-paper);border:1px solid var(--bd-line);border-radius:12px}.bd-placement-results span{color:var(--bd-muted);font-size:.86rem}.bd-placement-results .is-match{color:var(--bd-ink);font-weight:700}#bd-player[data-mode="test"] .bd-end{justify-content:flex-start;padding-top:24px;padding-bottom:20px}#bd-player[data-mode="test"] .bd-end .bd-bira-lg{width:88px}
+
+/* Uraren misterioa: optional narrative decisions share the existing player. */
+.bd-cause-choice{margin:1.25rem 0;padding:1rem;border:1px solid var(--kit-line,#d8d4e3);border-radius:1rem;background:var(--kit-paper,#fff)}
+.bd-cause-choice h2{font-size:1.125rem;margin:0 0 .5rem}
+.bd-cause-choice-options{display:grid;gap:.75rem;margin:1rem 0}
+.bd-cause-choice-options .bd-opt{min-height:44px;font-size:1rem;text-align:left}
+.bd-cause-choice-options [aria-pressed="true"]{outline:2px solid var(--kit-brand,#5b3cc4);outline-offset:2px}
