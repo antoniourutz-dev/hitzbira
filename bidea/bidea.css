@@ -836,3 +836,42 @@ html[data-theme=dark] body[data-hb-level=a1a2] :is(button.bd-chip-btn.is-on,.bd-
 html[data-theme=dark] body[data-hb-level=a1a2] .bd-node.is-done button.bd-dot{color:#30234c}
 
 .bd-placement-results{display:grid;gap:8px;text-align:left;width:100%;max-width:440px;margin:12px auto}.bd-placement-results>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:11px 14px;background:var(--bd-paper);border:1px solid var(--bd-line);border-radius:12px}.bd-placement-results span{color:var(--bd-muted);font-size:.86rem}.bd-placement-results .is-match{color:var(--bd-ink);font-weight:700}#bd-player[data-mode="test"] .bd-end{justify-content:flex-start;padding-top:24px;padding-bottom:20px}#bd-player[data-mode="test"] .bd-end .bd-bira-lg{width:88px}
+
+/* HB-UI-001 BIRA FORM / increment 1. Existing scenes are provisional artwork.
+   Deliberately scoped: no change to player, catalog, shell or data contracts. */
+.hb-kit .hb-form-home{--form-ink:#30203c;--form-brand:#3b2054;--form-surface:#fffcf5;--form-line:#e5d9c9;--form-yellow:#ffd84d;--form-shadow:#e7a01e;--form-violet:#e5d8f3;--form-green:#cdeDB7;--form-blue:#c8eaf6;--form-peach:#ffd9c4;--form-gap:clamp(14px,2.1vw,24px);--form-radius:24px;display:grid;gap:var(--form-gap);min-width:0}
+.hb-kit .hb-form-home .bd-desk-greet h1{font-size:clamp(1.65rem,3vw,2.3rem);font-weight:850}
+.hb-kit .hb-form-home>.bd-today{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"art copy";padding:0;gap:0;min-height:320px;align-items:stretch;border:1px solid var(--form-line);border-radius:var(--form-radius);background:var(--form-surface);color:var(--form-ink);box-shadow:0 10px 30px #3b205414;overflow:hidden}
+.hb-kit .hb-form-home>.bd-today::after{display:none}
+.hb-kit .hb-form-home>.bd-today .bd-today-body{grid-area:copy;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;gap:8px}
+.hb-kit .hb-form-home>.bd-today h2{font-size:clamp(1.8rem,3.5vw,2.75rem);line-height:1.13;color:var(--form-ink);margin:0;overflow-wrap:anywhere}
+.hb-kit .hb-form-home>.bd-today .bd-kicker,.hb-kit .hb-form-home>.bd-today p,.hb-kit .hb-form-home>.bd-today .bd-note,.hb-kit .hb-form-home>.bd-today .bd-chip{color:var(--form-ink)}
+.hb-kit .hb-form-home>.bd-today .bd-chip{background:#e5d8f3;color:#30203c}
+.hb-kit .hb-form-home>.bd-today .bd-btn-main{background:var(--form-yellow);color:#30203c;box-shadow:0 4px 0 var(--form-shadow);min-height:48px;max-width:100%;white-space:normal}
+.hb-kit .hb-form-home>.bd-today .bd-today-art{grid-area:art;display:grid;position:relative;min-width:0;min-height:240px;background:#c8eaf6;overflow:hidden;isolation:isolate}
+.hb-kit .hb-form-home .hb-form-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.hb-kit .hb-form-home .hb-form-art .bd-bira-hero{position:absolute;z-index:1;bottom:6%;left:7%;width:clamp(86px,20%,160px);height:auto;filter:drop-shadow(0 10px 12px #30203c40)}
+.hb-kit .hb-form-home>.bd-today:hover .bd-bira-hero{transform:none}
+.hb-kit .hb-form-home .hb-form-modules{display:grid;gap:12px;min-width:0}
+.hb-kit .hb-form-home .hb-form-modules h2{font-size:clamp(1.2rem,2.3vw,1.6rem);margin:0;color:var(--bd-ink)}
+.hb-kit .hb-form-home .hb-form-module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hb-kit .hb-form-home button.hb-form-module{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;position:relative;min-width:0;min-height:142px;width:100%;padding:14px;border:1px solid #3b20542b;border-radius:20px;color:#30203c;background:var(--form-violet);box-shadow:0 4px 0 #3b205426;white-space:normal;transition:transform .16s ease,box-shadow .16s ease}
+.hb-kit .hb-form-home button.hb-form-links{background:var(--form-green)}
+.hb-kit .hb-form-home button.hb-form-context{background:var(--form-blue)}
+.hb-kit .hb-form-home button.hb-form-verbs{background:var(--form-peach)}
+.hb-kit .hb-form-home .hb-form-module .bd-game-art{width:56px;height:56px;background:#ffffff69;border-radius:16px;flex:none}
+.hb-kit .hb-form-home .hb-form-module .bd-game-art svg{width:100%;height:100%}
+.hb-kit .hb-form-home .hb-form-module-copy{display:grid;gap:3px;min-width:0;padding-right:10px}
+.hb-kit .hb-form-home .hb-form-module strong{font-size:1.05rem;line-height:1.2;color:#30203c}
+.hb-kit .hb-form-home .hb-form-module small{font-size:.78rem;line-height:1.3;color:#4d3958;overflow-wrap:anywhere}
+.hb-kit .hb-form-home .hb-form-module>.bd-ico:last-child{position:absolute;right:10px;bottom:14px;width:16px;height:16px;color:#30203c}
+.hb-kit .hb-form-home button.hb-form-module:hover{transform:translateY(-2px);box-shadow:0 6px 0 #3b205426;filter:none}
+.hb-kit .hb-form-home button.hb-form-module:active{transform:translateY(2px);box-shadow:0 2px 0 #3b205426}
+.hb-kit .hb-form-home button:focus-visible{outline:3px solid var(--form-brand);outline-offset:3px}
+.hb-kit .hb-form-home .bd-gaur-top{gap:var(--form-gap);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.hb-kit .hb-form-home .bd-card:not(.bd-today){border-radius:20px}
+html[data-theme=dark] .hb-kit .hb-form-home{--form-ink:#f9edff;--form-brand:#e5d8f3;--form-surface:#272036;--form-line:#51445e}
+@media(max-width:1050px){.hb-kit .hb-form-home .hb-form-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:759px){.hb-kit .hb-form-home>.bd-today{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "copy";min-height:0}.hb-kit .hb-form-home>.bd-today .bd-today-art{min-height:0;aspect-ratio:16/9}.hb-kit .hb-form-home>.bd-today .bd-today-body{padding:20px}.hb-kit .hb-form-home>.bd-today .bd-btn-main{width:100%;justify-content:center}.hb-kit .hb-form-home .bd-gaur-top{grid-template-columns:minmax(0,1fr)}.hb-kit .hb-form-home button.hb-form-module{min-height:126px;padding:12px}.hb-kit .hb-form-home .hb-form-module .bd-game-art{width:48px;height:48px}}
+@media(max-width:340px){.hb-kit .hb-form-home .hb-form-module-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.hb-kit .hb-form-home *, .hb-kit .hb-form-home *::before,.hb-kit .hb-form-home *::after{animation:none!important;transition:none!important}}

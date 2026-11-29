@@ -229,24 +229,29 @@ function auditPanel(){if(!S.auditor)return "";const v=Object.values(AUD),ok=v.fi
  return `<section class="bd-card bd-audit-sum"><span class="bd-kicker">IKUSKATZAILE MODUA</span><p><b>${ok}</b> ontzat · <b>${fx}</b> zuzentzeko · ${allLessons().reduce((n,l)=>n+l.items.length,0)} ariketa guztira</p>
  <div class="bd-row"><button class="bd-btn bd-btn-small" onclick="HBBidea.copyAudit(this)">Kopiatu oharrak</button><button class="bd-btn bd-btn-small bd-btn-ghost" onclick="HBBidea.auditor(false)">Desaktibatu</button></div></section>`}
 function tools(){return `<div class="bd-tools"><button class="bd-chip-btn${help()?" is-on":""}" aria-pressed="${help()}" onclick="HBBidea.toggleHelp()" title="Laguntza gaztelaniaz">${svg("globe")} ES</button><button class="bd-chip-btn${S.sound?" is-on":""}" aria-pressed="${!!S.sound}" onclick="HBBidea.toggleSound()" aria-label="Soinua">${svg(S.sound?"sound":"mute")}</button></div>`}
-function gaur(){applyLevel();if(guestLimited()&&S.level)return `<div class="bd-gaur bd-gaur-polished"><div class="bd-desk-greet"><div><h1>Ongi etorri!</h1><p>${esc(forestTitle())} · Gonbidatua</p></div></div><div class="bd-gaur-top"><div class="bd-col">${episodeCard()}${dueRecallHtml()}${worldGamesHtml()}</div><div class="bd-col bd-side">${adventureOverview()}${collectionHtml()}${guestAccessCard()}</div></div>${forestMissionsHtml()}</div>`;if(!S.level)return `<div class="bd-gaur bd-gaur-first">${onboarding()}</div>`;
- const I=island(),x=xpToday(),[g,gEs]=greetingFor(new Date().getHours()),ni=nextLesson(),sk=streak();
- const line=ni<0?"Ikasgai guztiak eginda. Errepaso bat?":ni===0&&!S.lessons[lessons()[0].id]?"Zure lehen ikasgaia prest dago.":x>=GOAL?"Gaurko helburua lortu duzu. Zoragarri!":"Jarraitu dezagun?";
- const lineEs=ni<0?"Todas las lecciones hechas. ¿Un repaso?":ni===0&&!S.lessons[lessons()[0].id]?"Tu primera lección está lista.":x>=GOAL?"Has cumplido el objetivo de hoy. ¡Genial!":"¿Seguimos?";
- return `<div class="bd-gaur bd-gaur-polished">
- <div class="bd-desk-greet">
-  <div><h1>${esc(g)}</h1><p>${esc(currentAdventureTitle())} · Jarraitu zure erritmoan</p></div>
-  <div class="bd-level-switch" role="group" aria-label="Abentura aukeratu">${DATA.islands.map(o=>`<button type="button" class="bd-lvl-pill${o.id===I.id?" is-on":""}" aria-pressed="${o.id===I.id}" onclick="HBBidea.chooseAdventure('${o.adventure.id}')">${esc(o.adventure.title)}</button>`).join("")}</div>
- </div>
- <div class="bd-gaur-top">
-  <div class="bd-col">
-   ${episodeCard()||todayCard()}${dueRecallHtml()}${typeof root.routeSupportHtml==="function"?root.routeSupportHtml():""}${reviewCard()}${worldGamesHtml()}${tools()}
-  </div>
-  <div class="bd-col bd-side">
-   ${root.HBData?.isRemote?.()&&root.HBData?.streakSummary?achievementCard():statsCard(x,sk)}
-   ${adventureOverview()}${collectionHtml()}${auditPanel()}
-  </div>
- </div>
+/* HB-UI-001 — presentation only; existing learner state and actions. */
+function homeModules(){
+ const guest=guestLimited();
+ const modules=[
+  ["words","Lexikoa","Hitzak eta esanahiak","HBBidea.startWorldGame('words')"],
+  ["links",guest?"Loturak":"Gramatika",guest?"Lekua eta norabidea":"Euskararen egiturak",guest?"HBBidea.startWorldGame('links')":"catalogRoot()"],
+  ["context","Irakurketa","Irakurri eta erabaki","HBBidea.startWorldGame('context')"],
+  ["verbs","Aditzak","Aditzen erronka","HBBidea.startWorldGame('verbs')"]
+ ];
+ return '<section class="hb-form-modules" aria-labelledby="hb-form-modules-title"><h2 id="hb-form-modules-title">Ikasi eta praktikatu</h2><div class="hb-form-module-grid">'+modules.map(([kind,title,desc,action])=>'<button type="button" class="hb-form-module hb-form-'+kind+'" onclick="'+action+'">'+gameArt(kind)+'<span class="hb-form-module-copy"><strong>'+title+'</strong><small>'+desc+'</small></span>'+svg("arrow")+'</button>').join("")+'</div></section>';
+}
+function homeHeroArt(family,n){
+ const id="HB-EP-"+family+"-0"+n;
+ return '<div class="bd-today-art hb-form-art" aria-hidden="true"><img class="hb-form-scene" src="/assets/scenes/'+id+'.svg" alt="" width="960" height="420" fetchpriority="high" decoding="async">'+bira("curious","bd-bira-hero")+'</div>';
+}
+function gaur(){applyLevel();if(!S.level)return `<div class="bd-gaur bd-gaur-first">${onboarding()}</div>`;
+ if(guestLimited())return `<div class="bd-gaur bd-gaur-polished hb-form-home"><div class="bd-desk-greet"><div><h1>Ongi etorri!</h1><p>${esc(forestTitle())} · Gonbidatua</p></div></div>${episodeCard()}${homeModules()}<div class="bd-gaur-top"><div class="bd-col">${dueRecallHtml()}${worldGamesHtml()}</div><div class="bd-col bd-side">${adventureOverview()}${collectionHtml()}${guestAccessCard()}</div></div>${forestMissionsHtml()}</div>`;
+ const I=island(),x=xpToday(),[g]=greetingFor(new Date().getHours()),sk=streak();
+ return `<div class="bd-gaur bd-gaur-polished hb-form-home">
+ <div class="bd-desk-greet"><div><h1>${esc(g)}</h1><p>${esc(currentAdventureTitle())} · Jarraitu zure erritmoan</p></div><div class="bd-level-switch" role="group" aria-label="Abentura aukeratu">${DATA.islands.map(o=>`<button type="button" class="bd-lvl-pill${o.id===I.id?" is-on":""}" aria-pressed="${o.id===I.id}" onclick="HBBidea.chooseAdventure('${o.adventure.id}')">${esc(o.adventure.title)}</button>`).join("")}</div></div>
+ ${episodeCard()||todayCard()}
+ ${homeModules()}
+ <div class="bd-gaur-top"><div class="bd-col">${dueRecallHtml()}${typeof root.routeSupportHtml==="function"?root.routeSupportHtml():""}${reviewCard()}${worldGamesHtml()}${tools()}</div><div class="bd-col bd-side">${root.HBData?.isRemote?.()&&root.HBData?.streakSummary?achievementCard():statsCard(x,sk)}${adventureOverview()}${collectionHtml()}${auditPanel()}</div></div>
  ${S.level==="a1a2"?forestMissionsHtml():""}
  <section class="bd-card bd-route-overview"><span class="bd-kicker">IKASI ETA PRAKTIKATU</span><h2>Lagundu zure abenturari</h2><div class="bd-row"><button class="bd-btn bd-btn-ghost" onclick="catalogRoot()">Ikasi</button><button class="bd-btn bd-btn-ghost" onclick="practiceRoot()">Praktikatu</button></div></section>
  </div>`}
@@ -829,7 +834,7 @@ function worldMissionHtml(){
  return '<div class="bd-world-mission"><span class="bd-kicker">'+(S.level==="a1a2"?"KONDAIREN ZAINDARIAK":"HITZBIRA WORLD")+'</span><div class="bd-world-mission-head"><h2>'+(S.level==="a1a2"?forestTitle():"Uraren misterioa")+'</h2></div>'+'<div class="bd-mission-preview">'+episodeLandscape(episodeNumber())+'</div>'+missionProgress(false)+'<p class="bd-note">Jarraitu istorioa, atalez atal.</p><ol class="bd-world-path">'+list+'</ol></div>'
 }
 function resumeLabel(){const d=activeDraft();if(!d)return "";const phase=({gogoratu:"Gogoratu",intro:"Eszena",play:"Erronka",altxorra:"Altxorra"})[d.phase];return phase?"<p class=\"bd-note\">Gordetako urratsa: "+esc(phase)+(d.phase==="play"&&d.segment==="story"?" · "+Math.min(d.pos+1,7)+"/7":"")+"</p>":""}
-function episodeCard(){if(S.level==="a1a2"&&!inMirror()&&mirrorUnlocked()&&!S.forestDraft&&!S.episodes?.[MIRROR_IDS[0]])return '<section class="bd-card bd-today"><div class="bd-today-body"><span class="bd-kicker">KONDAIREN ZAINDARIAK · ABENTURA BERRIA</span><h2>Lamiaren ispilua</h2><p>Errekan arrasto distiratsu bat dago. Zatoz lagunekin!</p><button class="bd-btn bd-btn-main" onclick="HBBidea.chooseForestMission(3,true)">'+svg("play")+' Hasi abentura berria</button></div><div class="bd-today-art">'+bira("curious","bd-bira-hero")+'</div></section>';if(S.level==="a1a2"&&!inMirror()&&!inShelter()&&shelterUnlocked()&&!S.forestDraft&&!S.episodes?.[SHELTER_IDS[0]])return '<section class="bd-card bd-today"><div class="bd-today-body"><span class="bd-kicker">KONDAIREN ZAINDARIAK · ABENTURA BERRIA</span><h2>Aterpetxeko giltza</h2><p>Euria hasi da! Lagundu Aneri eta Ikerri aterpea aurkitzen.</p><button class="bd-btn bd-btn-main" onclick="HBBidea.chooseForestMission(2,true)">'+svg("play")+' Hasi abentura berria</button></div><div class="bd-today-art" aria-hidden="true">'+bira("curious","bd-bira-hero")+'</div></section>';const n=episodeNumber(),L=episodeLesson(n);if(!L)return "";return '<section class="bd-card bd-today"><div class="bd-today-body"><span class="bd-kicker">'+(L.forest?"KONDAIREN ZAINDARIAK":"HITZBIRA WORLD")+' · '+n+'. ATALA</span><h2>'+esc(L.title)+'</h2><p>'+(L.mirror?"Errekako sekretua argitu lagunekin.":L.shelter?"Ane eta Ikerrekin argitu aterpetxeko misterioa.":L.forest?"Ane, Iker eta Lurrekin aurkitu basoko mezua.":"Argirekin ikertu herriko uraren misterioa.")+'</p><div class="bd-hero-meta"><span class="bd-chip">7 erronka</span><span class="bd-chip">8–12 min inguru</span></div>'+resumeLabel()+'<button class="bd-btn bd-btn-main" onclick="HBBidea.startEpisode()">'+svg("play")+' '+(activeDraft()?.id===L.id?"Jarraitu abenturarekin":S.episodes?.[L.id]?"Berriro bizi":"Abentura hasi")+'</button></div><div class="bd-today-art" aria-hidden="true">'+bira("curious","bd-bira-hero")+'</div></section>'}
+function episodeCard(){if(S.level==="a1a2"&&!inMirror()&&mirrorUnlocked()&&!S.forestDraft&&!S.episodes?.[MIRROR_IDS[0]])return '<section class="bd-card bd-today"><div class="bd-today-body"><span class="bd-kicker">KONDAIREN ZAINDARIAK · ABENTURA BERRIA</span><h2>Lamiaren ispilua</h2><p>Errekan arrasto distiratsu bat dago. Zatoz lagunekin!</p><button class="bd-btn bd-btn-main" onclick="HBBidea.chooseForestMission(3,true)">'+svg("play")+' Hasi abentura berria</button></div>'+homeHeroArt("MIRROR",1)+'</section>';if(S.level==="a1a2"&&!inMirror()&&!inShelter()&&shelterUnlocked()&&!S.forestDraft&&!S.episodes?.[SHELTER_IDS[0]])return '<section class="bd-card bd-today"><div class="bd-today-body"><span class="bd-kicker">KONDAIREN ZAINDARIAK · ABENTURA BERRIA</span><h2>Aterpetxeko giltza</h2><p>Euria hasi da! Lagundu Aneri eta Ikerri aterpea aurkitzen.</p><button class="bd-btn bd-btn-main" onclick="HBBidea.chooseForestMission(2,true)">'+svg("play")+' Hasi abentura berria</button></div>'+homeHeroArt("SHELTER",1)+'</section>';const n=episodeNumber(),L=episodeLesson(n);if(!L)return "";return '<section class="bd-card bd-today"><div class="bd-today-body"><span class="bd-kicker">'+(L.forest?"KONDAIREN ZAINDARIAK":"HITZBIRA WORLD")+' · '+n+'. ATALA</span><h2>'+esc(L.title)+'</h2><p>'+(L.mirror?"Errekako sekretua argitu lagunekin.":L.shelter?"Ane eta Ikerrekin argitu aterpetxeko misterioa.":L.forest?"Ane, Iker eta Lurrekin aurkitu basoko mezua.":"Argirekin ikertu herriko uraren misterioa.")+'</p><div class="bd-hero-meta"><span class="bd-chip">7 erronka</span><span class="bd-chip">8–12 min inguru</span></div>'+resumeLabel()+'<button class="bd-btn bd-btn-main" onclick="HBBidea.startEpisode()">'+svg("play")+' '+(activeDraft()?.id===L.id?"Jarraitu abenturarekin":S.episodes?.[L.id]?"Berriro bizi":"Abentura hasi")+'</button></div>'+homeHeroArt(inMirror()?"MIRROR":inShelter()?"SHELTER":S.level==="a1a2"?"FOREST":"CAUSE",n)+'</section>'}
 function startEpisode(n){
  applyLevel();if(guestLimited()&&S.level!=="a1a2"){loginForMore();return}n=n||episodeNumber();const L=episodeLesson(n);const ids=episodeIds(),d=activeDraft();if(!L||(n>1&&!S.episodes?.[ids[n-2]])||(d?.v===1&&ids.includes(d.id)&&d.id!==L.id))return;
  const saved=restoreEpisodeDraft(L);if(saved){player=saved;const el=ensureEl();render();el.focus?.();return}

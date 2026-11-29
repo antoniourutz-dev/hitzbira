@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'..'),js=fs.readFileSync(path.join(root,'bidea/bidea.js'),'utf8'),css=fs.readFileSync(path.join(root,'bidea/bidea.css'),'utf8');
+new vm.Script(js);
+const home=js.slice(js.indexOf('function gaur(){'),js.indexOf('/* Bidea dagoenean'));
+assert(home.includes('if(!S.level)')&&home.includes('if(guestLimited())'));
+assert(home.includes('episodeCard()||todayCard()')&&home.includes('homeModules()'));
+for(const item of ['dueRecallHtml()','worldGamesHtml()','adventureOverview()','collectionHtml()','guestAccessCard()','reviewCard()','auditPanel()','forestMissionsHtml()','practiceRoot()'])assert(home.includes(item),item);
+const modules=js.slice(js.indexOf('function homeModules(){'),js.indexOf('function homeHeroArt('));
+assert(modules.includes('guest?"HBBidea.startWorldGame(\'links\')":"catalogRoot()"'));
+for(const kind of ['words','context','verbs'])assert(modules.includes("HBBidea.startWorldGame('"+kind+"')"));
+for(const family of ['FOREST','SHELTER','MIRROR','CAUSE'])for(let n=1;n<=5;n++)assert(fs.existsSync(path.join(root,'assets/scenes/HB-EP-'+family+'-0'+n+'.svg')));
+assert(css.includes('.hb-kit .hb-form-home')&&css.includes('prefers-reduced-motion:reduce'));
+console.log('HB-UI-001: syntax, existing action wiring, guest branch, scene files and scoped responsive styles checked; browser tests still required.');
