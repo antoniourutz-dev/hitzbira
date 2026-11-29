@@ -219,9 +219,9 @@ function bank(){
   if(family&&fam==="decl"){out+=declVisual()+declLab();if(query||level!=="all")out+='<p class="note">Deklinabide-ereduek ez dute fitxen zailtasun-mailaren iragazkirik.</p>'}
   else {
    if(family){const workshop=materialScope==="extra"?otherLab():"";if(workshop)out+='<details class="academy-workshop"><summary>Esperimentatu · gaiaren laborategia</summary>'+workshop+'</details>';}
-   out+='<div class="catalog-section-head"><h2>'+ (a.length? a.length+' fitxa':'Fitxarik ez') +'</h2>'+(!family&&!query&&level==="all"?'<button class="alt" onclick="catalogReset()">'+(area?"Gaietara itzuli":"Ikasguneetara itzuli")+'</button>':"")+'</div>';
+   out+='<div class="catalog-section-head"><h2>'+ (a.length? a.length+' fitxa':!family&&declMatch&&level==='all'?'Deklinabide-ereduak':'Fitxarik ez') +'</h2>'+(!family&&!query&&level==="all"?'<button class="alt" onclick="catalogReset()">'+(area?"Gaietara itzuli":"Ikasguneetara itzuli")+'</button>':"")+'</div>';
    if(a.length)out+='<div class="catalog-lesson-grid">'+a.slice(0,catalogLimit).map(catalogCard).join("")+'</div><div class="catalog-page-info"><span>'+Math.min(catalogLimit,a.length)+' / '+a.length+' fitxa ikusgai</span>'+(a.length>catalogLimit?'<button class="alt" onclick="catalogMore()">Fitxa gehiago ikusi</button>':"")+'</div>';
-   else if(!family&&declMatch&&level==="all")out+='<p class="note">Deklinabide-ereduak goian dituzu.</p>';
+   else if(!family&&declMatch&&level==="all")out+='<p class="note">Ez da bestelako fitxarik aurkitu.</p>';
    else out+='<div class="panel catalog-empty"><h3>Ez dugu bat datorren fitxarik aurkitu.</h3><p>'+(query||level!=="all"?"Saiatu beste hitz batekin edo kendu iragazkiak.":"Oraingoz ez dago fitxarik ikuspegi honetan.")+'</p></div>';
   }
  }
