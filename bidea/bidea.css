@@ -906,3 +906,27 @@ html:not([data-theme=dark]) body.hb-kit:has(.hb-form-home) .hb-side-nav button.a
 @media(min-width:1060px){.hb-kit .hb-form-home .hb-form-module-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:759px){.hb-kit .hb-form-home>.bd-today{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "copy";min-height:0;border-radius:25px}.hb-kit .hb-form-home>.bd-today .bd-today-art{border-radius:0 0 26px 26px;aspect-ratio:16/9}.hb-kit .hb-form-home>.bd-today .bd-today-body{padding:20px;gap:9px}.hb-kit .hb-form-home>.bd-today h2{font-size:clamp(1.8rem,6vw,2.5rem)}.hb-kit .hb-form-home button.hb-form-module{min-height:148px;padding:10px 8px 13px;border-radius:18px}.hb-kit .hb-form-home .hb-form-module .hb-form-module-art{width:min(100%,104px)}.hb-kit .hb-form-home .hb-form-module small{font-size:.75rem}}
 @media(prefers-reduced-motion:reduce){.hb-kit .hb-form-home *{animation:none!important;transition:none!important}}
+
+/* BIRA FORM: coherent first visit and direct links to existing learning activities. */
+html:not([data-theme=dark]) body.hb-kit:has(.hb-form-welcome){--kit-canvas:#fff8ec;--kit-paper:#fffcf5;--kit-ink:#3b2054;--kit-line:#e5d9c9;background:#fff8ec}
+.hb-kit .hb-form-welcome.bd-welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"copy art" "path path";gap:0;align-items:stretch;text-align:left;padding:0;border:2px solid #3b2054;border-radius:30px;overflow:hidden;background:var(--bd-paper);box-shadow:0 6px 0 #3b20541c}
+.hb-kit .hb-form-welcome .bd-welcome-art{grid-area:art;position:relative;justify-self:stretch;align-self:stretch;min-height:350px;isolation:isolate;overflow:hidden;border-radius:44px 0 0 44px;animation:none;background:#c8eaf6}
+.hb-kit .hb-form-welcome .hb-form-welcome-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hb-kit .hb-form-welcome .bd-welcome-art .bd-bira-lg{position:absolute;bottom:7%;left:11%;width:clamp(100px,34%,190px);height:auto;z-index:1;filter:drop-shadow(0 10px 16px #30203c40)}
+.hb-kit .hb-form-welcome .bd-spark{display:none}
+.hb-kit .hb-form-welcome .bd-welcome-copy{grid-area:copy;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,4vw,50px);min-width:0}
+html:not([data-theme=dark]) .hb-kit .hb-form-welcome .bd-welcome-copy{background:radial-gradient(ellipse at 0 100%,#e5d8f3,transparent 72%),#fffcf5}
+.hb-kit .hb-form-welcome h1{font-weight:850;letter-spacing:-.04em;font-size:clamp(2rem,4vw,3.3rem);line-height:1.1}
+.hb-kit .hb-form-welcome p{line-height:1.55}
+.hb-kit .hb-form-welcome .bd-welcome-cta{display:grid;grid-template-columns:minmax(0,1fr);max-width:none;margin:20px 0 10px}
+.hb-kit .hb-form-welcome .bd-welcome-cta .bd-btn{min-height:48px;white-space:normal;line-height:1.35;justify-content:center;border-radius:999px}
+.hb-kit .hb-form-welcome .bd-welcome-cta .bd-btn-main{background:#ffd84d;color:#30203c;border:2px solid #3b2054;box-shadow:0 4px 0 #3b2054}
+.hb-kit .hb-form-welcome .bd-welcome-cta .bd-linkbtn{min-height:44px;white-space:normal}
+.hb-kit .hb-form-welcome .bd-welcome-path{grid-area:path;margin:0;padding:16px 22px;justify-content:center;flex-wrap:wrap;border-top:1px solid var(--bd-line)}
+.hb-kit .hb-form-home .hb-form-shortcuts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.hb-kit .hb-form-home .hb-form-shortcuts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border:1.5px solid #3b2054;border-radius:999px;background:#cdeDB7;color:#30203c;box-shadow:0 3px 0 #3b205426;font-weight:800}
+.hb-kit .hb-form-home .hb-form-shortcuts button+button{background:#e5d8f3}
+.hb-kit .hb-form-home .hb-form-shortcuts button:focus-visible,.hb-kit .hb-form-welcome button:focus-visible{outline:3px solid #38845c;outline-offset:3px}
+.hb-kit .hb-form-home #hb-form-jolastokia{scroll-margin-top:100px;min-width:0}
+@media(max-width:759px){.hb-kit .hb-form-welcome.bd-welcome{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "copy" "path";border-radius:24px}.hb-kit .hb-form-welcome .bd-welcome-art{min-height:0;aspect-ratio:16/9;border-radius:0 0 24px 24px}.hb-kit .hb-form-welcome .bd-welcome-copy{padding:22px}.hb-kit .hb-form-welcome .bd-welcome-path{padding:12px}.hb-kit .hb-form-home .hb-form-shortcuts button{flex:1;min-width:130px;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.hb-kit .hb-form-welcome *,.hb-kit .hb-form-home .hb-form-shortcuts *{animation:none!important;transition:none!important}}
