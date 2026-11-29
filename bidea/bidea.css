@@ -857,3 +857,21 @@ html[data-theme=dark] body[data-hb-level=a1a2] .bd-node.is-done button.bd-dot{co
 .bd-gaur-polished .bd-world-games .bd-playroom-scene{margin:8px 0 12px}
 .bd-gaur-polished .bd-world-games .bd-vocab-controls{margin:8px 0 12px}
 @media(max-width:370px){.bd-gaur-polished .bd-world-games .bd-game-tile{grid-template-columns:40px minmax(0,1fr) 16px;gap:8px;padding:10px}.bd-gaur-polished .bd-world-games .bd-game-art{width:40px;height:40px}.bd-gaur-polished .bd-world-games .bd-game-art svg{width:36px;height:36px}}
+
+/* UX-04: Bidea — follow reading order; avoid narrow columns beside the desktop sidebar. */
+.bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first){grid-template-columns:minmax(0,1fr);grid-template-areas:none;grid-template-rows:none;align-items:start}
+.bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first)>:is(.bd-ni-head,.bd-island,.bd-ni-stats,.bd-more-adventures,.bd-mapa-meta){grid-area:auto;min-width:0}
+.bd-mapa-polished .bd-ni-head p{margin:4px 0 0}
+.bd-mapa-polished .bd-world-step-copy{overflow-wrap:anywhere}
+.bd-mapa-polished .bd-world-step.is-current .bd-world-step-copy small{color:var(--bd-ink);font-weight:750}
+.bd-mapa-polished .bd-world-step.is-current .bd-world-step-btn{background:var(--bd-lav)}
+@media(min-width:1200px){
+ .bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first){grid-template-columns:minmax(0,1.35fr) minmax(290px,.92fr);grid-template-areas:"head head" "path meta";grid-template-rows:auto auto;gap:18px}
+ .bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first):has(>.bd-ni-stats){grid-template-areas:"head head" "path stats" "path meta";grid-template-rows:auto auto 1fr}
+ .bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first):has(>.bd-ni-stats):has(>.bd-more-adventures){grid-template-areas:"head head" "path stats" "path more" "path meta";grid-template-rows:auto auto auto 1fr}
+ .bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first)>.bd-ni-head{grid-area:head}
+ .bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first)>.bd-island{grid-area:path}
+ .bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first)>.bd-ni-stats{grid-area:stats}
+ .bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first)>.bd-more-adventures{grid-area:more}
+ .bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first)>.bd-mapa-meta{grid-area:meta}
+}
