@@ -243,12 +243,12 @@ function gaur(){applyLevel();if(guestLimited()&&S.level)return `<div class="bd-g
    ${episodeCard()||todayCard()}${dueRecallHtml()}${typeof root.routeSupportHtml==="function"?root.routeSupportHtml():""}${reviewCard()}${worldGamesHtml()}${tools()}
   </div>
   <div class="bd-col bd-side">
+   ${adventureOverview()}
    ${root.HBData?.isRemote?.()&&root.HBData?.streakSummary?achievementCard():statsCard(x,sk)}
-   ${adventureOverview()}${collectionHtml()}${auditPanel()}
+   ${collectionHtml()}${auditPanel()}
   </div>
  </div>
  ${S.level==="a1a2"?forestMissionsHtml():""}
- <section class="bd-card bd-route-overview"><span class="bd-kicker">IKASI ETA PRAKTIKATU</span><h2>Lagundu zure abenturari</h2><div class="bd-row"><button class="bd-btn bd-btn-ghost" onclick="catalogRoot()">Ikasi</button><button class="bd-btn bd-btn-ghost" onclick="practiceRoot()">Praktikatu</button></div></section>
  </div>`}
 /* Bidea dagoenean, hasierako pantaila garbia da: gomendioa bakarrik. */
 function focused(){return true}
