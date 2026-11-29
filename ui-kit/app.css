@@ -121,3 +121,52 @@ html[data-theme="dark"] .hb-kit .lesson-detail .learn-source{background:var(--ki
  .hb-kit .lesson-detail .learn-options .answer{grid-template-columns:auto minmax(0,1fr)}
  .hb-kit .lesson-detail .hb-answer-status{grid-column:2;justify-self:start}
 }
+
+/* UX-08: responsive shell. Keep navigation, controls and learning content available. */
+body.hb-kit #app,body.hb-kit #app>:is(.bd-gaur,.bd-mapa,.catalog-screen,.learning-screen,.hb-verb-surface,.home-screen){min-width:0}
+.hb-kit #app :is(.catalog-family-grid,.catalog-lesson-grid,.academy-grid,.lab-controls,.feedback-pair,.practice-mode-grid)>*{min-width:0}
+.hb-kit #app :is(.cat-family-copy,.cat-lesson,.academy-area-copy,.session-question,.learn-step,.lab-studio){overflow-wrap:anywhere}
+.hb-kit #app :is(.scroll,.lab-table-scroll),#bd-player .bd-table-wrap{min-width:0;max-width:100%;overflow-x:auto}
+.hb-kit #app :is(.catalog-search-row,.lab-input-row)>input{min-width:0;max-width:100%}
+.hb-kit .hb-common-header .hb-account-bar button{min-height:44px}
+.hb-kit .hb-common-header .hb-theme-btn{width:44px;min-width:44px;min-height:44px!important}
+.hb-kit :is(.hb-streak-pop,.hb-account-pop){max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain}
+.hb-kit #hb-login .hb-login-card{flex-shrink:0;margin-block:auto}
+.hb-kit #hb-login{align-items:flex-start}
+.hb-kit #hb-login-close{min-width:44px;min-height:44px}
+@media(max-width:859px){
+ body.hb-kit>nav{padding-bottom:env(safe-area-inset-bottom,0px)}
+ body.hb-kit #app{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+ body.hb-kit>nav>div{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ body.hb-kit>nav button{min-width:0;padding-inline:2px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+}
+@media(min-width:860px) and (max-width:1023px){
+ body.hb-kit .hb-common-header>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 22px}
+ body.hb-kit .hb-common-header .hb-brand-link{grid-column:1;grid-row:1}
+ body.hb-kit .hb-common-header .hb-account-bar{grid-column:2;grid-row:1}
+ body.hb-kit .hb-common-header .hb-top-nav{grid-column:1/-1;grid-row:2;width:100%;justify-content:center}
+ body.hb-kit .hb-common-header .hb-top-nav button{flex:1 1 0;justify-content:center;min-width:0;white-space:normal}
+ body.hb-kit .lesson-step-nav{position:static}
+}
+@media(min-width:1024px) and (max-width:1199px){
+ .hb-kit .bd-gaur-polished .bd-gaur-top{grid-template-columns:minmax(0,1fr)}
+ .hb-kit .bd-gaur-polished .bd-gaur-top>.bd-col{min-width:0}
+ .hb-kit #app .catalog-lesson-grid,.hb-kit #app .practice-mode-grid,.hb-kit #app .academy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:599px){
+ .hb-kit #app .catalog-search-row{flex-wrap:wrap}
+ .hb-kit #app .catalog-search-row>input{flex:1 1 160px}
+ .hb-kit #app .catalog-search-row>button{flex:0 0 auto}
+ .hb-kit #app .catalog-level{min-width:0}
+ .hb-kit .hb-verb-surface .quiz-dock{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){
+ .hb-kit .hb-common-header .hb-brand-link .brand{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .hb-kit .hb-common-header>div{padding-inline:10px}
+ .hb-kit #app .practice-mode-grid{grid-template-columns:1fr}
+ .hb-kit #app .academy-area{grid-template-columns:minmax(0,1fr)}
+ .hb-kit #app .academy-area-top{flex-direction:row;justify-content:space-between;padding:10px 14px}
+}
+@media(max-height:500px){
+ .hb-kit .hb-common-header .hb-account-pop,.hb-kit .hb-common-header .hb-streak-pop{max-height:calc(100dvh - 74px)}
+}
