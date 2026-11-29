@@ -875,3 +875,11 @@ html[data-theme=dark] body[data-hb-level=a1a2] .bd-node.is-done button.bd-dot{co
  .bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first)>.bd-more-adventures{grid-area:more}
  .bd-mapa.bd-mapa-world.bd-mapa-polished:not(.bd-mapa-first)>.bd-mapa-meta{grid-area:meta}
 }
+
+/* UX-06: explicit option state, independent of color. */
+#bd-player .bd-opt-text{min-width:0;overflow-wrap:anywhere}
+#bd-player .bd-opt-status{display:block;margin-top:3px;font-size:.78rem;line-height:1.3;font-weight:750;color:inherit}
+#bd-player .bd-opt.is-right .bd-opt-status{color:var(--bd-ok)}
+#bd-player .bd-opt.is-wrong .bd-opt-status,#bd-player .bd-opt.is-tried .bd-opt-status{color:var(--bd-bad)}
+#bd-player button.bd-opt.is-tried{opacity:1;text-decoration:none}
+#bd-player button.bd-opt.is-tried .bd-opt-text{color:var(--bd-muted)}
