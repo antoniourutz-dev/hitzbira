@@ -859,8 +859,8 @@ html[data-theme=dark] body[data-hb-level=a1a2] .bd-node.is-done button.bd-dot{co
 .hb-kit .hb-form-home button.hb-form-links{background:var(--form-green)}
 .hb-kit .hb-form-home button.hb-form-context{background:var(--form-blue)}
 .hb-kit .hb-form-home button.hb-form-verbs{background:var(--form-peach)}
-.hb-kit .hb-form-home .hb-form-module .bd-game-art{width:56px;height:56px;background:#ffffff69;border-radius:16px;flex:none}
-.hb-kit .hb-form-home .hb-form-module .bd-game-art svg{width:100%;height:100%}
+.hb-kit .hb-form-home .hb-form-module .hb-form-module-art{width:56px;height:56px;background:#ffffff69;border-radius:16px;flex:none}
+.hb-kit .hb-form-home .hb-form-module .hb-form-module-art svg{width:100%;height:100%}
 .hb-kit .hb-form-home .hb-form-module-copy{display:grid;gap:3px;min-width:0;padding-right:10px}
 .hb-kit .hb-form-home .hb-form-module strong{font-size:1.05rem;line-height:1.2;color:#30203c}
 .hb-kit .hb-form-home .hb-form-module small{font-size:.78rem;line-height:1.3;color:#4d3958;overflow-wrap:anywhere}
@@ -872,6 +872,6 @@ html[data-theme=dark] body[data-hb-level=a1a2] .bd-node.is-done button.bd-dot{co
 .hb-kit .hb-form-home .bd-card:not(.bd-today){border-radius:20px}
 html[data-theme=dark] .hb-kit .hb-form-home{--form-ink:#f9edff;--form-brand:#e5d8f3;--form-surface:#272036;--form-line:#51445e}
 @media(max-width:1050px){.hb-kit .hb-form-home .hb-form-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:759px){.hb-kit .hb-form-home>.bd-today{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "copy";min-height:0}.hb-kit .hb-form-home>.bd-today .bd-today-art{min-height:0;aspect-ratio:16/9}.hb-kit .hb-form-home>.bd-today .bd-today-body{padding:20px}.hb-kit .hb-form-home>.bd-today .bd-btn-main{width:100%;justify-content:center}.hb-kit .hb-form-home .bd-gaur-top{grid-template-columns:minmax(0,1fr)}.hb-kit .hb-form-home button.hb-form-module{min-height:126px;padding:12px}.hb-kit .hb-form-home .hb-form-module .bd-game-art{width:48px;height:48px}}
+@media(max-width:759px){.hb-kit .hb-form-home>.bd-today{grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "copy";min-height:0}.hb-kit .hb-form-home>.bd-today .bd-today-art{min-height:0;aspect-ratio:16/9}.hb-kit .hb-form-home>.bd-today .bd-today-body{padding:20px}.hb-kit .hb-form-home>.bd-today .bd-btn-main{width:100%;justify-content:center}.hb-kit .hb-form-home .bd-gaur-top{grid-template-columns:minmax(0,1fr)}.hb-kit .hb-form-home button.hb-form-module{min-height:126px;padding:12px}.hb-kit .hb-form-home .hb-form-module .hb-form-module-art{width:48px;height:48px}}
 @media(max-width:340px){.hb-kit .hb-form-home .hb-form-module-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.hb-kit .hb-form-home *, .hb-kit .hb-form-home *::before,.hb-kit .hb-form-home *::after{animation:none!important;transition:none!important}}

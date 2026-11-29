@@ -238,7 +238,7 @@ function homeModules(){
   ["context","Irakurketa","Irakurri eta erabaki","HBBidea.startWorldGame('context')"],
   ["verbs","Aditzak","Aditzen erronka","HBBidea.startWorldGame('verbs')"]
  ];
- return '<section class="hb-form-modules" aria-labelledby="hb-form-modules-title"><h2 id="hb-form-modules-title">Ikasi eta praktikatu</h2><div class="hb-form-module-grid">'+modules.map(([kind,title,desc,action])=>'<button type="button" class="hb-form-module hb-form-'+kind+'" onclick="'+action+'">'+gameArt(kind)+'<span class="hb-form-module-copy"><strong>'+title+'</strong><small>'+desc+'</small></span>'+svg("arrow")+'</button>').join("")+'</div></section>';
+ return '<section class="hb-form-modules" aria-labelledby="hb-form-modules-title"><h2 id="hb-form-modules-title">Ikasi eta praktikatu</h2><div class="hb-form-module-grid">'+modules.map(([kind,title,desc,action])=>'<button type="button" class="hb-form-module hb-form-'+kind+'" onclick="'+action+'">'+gameArt(kind).replace('class="bd-game-art"','class="hb-form-module-art"')+'<span class="hb-form-module-copy"><strong>'+title+'</strong><small>'+desc+'</small></span>'+svg("arrow")+'</button>').join("")+'</div></section>';
 }
 function homeHeroArt(family,n){
  const id="HB-EP-"+family+"-0"+n;
