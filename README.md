@@ -1,6 +1,6 @@
 # HitzBira
 
-**2.19.0 - Atal bakoitzaren helburu zehatza, prestaketa erabilgarria eta ikasgaian bertan eskuragarri dauden irakurketa-aukerak.**
+**2.20.0 - Erantzun irekia proposamenarekin alderatu, lehen bertsioa gorde eta norberaren testua berridazteko aukera.**
 
 Euskaraz ikasteko aplikazio estatikoa: gramatika-fitxak, deklinabidea, aditz-laborategia, praktika, Bira eta curriculumeko ibilbide pilotuak.
 

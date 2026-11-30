@@ -868,3 +868,20 @@ html[data-hb-reading] #bd-player :is(.bd-opt,.bd-match button,.bd-tile,#bd-in,#b
 html[data-hb-reading] #bd-player :is(.bd-q,.bd-instr,.bd-opt,.bd-match button,.bd-tile){overflow-wrap:anywhere}
 @media(max-width:540px){.bd-session-plan{width:100%;gap:6px}.bd-session-plan li{flex:1 1 100%;text-align:left}.bd-reading-controls{grid-template-columns:1fr 1fr;gap:8px}.bd-reading-controls label{grid-column:1}.bd-reading-controls select{grid-column:2}.bd-reading-controls button{grid-column:1/-1}}
 @media(max-width:540px){.bd-today{grid-template-columns:minmax(0,1fr)!important}.bd-today .bd-today-art{position:absolute;top:18px;right:16px;width:54px;height:54px}.bd-today .bd-today-art .bd-bira-hero{width:54px;max-width:100%;height:auto}.bd-today .bd-today-body>.bd-kicker,.bd-today h2{padding-right:58px}.bd-today .bd-hero-meta{flex-wrap:wrap}.bd-today .bd-btn-main{width:100%}}
+
+/* Compare, reflect and optionally rewrite, without changing the assessment contract. */
+.bd-writing-comparison{margin:14px 0 2px;padding:16px;border:1px solid var(--bd-line);border-radius:16px;background:var(--bd-paper);color:var(--bd-ink)}
+.bd-writing-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.bd-writing-pair article{min-width:0;padding:14px;border:1px solid var(--bd-line);border-radius:12px;background:var(--bd-canvas)}
+.bd-writing-pair article+article{border-top:3px solid var(--bd-acc)}
+.bd-writing-pair h4{font-size:.8rem;font-weight:750;margin:0 0 8px;color:var(--bd-muted);line-height:1.5}
+.bd-writing-pair p,.bd-writing-original blockquote{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.bd-writing-original{margin:14px 0;border-top:1px solid var(--bd-line);padding-top:4px}
+.bd-writing-original summary{cursor:pointer;min-height:44px;box-sizing:border-box;padding:12px 0;font-size:.88rem;font-weight:650}
+.bd-writing-original blockquote{margin:4px 0 8px;padding:12px 14px;border-left:3px solid var(--bd-line);background:var(--bd-canvas);border-radius:8px}
+.bd-writing-comparison .bd-note{color:var(--bd-muted);font-size:.86rem;line-height:1.6;margin:14px 0}
+.bd-writing-comparison .bd-rewrite{min-height:44px;padding:12px 16px}
+.bd-rewrite-note{display:block;color:var(--bd-muted);font-size:.8rem;line-height:1.5;margin-top:8px}
+.bd-writing-original summary:focus-visible,.bd-rewrite:focus-visible{outline:3px solid var(--bd-acc);outline-offset:3px;border-radius:8px}
+html[data-hb-reading] #bd-player :is(.bd-write-review p,.bd-writing-pair p,.bd-writing-original blockquote,.bd-write-scene p){font-size:calc(1rem * var(--bd-reading-scale,1));line-height:1.65}
+@media(max-width:620px){.bd-writing-pair{grid-template-columns:minmax(0,1fr)}.bd-writing-comparison{padding:12px}.bd-writing-comparison .bd-rewrite{width:100%}}
