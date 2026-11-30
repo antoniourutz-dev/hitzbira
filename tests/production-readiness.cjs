@@ -4,13 +4,13 @@ let n=0;
 async function request(path,network,cached){
  const handlers={},puts=[];
  const cache={match:async()=>cached,put:async(k,v)=>puts.push([k,v])};
- const context={URL,Request,self:{location:{origin:'https://hitzbira.vercel.app'},addEventListener:(k,h)=>handlers[k]=h},caches:{open:async()=>cache,keys:async()=>['hitzbira-unified-pwa-2.20.0']},fetch:network};
+ const context={URL,Request,self:{location:{origin:'https://hitzbira.vercel.app'},addEventListener:(k,h)=>handlers[k]=h},caches:{open:async()=>cache,keys:async()=>['hitzbira-unified-pwa-2.21.0']},fetch:network};
  vm.runInNewContext(source,context);
  let response;handlers.fetch({request:new Request('https://hitzbira.vercel.app'+path),respondWith:p=>response=p});
  return {response:await response,puts};
 }
 (async()=>{
- for(const pathname of ['/','/app.js?v=2.20.0','/bidea/bidea.css?v=2.20.0']){
+ for(const pathname of ['/','/app.js?v=2.21.0','/bidea/bidea.css?v=2.21.0']){
   const cached=new Response('working cached resource'),bad=new Response('unavailable',{status:503});
   const result=await request(pathname,async()=>bad,cached);
   assert.equal(await result.response.text(),'working cached resource');assert.equal(result.puts.length,0);n++;
