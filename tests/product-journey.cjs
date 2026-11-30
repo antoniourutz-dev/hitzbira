@@ -38,5 +38,5 @@ const storageKey='hitzbira-bidea-v1::learner-a',snapshot=JSON.parse(store.get(st
 check('a draft cannot attach another task identity to the session artefact',()=>assert.equal(api._player().lastWriting,null));
 api.close(true);delete api._state().forestDraft;api._state().episodeErrorMemory={nor:{errors:1,dueAt:0,at:Date.now()}};api.startSession(2);
 check('the public session entry preserves real due recall',()=>{assert.equal(api._player().phase,'gogoratu');assert.ok(api._player().recall.length>0)});
-check('the new presentation layer is versioned and included in offline resources',()=>{assert.ok(read('index.html').includes('/product.css?v=2.21.0'));assert.ok(read('sw.js').includes('"/product.css"'))});
+check('the new presentation layer is versioned and included in offline resources',()=>{assert.ok(read('index.html').includes('/product.css?v=2.21.1'));assert.ok(read('sw.js').includes('"/product.css"'))});
 console.log(count+' product journey checks passed');
