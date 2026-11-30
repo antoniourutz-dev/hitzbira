@@ -1,0 +1,37 @@
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');let count=0;
+function check(name,fn){fn();count++;console.log('PASS '+name)}
+const window={},store=new Map(),elements=new Map();let user='learner-a',guest=true;
+const document={readyState:'complete',body:{dataset:{},appendChild:e=>elements.set(e.id,e)},documentElement:{dataset:{},classList:{add(){},remove(){}}},addEventListener(){},getElementById:id=>elements.get(id),querySelector:()=>null,querySelectorAll:()=>[],createElement:()=>({hidden:false,dataset:{},innerHTML:'',setAttribute(){},focus(){},querySelector(){return null}})};
+const localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
+vm.runInNewContext(read('bidea/data.js'),{window});window.HBData={keyFor:k=>k+'::'+user,isRemote:()=>false,guestLimited:()=>guest};
+function load(){vm.runInNewContext(read('bidea/bidea.js'),{window,globalThis:window,document,localStorage,location:{search:''},URLSearchParams})}
+load();let api=window.HBBidea;
+check('first visit explains the real learning method and offers a working first session',()=>{const html=api.gaur();assert.ok(html.includes('product-method'));assert.ok(html.includes('Ulertu testuingurua'));assert.ok(html.includes("HBBidea.setLevel('a1a2',true,false)"));assert.ok(!html.includes('C1 osoa'))});
+api.setLevel('a1a2',true);api.begin();api.begin();let player=api._player();player.pos=player.queue.length-1;
+const first='Gaur errekara joango naiz lagunekin. <b>Nire mezua.</b>';api.typed(first);api.check();
+check('the current written submission is captured with its real task identity',()=>{assert.equal(player.lastWriting.taskId,player.queue[player.pos].item.id);assert.equal(player.lastWriting.text,first);assert.equal(player.lastWriting.first,first)});
+api.reviseWriting();const current='Ni errekara noa.';api.typed(current);api.check();
+check('revising updates the current submission while retaining the first and assistance',()=>{assert.equal(player.lastWriting.text,current);assert.equal(player.lastWriting.first,first);assert.equal(player.lastWriting.assisted,true)});
+api.askQuit();load();api=window.HBBidea;api.startEpisode();player=api._player();
+check('the future session artefact survives a paused draft and reload',()=>{assert.equal(player.lastWriting.text,current);assert.equal(player.lastWriting.first,first);assert.equal(player.lastWriting.model,player.queue[player.pos].item.model)});
+api.next();api.finishEpisode();const entry=api._state().episodes['HB-EP-FOREST-01'];
+check('finishing a session saves the actual last text, source task and prompt',()=>{assert.equal(entry.writing.text,current);assert.equal(entry.writing.first,first);assert.equal(entry.writing.taskId,'HB-EP-FOREST-01-OPEN');assert.ok(entry.writing.prompt);assert.equal(entry.title,'Enborreko mezua')});
+check('session close shows personal work without a mastery claim',()=>{const html=elements.get('bd-player').innerHTML;assert.ok(html.includes('Saio honetako zure mezua'));assert.ok(html.includes(current));assert.ok(!html.includes('C1 gaindituta'))});
+check('stored learner text remains escaped when recalled',()=>assert.ok(elements.get('bd-player').innerHTML.includes('&lt;b&gt;Nire mezua.&lt;/b&gt;')));
+api.close();const home=api.gaur();
+check('returning home exposes a real notebook with one text',()=>{assert.ok(home.includes('Nire koadernoa ireki'));assert.ok(home.includes('1 testu'));assert.ok(home.includes(current))});
+const saved=JSON.stringify(entry);api.finishEpisode();
+check('repeated finish cannot add a second entry or mutate the saved one',()=>assert.equal(JSON.stringify(api._state().episodes['HB-EP-FOREST-01']),saved));
+user='learner-b';guest=false;
+check('another identity sees neither the notebook nor the first learner text',()=>{const html=api.gaur();assert.ok(!html.includes('Nire koadernoa ireki'));assert.ok(!html.includes(current));assert.ok(!html.includes(first))});
+check('account entry preserves the existing second adventure and optional orientation',()=>{const html=api.gaur();assert.ok(html.includes("HBBidea.chooseAdventure('uraren-misterioa')"));assert.ok(html.includes('Zure abiapuntua ezagutu'))});
+user='learner-a';guest=true;load();api=window.HBBidea;
+check('the notebook survives application reload and switching back',()=>assert.ok(api.gaur().includes(current)));
+const state=api._state();state.episodes['HB-EP-FOREST-02']={visitedAt:Date.now(),treasure:'legacy'};
+check('older completions do not fabricate written work',()=>{const html=api.gaur();assert.ok(html.includes('1 testu'));assert.ok(!html.includes('2 testu'))});
+api.startEpisode(2);api.begin();while(api._player().segment==='recall'&&api._player().phase==='play'){const p=api._player();api.sel(p.queue[p.pos].item.a[0]);api.check();api.next()}if(api._player().phase==='gogoratu')api.begin();if(api._player().phase==='intro')api.begin();player=api._player();player.pos=player.queue.length-1;api.typed('Basoan bizi naiz.');api.check();if(!player.state.checked)api.check();api.askQuit();
+const storageKey='hitzbira-bidea-v1::learner-a',snapshot=JSON.parse(store.get(storageKey));snapshot.forestDraft.lastWriting.taskId='not-a-real-task';store.set(storageKey,JSON.stringify(snapshot));load();api=window.HBBidea;api.startEpisode(2);
+check('a draft cannot attach another task identity to the session artefact',()=>assert.equal(api._player().lastWriting,null));
+check('the new presentation layer is versioned and included in offline resources',()=>{assert.ok(read('index.html').includes('/product.css?v=2.21.0'));assert.ok(read('sw.js').includes('"/product.css"'))});
+console.log(count+' product journey checks passed');

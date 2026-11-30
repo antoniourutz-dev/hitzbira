@@ -19,6 +19,7 @@ Cada incremento parte de la versión realmente vigente. Se observa un recorrido,
 | 2.18.1 | Una actualización podía interrumpir la actividad | Activación elegida por el alumno después de guardar. Actualización real comprobada conservando fase y respuesta. |
 | 2.19.0 | Objetivo poco visible y lectura poco adaptable | Objetivo del ejercicio real, preparación y ajustes dentro de la actividad. La revisión móvil detectó y corrigió el ancho ocupado por la mascota. |
 | 2.20.0 | La escritura quedaba bloqueada después de recibir una propuesta | Comparación y reescritura voluntaria con primera entrega conservada. La segunda revisión eliminó el editor duplicado y corrigió el foco y Enter en desplegables. |
+| 2.21.0 | Las mejoras aisladas no resolvían la impresión de prototipo | Propuesta de entrada, jerarquía del espacio de estudio, composición de lección y cuaderno con producción real del alumno. Validar el conjunto visual y el recorrido completo, sin equiparar pruebas técnicas y disposición a pagar. |
 
 ## Pendientes que este ciclo no resuelve
 

@@ -1,6 +1,6 @@
 # HitzBira
 
-**2.20.0 - Erantzun irekia proposamenarekin alderatu, lehen bertsioa gorde eta norberaren testua berridazteko aukera.**
+**2.21.0 - Ikasteko proposamen argia, istorioa eta hizkuntza-gakoak lotuta, eta saioetan sortutako testuen koaderno pertsonala.**
 
 Euskaraz ikasteko aplikazio estatikoa: gramatika-fitxak, deklinabidea, aditz-laborategia, praktika, Bira eta curriculumeko ibilbide pilotuak.
 
