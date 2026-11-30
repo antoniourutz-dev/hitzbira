@@ -78,7 +78,7 @@ const POSES={hello:"bira_00_ongietorria_v02.svg",surprise:"bira_01_harridura_v02
 const PRAISE=["Bikain!","Ederki!","Hori da!","Primeran!","Zuzen-zuzen!","Oso ondo!"],OOPS=["Ia-ia!","Ez da hori, baina gertu zaude.","Lasai: amaieran berriro agertuko da."];
 const keyFor=k=>root.HBData?.keyFor?root.HBData.keyFor(k):k;
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(keyFor(k))||"null");return v&&typeof v==="object"?v:d}catch{return d}}
-function store(k,v){try{localStorage.setItem(keyFor(k),JSON.stringify(v))}catch{}}
+function store(k,v){const key=keyFor(k);try{localStorage.setItem(key,JSON.stringify(v));root.HBData?.storageIssue?.(key,false);return true}catch{root.HBData?.storageIssue?.(key,true);return false}}
 let S={},AUD={},loadedKey=null;
 function syncState(){const k=keyFor(KEY);if(loadedKey===k)return;loadedKey=k;let dirty=false;const remote=root.HBData?.isRemote?.()?root.HBData?.loadBidea?.():null;S=remote||load(KEY,{});S.lessons=S.lessons||{};S.days=S.days||{};S.xp=S.xp||0;
  /* 0.1 bertsioko adin-profila mailara pasatu */
@@ -858,7 +858,7 @@ function startReview(lessonId){syncState();if(guestLimited()){loginForMore();ret
  player.state=fresh(cur());const el=ensureEl();render();el.focus?.()}
 function startAgendaReview(){if(guestLimited()){loginForMore();return}const ag=root.HitzBiraAgenda?.agenda?.()||[],due=ag.find(r=>r.status==="due");if(due&&typeof root.startCurriculum==="function")root.startCurriculum(due.node,null,true,due.key)}
 function startTest(){syncState();if(guestLimited()){loginForMore();return}player={mode:"test",owner:keyFor(KEY),phase:"play",queue:DATA.placement.map(x=>({item:x})),pos:0,answers:{},state:null,quit:false,xp:0,combo:0,lastPct:0,lastXp:0};player.state=fresh(cur());const el=ensureEl();render();el.focus?.()}
-function close(silent){vocabularyRepo?.cancel();const el=document.getElementById("bd-player");if(el){el.hidden=true;el.innerHTML=""}document.documentElement.classList.remove("bd-lock");player=null;root.HBData?.syncShell?.();if(!silent)refresh();const target=playerReturn;playerReturn=null;if(target?.isConnected&&!target.disabled)target.focus?.();else if(!silent)document.getElementById("app")?.focus?.()}
+function close(silent){vocabularyRepo?.cancel();const el=document.getElementById("bd-player");if(el){el.hidden=true;el.innerHTML=""}root.HBData?.syncStorageWarning?.();document.documentElement.classList.remove("bd-lock");player=null;root.HBData?.syncShell?.();if(!silent)refresh();const target=playerReturn;playerReturn=null;if(target?.isConnected&&!target.disabled)target.focus?.();else if(!silent)document.getElementById("app")?.focus?.()}
 function askQuit(){if(!player)return;if(player.mode==="episode"||player.mode==="worldgame"){saveEpisodeDraft();close();return}if(player.phase!=="play"||player.mode==="test"){close();return}player.quit=!player.quit;render()}
 function cur(){return player.queue[player.pos]}
 function fresh(entry){const it=entry.item,st={sel:null,typed:"",tiles:[],picked:[],tapped:null,mistap:false,checked:false,ok:false,tries:0,wrongSel:[],hintOn:false,hintUsed:false};
@@ -873,6 +873,7 @@ function render(){const el=document.getElementById("bd-player");if(!el||!player)
  if(player.phase==="loading"){el.innerHTML='<div class="bd-pwrap"><main class="bd-end"><p role="status">Hitzak prestatzen…</p><button class="bd-btn bd-btn-ghost" onclick="HBBidea.close()">Itxi</button></main></div>';return}
  const prevPct=player.lastPct||0,prog=progressPct();
  el.innerHTML=player.phase==="gogoratu"?episodeGogoratu():player.phase==="altxorra"?episodeTreasure():player.phase==="intro"?intro():player.phase==="end"?(player.mode==="episode"?episodeEnd():player.mode==="worldgame"?worldGameEnd():end()):player.phase==="placed"?placed():play();
+ root.HBData?.syncStorageWarning?.();
  const bar=el.querySelector(".bd-bar-fill");
  if(player.mode!=="episode"&&bar&&prevPct!==prog.pct&&typeof root.requestAnimationFrame==="function"){bar.style.width=prevPct+"%";root.requestAnimationFrame(()=>{bar.style.width=prog.pct+"%"})}
  player.lastPct=prog.pct;player.lastXp=player.xp;

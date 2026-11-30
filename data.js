@@ -6,7 +6,7 @@ const SUFFIX="@hitzbira.app",ROLE="hitzbira_isolated",ENDPOINT=BASE+"/functions/
 let session=null,authorized=false,refreshing=null,starting=false;
 function claims(token){try{const x=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(atob(x.padEnd(Math.ceil(x.length/4)*4,"=")))}catch{return {}}}
 function emailFor(value){const name=String(value||"").trim().toLowerCase();if(!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(name))throw Error("Egiaztatu erabiltzaile-izena.");return name+SUFFIX}
-function saveSession(x,name){const c=claims(x.access_token||"");if(c.role!==ROLE||!c.sub||!String(c.email||"").endsWith(SUFFIX))throw Error("Kontu honek ez du HitzBira erabiltzeko baimenik.");session={access_token:x.access_token,refresh_token:x.refresh_token||session?.refresh_token||"",expires_at:x.expires_at||Date.now()/1000+x.expires_in,uid:c.sub,username:name||String(c.email).split("@")[0]};try{sessionStorage.setItem(STORE,JSON.stringify(session))}catch{}}
+function saveSession(x,name){const c=claims(x.access_token||"");if(c.role!==ROLE||!c.sub||!String(c.email||"").endsWith(SUFFIX))throw Error("Kontu honek ez du HitzBira erabiltzeko baimenik.");const next={access_token:x.access_token,refresh_token:x.refresh_token||session?.refresh_token||"",expires_at:x.expires_at||Date.now()/1000+x.expires_in,uid:c.sub,username:name||String(c.email).split("@")[0]};try{sessionStorage.setItem(STORE,JSON.stringify(next))}catch{throw Error("Nabigatzaileak ez du saioa gordetzen uzten. Gaitu gunearen biltegiratzea eta saiatu berriro.")}session=next}
 function clearSession(){authorized=false;session=null;memo.clear();try{sessionStorage.removeItem(STORE)}catch{}}
 try{const x=JSON.parse(sessionStorage.getItem(STORE)||"null");if(x?.access_token){const c=claims(x.access_token);if(c.sub&&c.role===ROLE&&String(c.email||"").endsWith(SUFFIX)){session={...x,uid:c.sub,username:String(c.email).split("@")[0]}}else clearSession()}}catch{clearSession()}
 function keyFor(k){return authorized&&session?.uid?k+"::hb::"+session.uid:k}
@@ -46,6 +46,16 @@ function touchLocalDay(details){
  if(!list.includes(today)){list.push(today);try{localStorage.setItem(LOCAL_STREAK_KEY,JSON.stringify(list.slice(-120)))}catch{}}
 }
 function clearLocalStreak(){try{localStorage.removeItem(LOCAL_STREAK_KEY)}catch{}paint()}
+const storageIssues=new Set();
+function storageIssue(key,failed=true){if(failed)storageIssues.add(key);else storageIssues.delete(key);syncStorageWarning()}
+function syncStorageWarning(){
+ const message=storageIssues.size?"Ezin izan dugu aurrerapena gailu honetan gorde. Ez itxi orria; berriz saiatuko gara hurrengo aldaketa gordetzean.":"";
+ const global=document.getElementById("hb-storage-warning"),lesson=document.getElementById("bd-player"),header=lesson&&!lesson.hidden?lesson.querySelector?.(".bd-ptop"):null;
+ if(global){global.hidden=!message||!!header;global.textContent=message}
+ let notice=header?.querySelector?.(".hb-storage-notice");
+ if(message&&header&&!notice&&header.appendChild){notice=document.createElement("p");notice.className="hb-storage-notice";notice.setAttribute("role","status");notice.setAttribute("aria-live","polite");header.appendChild(notice)}
+ if(notice){notice.hidden=!message;notice.textContent=message}
+}
 function paint(){
  const n=document.getElementById("hb-sync-status"),dot=document.getElementById("hb-sync-dot"),btn=document.getElementById("hb-streak-btn"),pop=document.getElementById("hb-streak-pop");
  if(n||dot){
@@ -228,7 +238,7 @@ function paintAccount(){
   }
  }
 }
-window.HBData={meta:META,count,aux,synthetic,grammar,vocabulary,isRemote:()=>authorized,guestLimited:()=>!authorized,streakSummary:()=>authorized?streak:null,release:RELEASE,keyFor,save,loadBidea,saveBidea,activity,flush,clearLocalStreak,avatars:AVATARS,currentAvatar,uiReady,syncShell};
+window.HBData={meta:META,count,aux,synthetic,grammar,vocabulary,isRemote:()=>authorized,guestLimited:()=>!authorized,streakSummary:()=>authorized?streak:null,release:RELEASE,keyFor,save,loadBidea,saveBidea,activity,flush,clearLocalStreak,avatars:AVATARS,currentAvatar,uiReady,syncShell,storageIssue,syncStorageWarning};
 const form=document.getElementById("hb-login-form"),submit=document.getElementById("hb-login-submit"),msg=document.getElementById("hb-login-message"),status=document.getElementById("hb-account-name"),out=document.getElementById("hb-sign-out"),login=document.getElementById("hb-show-login"),close=document.getElementById("hb-login-close"),modal=document.getElementById("hb-login"),streakBtn=document.getElementById("hb-streak-btn"),streakPop=document.getElementById("hb-streak-pop"),acctBtn=document.getElementById("hb-account-btn"),acctPop=document.getElementById("hb-account-pop");
 function setStreakOpen(open){if(!streakBtn||!streakPop)return;if(open)setAcctOpen(false);streakPop.hidden=!open;streakBtn.setAttribute("aria-expanded",String(open))}
 function setAcctOpen(open){if(!acctBtn||!acctPop)return;if(open&&streakPop&&!streakPop.hidden){streakPop.hidden=true;streakBtn?.setAttribute("aria-expanded","false")}acctPop.hidden=!open;acctBtn.setAttribute("aria-expanded",String(open))}
@@ -246,7 +256,12 @@ function showLogin(){if(!modal.hidden)return;loginReturn=document.activeElement;
 function hideLogin(){if(submit.disabled)return;modal.hidden=true;form.reset();msg.textContent="";syncShell();const target=loginReturn?.isConnected&&!loginReturn.hidden?loginReturn:login;target?.focus();loginReturn=null}
 function loginKey(e){if(!modal||modal.hidden)return;if(e.key==="Escape"){e.preventDefault();hideLogin();return}if(e.key!=="Tab")return;const nodes=Array.from(modal.querySelectorAll?.("button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex=\"-1\"])")||[]).filter(x=>!x.hidden);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1],active=document.activeElement;if(!nodes.includes(active)||(e.shiftKey&&active===first)||(!e.shiftKey&&active===last)){e.preventDefault();(e.shiftKey?last:first).focus()}}
 modal.addEventListener("keydown",loginKey);syncShell();
-async function start(){if(starting)return;starting=true;if(document.body)document.body.dataset.hbAccess=authorized?"account":"guest";paintAccount();paint();try{for(const src of ["/audit.js","/feedback.js","/aditzak/engine.js","/core.js","/world.js","/world-design.js","/story.js","/app.js"])await loadScript(src)}catch(e){document.getElementById("app").textContent=e.message;starting=false;uiReady()}}
+function startupRecovery(){
+ const app=document.getElementById("app");if(!app)return;
+ app.innerHTML='<section class="hb-account-recovery panel" role="region" aria-labelledby="hb-startup-title"><h1 id="hb-startup-title">Ezin izan dugu ikasgunea ireki</h1><p>Egiaztatu konexioa eta saiatu berriro. Gordetako aurrerapena ez dugu ezabatu.</p><button type="button" id="hb-startup-retry">Saiatu berriro</button></section>';
+ const retry=document.getElementById("hb-startup-retry");if(retry){retry.onclick=()=>{retry.disabled=true;location.reload()};retry.focus?.()}
+}
+async function start(){if(starting)return;starting=true;if(document.body)document.body.dataset.hbAccess=authorized?"account":"guest";paintAccount();paint();try{for(const src of ["/audit.js","/feedback.js","/aditzak/engine.js","/core.js","/world.js","/world-design.js","/story.js","/app.js"])await loadScript(src)}catch(e){starting=false;uiReady();startupRecovery()}}
 function busy(on){submit.disabled=on;form.setAttribute("aria-busy",String(on));submit.textContent=on?"Saioa egiaztatzen…":"Sartu"}
 login.onclick=showLogin;close.onclick=hideLogin;
 const connectionButton=document.getElementById("hb-check-connection");

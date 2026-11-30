@@ -485,3 +485,9 @@ body.hb-kit .hb-side-prefs button.bd-chip-btn{min-height:44px}
 /* The same learning preferences remain available on narrow screens. */
 .hb-mobile-prefs{display:none}
 @media(max-width:859px){.hb-mobile-prefs{display:flex;gap:8px;flex-wrap:wrap}.hb-mobile-prefs .bd-chip-btn{min-width:64px;min-height:44px}.hb-mobile-prefs .bd-chip-btn:focus-visible{outline:3px solid #9878f2;outline-offset:2px}}
+
+/* A storage failure must stay visible in the shell and in the active lesson. */
+.hb-storage-notice{grid-column:1/-1;margin:8px 0;padding:10px 14px;border:2px solid #986600;border-radius:12px;background:#fff4ce;color:#513700;font-size:14px;line-height:1.5;text-align:left}
+.hb-storage-global{position:sticky;top:0;z-index:30;margin:8px 16px}
+.hb-storage-notice[hidden]{display:none}
+html[data-theme=dark] .hb-storage-notice{background:#3a2b10;color:#ffe6a3;border-color:#d8ac55}
