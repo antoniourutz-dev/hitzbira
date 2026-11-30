@@ -69,7 +69,7 @@ async function vocabulary(b,req,origin){
 async function learning(b,req,origin){
  const u=await userFor(req);if(!u)return response(403,{error:"Kontua ez dago gaituta."},origin);
  if(b.action==="learning_load"){
-  const state=await admin("/rest/v1/hb_learning_state?"+params({select:"stream,payload,revision",user_id:"eq."+u.user_id}));
+  const state=await admin("/rest/v1/hb_learning_state?"+params({select:"stream,payload,revision,bidea_revision",user_id:"eq."+u.user_id}));
   const streak=await admin("/rest/v1/rpc/hb_learning_overview","POST",{p_user:u.user_id});
   return response(200,{state,streak},origin);
  }
@@ -77,9 +77,10 @@ async function learning(b,req,origin){
   const e=b.event;
   if(!e||typeof e!=="object"||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(e.id||""))||!["hitzbira-unified-09","hitzbira-goal-v1","hitzbira-assessment-v1","hitzbira-journey-v1","sustrai-aditzak-v1","hitzbira-path-v1","activity"].includes(e.stream)||!e.patch||typeof e.patch!=="object"||JSON.stringify(e.patch).length>340000||JSON.stringify(e.details||{}).length>15000)return response(400,{error:"Gertaera baliogabea."},origin);
   const ack=await admin("/rest/v1/rpc/hb_apply_learning_event","POST",{p_user:u.user_id,p_event:e.id,p_stream:e.stream,p_patch:e.patch,p_details:e.details||{},p_client_at:e.at||null});
+  if(ack?.error==='bidea_conflict')return response(409,{code:'bidea_conflict',error:'Beste gailuko saioa aldatu da.'},origin);
   if(!ack?.ok)return response(503,{error:"Ez da gordetzea baieztatu."},origin);
   const streak=await admin("/rest/v1/rpc/hb_learning_overview","POST",{p_user:u.user_id});
-  return response(200,{ok:true,streak},origin);
+  return response(200,{ok:true,streak,bidea_revision:ack.bidea_revision,bidea_changed:ack.bidea_changed},origin);
  }
  return response(400,{error:"Ekintza ezezaguna."},origin);
 }
