@@ -871,6 +871,7 @@ html[data-hb-reading] #bd-player :is(.bd-q,.bd-instr,.bd-opt,.bd-match button,.b
 
 /* Compare, reflect and optionally rewrite, without changing the assessment contract. */
 .bd-writing-comparison{margin:14px 0 2px;padding:16px;border:1px solid var(--bd-line);border-radius:16px;background:var(--bd-paper);color:var(--bd-ink)}
+#bd-player .bd-write-review{scroll-margin-block-start:8px}
 .bd-writing-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 .bd-writing-pair article{min-width:0;padding:14px;border:1px solid var(--bd-line);border-radius:12px;background:var(--bd-canvas)}
 .bd-writing-pair article+article{border-top:3px solid var(--bd-acc)}

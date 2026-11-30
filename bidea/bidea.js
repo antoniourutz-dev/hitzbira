@@ -878,7 +878,7 @@ function fresh(entry){const it=entry.item,st={sel:null,typed:"",tiles:[],picked:
  if(it.t==="fix"){st.tokens=fixTokens(it);st.opts=fixOptions(it,DATA.groups)}
  if(it.t==="match"){st.right=shuffle(it.pairs.map((p,k)=>k));st.left=null;st.matched=[];st.flash=null;st.vocabularyAttempts={}}
  return st}
-function progressPct(){const total=Math.max(1,player.queue.length),done=player.phase==="intro"?0:(player.phase==="end"||player.phase==="placed"||player.phase==="altxorra")?total:player.pos+((player.state&&player.state.checked)||player.busy?1:0);return {done,total,pct:Math.round(done/total*100)}}
+function progressPct(){const total=Math.max(1,player.queue.length),done=player.phase==="intro"?0:(player.phase==="end"||player.phase==="placed"||player.phase==="altxorra")?total:player.pos+((player.state&&(player.state.checked||player.state.writeRevision))||player.busy?1:0);return {done,total,pct:Math.round(done/total*100)}}
 function render(){applyReading();const el=document.getElementById("bd-player");if(!el||!player)return;if((player.mode==="episode"||player.mode==="worldgame")&&player.owner!==keyFor(KEY)){close();return}saveEpisodeDraft();const at=player.mode+player.phase+":"+player.pos,changed=el.dataset.at!==at,oldScroll=el.querySelector(".bd-pgrid,.bd-intro,.bd-end")?.scrollTop||0;if(changed){el.dataset.at=at;el.scrollTop=0}el.dataset.level=S.level||"a1a2";el.dataset.mode=player.mode;
  if(player.phase==="loading"){el.innerHTML='<div class="bd-pwrap"><main class="bd-end"><p role="status">Hitzak prestatzen…</p><button class="bd-btn bd-btn-ghost" onclick="HBBidea.close()">Itxi</button></main></div>';return}
  const optionsOpen=!!el.querySelector(".bd-player-options")?.open,optionFocus=document.activeElement?.id?.startsWith("bd-reading-")?document.activeElement.id:null;
@@ -894,7 +894,7 @@ function render(){applyReading();const el=document.getElementById("bd-player");i
  const input=el.querySelector("#bd-in:not([disabled]), #bd-wr:not([disabled])"),question=changed&&player.phase==="play"&&!input?el.querySelector(".bd-q, .bd-instr"):null;if(question)question.setAttribute?.("tabindex","-1");const f=optionFocus&&optionsOpen?document.getElementById(optionFocus):question||el.querySelector("[data-focus]:not([disabled])");if(f)f.focus({preventScroll:true});else if(!el.contains?.(document.activeElement))el.focus?.({preventScroll:true})}
 function episodeProgress(){
  const p=player,stage=p.phase==="gogoratu"||(p.phase==="play"&&p.segment==="recall")?0:p.phase==="intro"?1:p.phase==="play"?2:p.phase==="altxorra"?3:4;
- const items=p.queue,done=items.slice(0,p.pos).filter(e=>!e.retry).length+(p.state?.checked&&!items[p.pos]?.retry?1:0),total=stage===2?p.L.items.length:stage===0?p.recall.length:0;
+ const items=p.queue,done=items.slice(0,p.pos).filter(e=>!e.retry).length+((p.state?.checked||p.state?.writeRevision)&&!items[p.pos]?.retry?1:0),total=stage===2?p.L.items.length:stage===0?p.recall.length:0;
  const fraction=total?Math.min(1,done/total):0,pct=stage===4?100:Math.round(stage*20+((stage===0||stage===2)?fraction*20:0));
  const label=stage===2?(items[p.pos]?.retry?"Errepasoa":"Ariketa "+Math.min(total,p.pos+1)+"/"+total):stage===0&&total&&p.phase==="play"?"Gogoratu "+Math.min(total,p.pos+1)+"/"+total:"Urratsa "+(stage+1)+"/5";
  return {stage,pct,label};
@@ -1159,7 +1159,7 @@ function checkEpisodeWriting(it,st){
  for(const code of st.writeRecordedCodes||[]){const ev=S.episodeErrorMemory?.[code]?.writingEvidence;if(ev?.taskId===it.id){ev.result=assessment.status==="observed"?"supported":assessment.status==="unverified"?"unverified":"pending";ev.at=Date.now();save()}}
  // One guided rewrite, no forced loop. Unknown alternatives remain unverified.
  if(["contrast","task","task_case"].includes(assessment.status)&&!st.writeRetry){st.writeRetry=true;st.hintUsed=true;render();return}
- st.checked=true;st.neutral=true;st.ok=false;render()
+ st.checked=true;st.neutral=true;st.ok=false;render();document.querySelector("#bd-player .bd-write-review")?.scrollIntoView?.({block:"start",behavior:"auto"})
 }
 function reviseWriting(){
  if(!player||player.phase!=="play"||cur()?.item?.t!=="write"||!player.state?.checked)return false;
@@ -1245,7 +1245,7 @@ async function copyAudit(btn){const t=auditText();try{await navigator.clipboard.
 function auditor(on){syncState();if(guestLimited())return;S.auditor=!!on;save();refresh()}
 
 document.addEventListener("keydown",e=>{if(!player||e.metaKey||e.ctrlKey||e.altKey)return;const login=document.getElementById("hb-login");if(login&&!login.hidden)return;const el=document.getElementById("bd-player");if(!el||el.hidden)return;
- if(e.key==="Tab"){const nodes=Array.from(el.querySelectorAll?.('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), summary, a[href], [tabindex="0"]')||[]).filter(x=>!x.hidden&&(!x.getClientRects||x.getClientRects().length));const first=nodes[0],last=nodes[nodes.length-1],active=document.activeElement;if(!first){e.preventDefault();el.focus?.()}else if(!nodes.includes(active)||(e.shiftKey&&active===first)||(!e.shiftKey&&active===last)){e.preventDefault();(e.shiftKey?last:first).focus()}return}
+ if(e.key==="Tab"){const nodes=Array.from(el.querySelectorAll?.('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), summary, a[href], [tabindex="0"]')||[]).filter(x=>!x.hidden&&(!x.getClientRects||x.getClientRects().length));const first=nodes[0],last=nodes[nodes.length-1],active=document.activeElement;if(!first){e.preventDefault();el.focus?.()}else if(active===el||(!nodes.includes(active)&&!el.contains?.(active))||(e.shiftKey&&active===first)||(!e.shiftKey&&active===last)){e.preventDefault();(e.shiftKey?last:first).focus()}return}
  const tag=e.target&&e.target.tagName;if(e.key==="Escape"){e.preventDefault();const options=e.target?.closest?.(".bd-player-options");if(options?.open){options.open=false;options.querySelector("summary")?.focus();return}askQuit();return}
  if(e.target?.closest?.(".bd-player-options")||["SUMMARY","SELECT","A"].includes(tag))return;
  if(tag!=="INPUT"&&tag!=="TEXTAREA"&&player.phase==="play"){
