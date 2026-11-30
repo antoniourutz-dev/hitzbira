@@ -27,7 +27,7 @@ function starsFor(first,total){const r=total?first/total:0;return r>=.9?3:r>=.7?
 const PLACEMENT_ITEMS=Object.freeze({
  P1:{node:"V-0",label:"NOR laguntzailea"},P2:{node:"DEK-1",label:"Helmuga · NORA"},
  P3:{node:"V-1",label:"Iraganeko ekintza"},P4:{node:"V-1",label:"Hartzailea eta laguntzailea"},
- P5:{node:"OND-1",label:"Arrazoia eta lotura"},P6:{node:"OND-2",label:"Ondoriozko lotura"}
+ P5:{node:"KAU-1",label:"Arrazoia eta lotura"},P6:{node:"OND-2",label:"Ondoriozko lotura"}
 });
 function placementSummary(answers){
  const items=Object.keys(PLACEMENT_ITEMS).map(id=>({id,...PLACEMENT_ITEMS[id],result:["match","mismatch","skipped"].includes(answers?.[id])?answers[id]:"unseen"}));
@@ -878,7 +878,7 @@ function render(){const el=document.getElementById("bd-player");if(!el||!player)
  if(player.mode!=="episode"&&bar&&prevPct!==prog.pct&&typeof root.requestAnimationFrame==="function"){bar.style.width=prevPct+"%";root.requestAnimationFrame(()=>{bar.style.width=prog.pct+"%"})}
  player.lastPct=prog.pct;player.lastXp=player.xp;
  const content=el.querySelector(".bd-pgrid,.bd-intro,.bd-end");if(content)content.scrollTop=changed?0:oldScroll;
- const f=el.querySelector("[data-focus]");if(f)f.focus({preventScroll:true});else if(!el.contains?.(document.activeElement))el.focus?.({preventScroll:true})}
+ const input=el.querySelector("#bd-in, #bd-wr"),question=changed&&player.phase==="play"&&!input?el.querySelector(".bd-q, .bd-instr"):null;if(question)question.setAttribute?.("tabindex","-1");const f=question||el.querySelector("[data-focus]");if(f)f.focus({preventScroll:true});else if(!el.contains?.(document.activeElement))el.focus?.({preventScroll:true})}
 function episodeProgress(){
  const p=player,stage=p.phase==="gogoratu"||(p.phase==="play"&&p.segment==="recall")?0:p.phase==="intro"?1:p.phase==="play"?2:p.phase==="altxorra"?3:4;
  const items=p.queue,done=items.slice(0,p.pos).filter(e=>!e.retry).length+(p.state?.checked&&!items[p.pos]?.retry?1:0),total=stage===2?p.L.items.length:stage===0?p.recall.length:0;
@@ -1235,6 +1235,7 @@ function learningContext(){
  return {route,placed:S.placed===true,mission,episode:L?{id:L.id,title:L.title,number:n}:null,
   focus:route==="b1b2"?["kau","ond"]:mission>=2?["err","mod","ize"]:n===2?["ize","decl"]:["decl","ize","jos"],errors,recognitionEvidence:S.recognitionEvidence||{},guidedEvidence:JSON.parse(JSON.stringify(S.guidedEvidence||{})),placement:S.placementV2?.v===2?{v:2,at:S.placementV2.at,answers:Object.fromEntries(placementSummary(S.placementV2.answers).items.filter(x=>x.result!=="unseen").map(x=>[x.id,x.result]))}:null};
 }
-root.HBBidea={...api,reviewSentence,learningContext,dueRecallHtml,startDueRecall,observePractice,observeGuided,supplementaryPracticeHtml,chooseForestMission,loginForMore,guestLimited,gaur,bidea,mapa,ni,focused,isAuditor,chooseAdventure,start,startEpisode,finishEpisode,startWorldGame,skipRosco,setVocabularyTheme,startReview,startAgendaReview,startTest,begin,close,askQuit,sel,typed,tile,untile,tap,mL,mR,showHint,check,next,dunno,setLevel,toggleHelp,toggleSound,audit,auditNote,copyAudit,auditor,auditText,reset,_state:()=>{syncState();return S},_player:()=>player};
+function prepareUpdate(){saveEpisodeDraft();return !root.HBData?.hasSaveProblem?.()}
+root.HBBidea={...api,prepareUpdate,reviewSentence,learningContext,dueRecallHtml,startDueRecall,observePractice,observeGuided,supplementaryPracticeHtml,chooseForestMission,loginForMore,guestLimited,gaur,bidea,mapa,ni,focused,isAuditor,chooseAdventure,start,startEpisode,finishEpisode,startWorldGame,skipRosco,setVocabularyTheme,startReview,startAgendaReview,startTest,begin,close,askQuit,sel,typed,tile,untile,tap,mL,mR,showHint,check,next,dunno,setLevel,toggleHelp,toggleSound,audit,auditNote,copyAudit,auditor,auditText,reset,_state:()=>{syncState();return S},_player:()=>player};
 if(document.readyState!=="loading")applyLevel();else document.addEventListener("DOMContentLoaded",applyLevel);
 })(typeof window!=="undefined"?window:globalThis);

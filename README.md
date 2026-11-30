@@ -1,6 +1,6 @@
 # HitzBira
 
-**2.17.3 - Sarbidea eta aurrerapena berreskuratzea: saioa gordetzeko kontrola, tokiko gordetze-arazoen abisua eta aplikazioa berriz kargatzeko ekintza.**
+**2.18.1 - Gailuen arteko gatazken kontrola, berreskuratze-kopiak eta ikaslearen lana gordetzeko zain geratzen diren PWA eguneratzeak.**
 
 Euskaraz ikasteko aplikazio estatikoa: gramatika-fitxak, deklinabidea, aditz-laborategia, praktika, Bira eta curriculumeko ibilbide pilotuak.
 

@@ -459,7 +459,13 @@ button:disabled{cursor:default}
 .lab-context{padding:17px;background:var(--cat-soft);border-radius:15px;color:var(--cat-dark)}.lab-context p{font-size:19px;line-height:1.5;font-weight:650;margin:8px 0}.lab-context small{color:var(--cat-dark)}.lab-assembled{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-height:76px;border:2px dashed var(--cat-line);border-radius:13px;background:white;padding:12px}.lab-assembled button{background:var(--cat-dark);color:white}.lab-actions{display:flex;gap:8px;flex-wrap:wrap}.lab-constructor p,.lab-studio>.note{margin:0}
 @media(max-width:540px){.lab-studio{gap:12px}.lab-art{width:65px}.lab-controls{grid-template-columns:1fr}.lab-steps{padding:7px;gap:4px}.lab-steps span{font-size:11px;gap:4px}.lab-steps b{min-width:21px;height:21px}.lab-transform.three{flex-direction:column}.lab-transform.three .lab-arrow{transform:rotate(90deg)}.lab-model{padding:10px}.lab-model strong{font-size:19px}.lab-predict,.lab-constructor{padding:12px}.lab-input-row{flex-wrap:wrap}.lab-input-row input{flex-basis:100%}.lab-input-row button{width:100%}}
 
-/* GOLD 06 — correction is a learning experience, not a judgement. */
+/* An update is offered after the learner's work is safely saved. */
+.hb-update-banner{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 32px));box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--surface,#fff);color:var(--ink);box-shadow:0 8px 32px #0003;z-index:1500;font-size:14px;line-height:1.5}
+.hb-update-banner span{flex:1;overflow-wrap:anywhere}.hb-update-banner button{min-height:44px;padding:10px 14px;border:0;border-radius:10px;background:#5b3cc4;color:#fff;font:inherit;font-weight:700;cursor:pointer}.hb-update-banner button:focus-visible{outline:3px solid #b9a6ff;outline-offset:3px}.hb-update-banner button:disabled{opacity:.65;cursor:wait}
+[data-theme="dark"] .hb-update-banner{background:#211d32}
+@media(max-width:760px){.hb-update-banner{bottom:calc(80px + env(safe-area-inset-bottom));gap:10px;padding:12px;flex-wrap:wrap}.hb-update-banner span{flex-basis:100%}.hb-update-banner button{width:100%}}
+
+/* GOLD 06 - correction is a learning experience, not a judgement. */
 .feedback-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
 .feedback-pair>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:12px;background:#ffffffb8;border-radius:12px;border:1px solid #00000014;color:var(--ink)}
 .feedback-pair small{font-size:10px;font-weight:750;letter-spacing:.65px;color:var(--muted)!important}
