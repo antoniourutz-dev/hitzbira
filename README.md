@@ -1,6 +1,6 @@
 # HitzBira
 
-**2.21.0 - Ikasteko proposamen argia, istorioa eta hizkuntza-gakoak lotuta, eta saioetan sortutako testuen koaderno pertsonala.**
+**2.21.1 - Ikasteko proposamen argia, istorioa eta hizkuntza-gakoak lotuta, eta saioetan sortutako testuen koaderno pertsonala.**
 
 Euskaraz ikasteko aplikazio estatikoa: gramatika-fitxak, deklinabidea, aditz-laborategia, praktika, Bira eta curriculumeko ibilbide pilotuak.
 

@@ -8,6 +8,8 @@ html[data-theme=dark] body.hb-kit.hb-product .hb-common-header{background:var(--
 body.hb-product .hb-common-header{background:var(--kit-canvas);backdrop-filter:none;border-color:var(--kit-line)}
 body.hb-product .hb-sidebar{background:var(--kit-paper);border-color:var(--kit-line)}
 body.hb-product :is(.hb-side-prefs,.hb-mobile-prefs) button{box-shadow:none;border:1px solid var(--kit-line);background:var(--kit-canvas);color:var(--kit-ink);font-weight:600}
+body.hb-kit.hb-product :is(.hb-side-prefs,.hb-mobile-prefs) button.bd-chip-btn{background:var(--kit-canvas);border-color:var(--kit-line);color:var(--kit-ink)}
+body.hb-kit.hb-product :is(.hb-side-prefs,.hb-mobile-prefs) button.bd-chip-btn:is(.is-on,:hover){background:var(--kit-lav);border-color:var(--bd-acc);color:var(--kit-ink)}
 body.hb-product .hb-topbar-title{font-size:.82rem;color:var(--kit-muted);font-weight:600}
 body.hb-product #app{max-width:1320px;padding-top:32px}
 body.hb-product[data-hb-level=none]>nav{display:none}

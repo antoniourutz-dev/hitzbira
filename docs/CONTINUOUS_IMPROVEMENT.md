@@ -24,3 +24,8 @@ Cada incremento parte de la versión realmente vigente. Se observa un recorrido,
 ## Pendientes que este ciclo no resuelve
 
 Validar las consignas y variantes del alcance comercial elegido; observar uso real por perfiles de alumnado; comprobar con tecnologías de asistencia; ensayar cuentas y dispositivos reales; definir público, acceso, responsable, soporte y contratación. El corrector actual solo reconoce estructuras acotadas y no evalúa íntegramente una producción libre.
+
+
+### 2.21.1 — Preferencias legibles en modo oscuro
+
+Corregido el contraste de los controles ES y Soinua en sus estados activo y hover, utilizando los colores del tema en escritorio y móvil. Detectado en la verificación pública de 2.21.0.
