@@ -17,7 +17,7 @@ const nodes=new Map(),storage=new Map();let rejectWrites=false;
 function element(id){return {id,hidden:false,innerHTML:'',dataset:{},scrollTop:0,textContent:'',children:[],setAttribute(k,v){this[k]=v},focus(){},querySelector(selector){if(selector==='.hb-storage-notice')return this.children.find(x=>x.className==='hb-storage-notice')||null;if(selector==='.bd-ptop')return this.header||null;return null},appendChild(el){this.children.push(el)},contains(){return false}}}
 const globalNotice=element('hb-storage-warning');globalNotice.hidden=true;nodes.set(globalNotice.id,globalNotice);
 const doc={readyState:'complete',activeElement:null,body:{dataset:{},appendChild(el){nodes.set(el.id,el)}},getElementById:id=>nodes.get(id)||null,createElement:()=>element(''),addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[],documentElement:{classList:{add(){},remove(){}}}};
-const warnings={document:doc};vm.runInNewContext(section(data,'const storageIssues=','function paint(){')+';this.api={storageIssue,syncStorageWarning}',warnings);
+const warnings={document:doc,syncConflict:null,conflictButtons(){}};vm.runInNewContext(section(data,'const storageIssues=','function paint(){')+';this.api={storageIssue,syncStorageWarning}',warnings);
 const ls={getItem:k=>storage.get(k)??null,setItem(k,v){if(rejectWrites)throw Error('quota');storage.set(k,String(v))},removeItem:k=>storage.delete(k)};
 const w={HBData:{keyFor:k=>k,isRemote:()=>false,...warnings.api,activity(){}},draw(){},addEventListener(){}};
 const ctx={window:w,globalThis:w,document:doc,localStorage:ls,location:{search:''},URLSearchParams,console};

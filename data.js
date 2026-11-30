@@ -46,15 +46,58 @@ function touchLocalDay(details){
  if(!list.includes(today)){list.push(today);try{localStorage.setItem(LOCAL_STREAK_KEY,JSON.stringify(list.slice(-120)))}catch{}}
 }
 function clearLocalStreak(){try{localStorage.removeItem(LOCAL_STREAK_KEY)}catch{}paint()}
+let bideaBaseRevision=0,syncConflict=null;
+let bideaWriter=null;
+function writer(){return bideaWriter||(bideaWriter=crypto.randomUUID())}
+function rebaseBideaQueue(row,ack){
+ if(ack.bidea_changed!==true||!Number.isSafeInteger(ack.bidea_revision)||ack.bidea_revision<0)return;
+ const base=row.event.details?.bidea_base_revision,author=row.event.details?.bidea_writer;
+ if(!author)return;
+ const rows=pending(),index=rows.findIndex(r=>r.key===row.key);
+ for(const next of rows.slice(index+1)){if(next.event.stream==='hitzbira-journey-v1'&&next.event.details?.bidea_writer===author&&next.event.details?.bidea_base_revision===base){next.event.details.bidea_base_revision=ack.bidea_revision;localStorage.setItem(next.key,JSON.stringify(next.event))}}
+ if(author===bideaWriter&&bideaBaseRevision===base)bideaBaseRevision=ack.bidea_revision;
+}
+function bideaRow(row){const e=row.event;return e.stream==='hitzbira-journey-v1'&&e.patch?.t==='obj'&&obj(e.patch.v)&&Object.hasOwn(e.patch.v,'bideaPilotV1')}
+function recoverySnapshot(){return {v:1,at:new Date().toISOString(),state:window.HBBidea?._state?.()||readLocal(keyFor('hitzbira-bidea-v1'))||loadBidea(),events:pending().filter(bideaRow).map(r=>r.event)}}
+function recoveryBackupKey(){return 'hb-bidea-recovery::'+session.uid+'::'}
+function downloadRecovery(){
+ if(!authorized||!session)return;
+ let backup=null;const prefix=recoveryBackupKey();
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(prefix)){const b=readLocal(k);if(b&&(!backup||b.at>backup.at))backup=b}}
+ const blob=new Blob([JSON.stringify(syncConflict?recoverySnapshot():backup||recoverySnapshot(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hitzbira-tokiko-kopia.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function resolveBideaConflict(){
+ if(!syncConflict||!authorized||syncConflict.uid!==session?.uid)return;
+ const uid=session.uid;
+ try{
+  const result=await gateway({action:'learning_load'},await currentToken());
+  if(!authorized||session?.uid!==uid)throw Error('Saioa aldatu da.');
+  const row=result.state?.find(r=>r.stream==='hitzbira-journey-v1');
+  if(!row||!Number.isSafeInteger(row.bidea_revision)||typeof row.payload?.bideaPilotV1!=='string')throw Error('Gordetako saioa ezin izan da berreskuratu.');
+  const remote=JSON.parse(row.payload.bideaPilotV1);if(remote?.v!==1||!obj(remote.state))throw Error('Gordetako saioa ezin izan da irakurri.');
+  const affected=pending().filter(bideaRow),backup=recoverySnapshot();
+  localStorage.setItem(recoveryBackupKey()+crypto.randomUUID(),JSON.stringify(backup));
+  const k=keyFor('hitzbira-journey-v1'),local=readLocal(k)||{};
+  localStorage.setItem(keyFor('hitzbira-bidea-v1'),JSON.stringify(remote.state));
+  localStorage.setItem(k,JSON.stringify({...local,bideaPilotV1:row.payload.bideaPilotV1}));
+  for(const item of affected){const v={...item.event.patch.v};delete v.bideaPilotV1;if(Object.keys(v).length){item.event.patch={t:'obj',v};localStorage.setItem(item.key,JSON.stringify(item.event))}else localStorage.removeItem(item.key)}
+  syncConflict=null;location.reload();
+ }catch{syncError='Ezin izan dugu berreskuratu. Tokiko kopia deskargatu dezakezu.';paint();syncStorageWarning()}
+}
+function conflictButtons(node){
+ if(!syncConflict)return;
+ for(const [label,action] of [['Deskargatu tokiko kopia',downloadRecovery],['Jarraitu gordetako saiotik',resolveBideaConflict]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;node.appendChild(b)}
+}
+
 const storageIssues=new Set();
 function storageIssue(key,failed=true){if(failed)storageIssues.add(key);else storageIssues.delete(key);syncStorageWarning()}
 function syncStorageWarning(){
- const message=storageIssues.size?"Ezin izan dugu aurrerapena gailu honetan gorde. Ez itxi orria; berriz saiatuko gara hurrengo aldaketa gordetzean.":"";
+ const message=syncConflict?"Beste gailu batean saio berriagoa dago. Tokiko lana ez dugu ezabatu. Gordetako saiotik jarraituz gero, tokiko kopia ere gordeko dugu.":storageIssues.size?"Ezin izan dugu aurrerapena gailu honetan gorde. Ez itxi orria; berriz saiatuko gara hurrengo aldaketa gordetzean.":"";
  const global=document.getElementById("hb-storage-warning"),lesson=document.getElementById("bd-player"),header=lesson&&!lesson.hidden?lesson.querySelector?.(".bd-ptop"):null;
- if(global){global.hidden=!message||!!header;global.textContent=message}
+ if(global){global.hidden=!message||!!header;global.textContent=message;if(!global.hidden)conflictButtons(global)}
  let notice=header?.querySelector?.(".hb-storage-notice");
  if(message&&header&&!notice&&header.appendChild){notice=document.createElement("p");notice.className="hb-storage-notice";notice.setAttribute("role","status");notice.setAttribute("aria-live","polite");header.appendChild(notice)}
- if(notice){notice.hidden=!message;notice.textContent=message}
+ if(notice){notice.hidden=!message;notice.textContent=message;if(!notice.hidden)conflictButtons(notice)}
 }
 function paint(){
  const n=document.getElementById("hb-sync-status"),dot=document.getElementById("hb-sync-dot"),btn=document.getElementById("hb-streak-btn"),pop=document.getElementById("hb-streak-pop");
@@ -97,6 +140,7 @@ function paint(){
 }
 function persistEvent(stream,p,details={}){
  if(!authorized||!session)return;
+ if(stream==='hitzbira-journey-v1')details={...details,bidea_base_revision:bideaBaseRevision,bidea_writer:writer()};
  const e={id:crypto.randomUUID(),stream,patch:p,details,at:new Date().toISOString(),seq:++sequence};
  try{localStorage.setItem(outPrefix()+e.id,JSON.stringify(e))}catch(err){storageError="Gailuan ezin izan da gorde. Ez itxi saioa; saiatu berriro.";paint();throw err}
  return e;
@@ -156,15 +200,15 @@ function saveBidea(state){
  save(k,candidate,{kind:"bidea_checkpoint"});
 }
 function activity(details){touchLocalDay(details);if(!authorized){paint();return}persistEvent("activity",{t:"set",v:null},details);paint();void flush()}
-async function pull(){const result=await gateway({action:"learning_load"},await currentToken());if(!Array.isArray(result.state)||!result.streak)throw Error("Sinkronizazio-erantzuna ez da baliozkoa.");streak=result.streak;return result.state}
+async function pull(){const result=await gateway({action:"learning_load"},await currentToken());if(!Array.isArray(result.state)||!result.streak)throw Error("Sinkronizazio-erantzuna ez da baliozkoa.");streak=result.streak;const j=result.state.find(r=>r.stream==="hitzbira-journey-v1");bideaBaseRevision=Number.isSafeInteger(j?.bidea_revision)?j.bidea_revision:0;return result.state}
 async function flush(){
- if(!authorized||!session)return;if(flushing)return flushing;
+ if(!authorized||!session||syncConflict)return;if(flushing)return flushing;
  const uid=session.uid;
  flushing=(async()=>{try{for(;;){const row=pending()[0];if(!row)break;const ack=await gateway({action:"learning_push",event:row.event},await currentToken());if(!ack.ok)throw Error("Gordetzea ez da baieztatu.");if(ack.streak)streak=ack.streak;
  // Only remove the durable event after a committed server ACK.
- if(session?.uid!==uid)return;localStorage.removeItem(row.key);paint()}
+ if(session?.uid!==uid)return;rebaseBideaQueue(row,ack);localStorage.removeItem(row.key);paint()}
  syncError="";retryAt=0;paint();
- }catch(e){syncError=e.status===403?"Saioa berritu behar da.": "Sinkronizatu gabe · berriz saiatuko gara.";retryAt=Date.now()+5000;paint();throw e}})().catch(()=>{}).finally(()=>{flushing=null});return flushing;
+ }catch(e){if(e.status===409&&e.code==='bidea_conflict'){syncConflict={uid};syncError='Beste gailuko saioa berreskuratu behar da.';syncStorageWarning()}syncError=e.status===403?"Saioa berritu behar da.": "Sinkronizatu gabe · berriz saiatuko gara.";retryAt=Date.now()+5000;paint();throw e}})().catch(()=>{}).finally(()=>{flushing=null});return flushing;
 }
 async function hydrate(){
  if(!authorized)return;
@@ -184,7 +228,7 @@ function authError(msg,status){const e=Error(msg);e.status=status;return e}
 async function serviceRequest(url,options,label){try{return await fetch(url,{...options,signal:options.signal||AbortSignal.timeout(12000)})}catch(e){if(e.name==="TimeoutError"||e.name==="AbortError")throw Error(label+": zerbitzuak ez du garaiz erantzun. Saiatu berriro.");if(e instanceof TypeError)throw Error(label+": ezin izan da konexioa egin. Egiaztatu sare-konexioa eta saiatu «Konexioa egiaztatu» aukerarekin.");throw e}}
 async function tokenRequest(type,payload){const r=await serviceRequest(BASE+"/auth/v1/token?grant_type="+type,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"},"Saioa hasteko zerbitzua");if(!r.ok)throw authError(r.status===429?"Saiakera gehiegi. Saiatu geroago.":"Egiaztatu erabiltzailea eta pasahitza.",r.status);return r.json()}
 async function currentToken(){if(!session)throw authError("Hasi saioa berriro.",401);if(session.expires_at>Date.now()/1000+30)return session.access_token;if(!session.refresh_token)throw authError("Saioa iraungi da.",401);if(!refreshing)refreshing=(async()=>{const uid=session.uid;const x=await tokenRequest("refresh_token",{refresh_token:session.refresh_token});const c=claims(x.access_token||"");if(c.sub!==uid||c.role!==ROLE)throw authError("Saioa ez da baliozkoa.",403);saveSession(x);return session.access_token})().finally(()=>{refreshing=null});return refreshing}
-async function gateway(body,token,signal){const r=await serviceRequest(ENDPOINT,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(body),cache:"no-store",...(signal?{signal}:{})},"Kontuaren konexioa");const x=await r.json().catch(()=>({}));if(!r.ok)throw authError(x.error||"Zerbitzua ezin izan da erabili.",r.status);return x}
+async function gateway(body,token,signal){const r=await serviceRequest(ENDPOINT,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(body),cache:"no-store",...(signal?{signal}:{})},"Kontuaren konexioa");const x=await r.json().catch(()=>({}));if(!r.ok){const e=authError(x.error||"Zerbitzua ezin izan da erabili.",r.status);e.code=x.code||null;throw e}return x}
 async function verify(){const token=await currentToken();const info=await gateway({action:"check"},token);if(!info.ok||info.username!==session.username)throw authError("Kontuak ez du baimenik.",403);if(info.release!==RELEASE)throw authError("Zerbitzuaren bertsioa ez dator bat. Saiatu berriro.",409);authorized=true}
 async function signIn(name,password){const email=emailFor(name),x=await tokenRequest("password",{email,password});saveSession(x,email.split("@")[0]);try{await verify()}catch(e){clearSession();throw e}}
 function lockAndReload(){clearSession();document.body.classList.add("hb-locked");location.reload()}
@@ -220,6 +264,7 @@ function paintAccount(){
  if(popName)popName.textContent=name;
  if(wrap)wrap.hidden=!authorized;
  if(login)login.hidden=authorized||document.body?.dataset.hbLoading==="true";
+ const recovery=document.getElementById('hb-recovery-copy');if(recovery){const prefix=session?'hb-bidea-recovery::'+session.uid+'::':null;recovery.hidden=!authorized||!prefix||!Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).some(k=>k?.startsWith(prefix));recovery.onclick=downloadRecovery}
  if(!authorized)return;
  const av=currentAvatar();
  if(slot)slot.innerHTML=av.svg;
@@ -238,7 +283,7 @@ function paintAccount(){
   }
  }
 }
-window.HBData={meta:META,count,aux,synthetic,grammar,vocabulary,isRemote:()=>authorized,guestLimited:()=>!authorized,streakSummary:()=>authorized?streak:null,release:RELEASE,keyFor,save,loadBidea,saveBidea,activity,flush,clearLocalStreak,avatars:AVATARS,currentAvatar,uiReady,syncShell,storageIssue,syncStorageWarning};
+window.HBData={meta:META,count,aux,synthetic,grammar,vocabulary,isRemote:()=>authorized,guestLimited:()=>!authorized,streakSummary:()=>authorized?streak:null,release:RELEASE,keyFor,save,loadBidea,saveBidea,activity,flush,clearLocalStreak,avatars:AVATARS,currentAvatar,uiReady,syncShell,storageIssue,syncStorageWarning,downloadRecovery,resolveBideaConflict};
 const form=document.getElementById("hb-login-form"),submit=document.getElementById("hb-login-submit"),msg=document.getElementById("hb-login-message"),status=document.getElementById("hb-account-name"),out=document.getElementById("hb-sign-out"),login=document.getElementById("hb-show-login"),close=document.getElementById("hb-login-close"),modal=document.getElementById("hb-login"),streakBtn=document.getElementById("hb-streak-btn"),streakPop=document.getElementById("hb-streak-pop"),acctBtn=document.getElementById("hb-account-btn"),acctPop=document.getElementById("hb-account-pop");
 function setStreakOpen(open){if(!streakBtn||!streakPop)return;if(open)setAcctOpen(false);streakPop.hidden=!open;streakBtn.setAttribute("aria-expanded",String(open))}
 function setAcctOpen(open){if(!acctBtn||!acctPop)return;if(open&&streakPop&&!streakPop.hidden){streakPop.hidden=true;streakBtn?.setAttribute("aria-expanded","false")}acctPop.hidden=!open;acctBtn.setAttribute("aria-expanded",String(open))}
@@ -283,7 +328,7 @@ function accountRecovery(denied){
 async function restoreAccount(){
  if(restoringAccount)return;restoringAccount=true;
  try{
-  if(session){authorized=false;try{await verify();await hydrate()}catch(e){authorized=false;const denied=e.status===401||e.status===403;if(denied)clearSession();accountRecovery(denied);return}}
+  if(session){authorized=false;try{await verify();await hydrate()}catch(e){if(syncConflict&&syncConflict.uid===session?.uid){uiReady();const app=document.getElementById("app");if(app)app.innerHTML='<section class="hb-account-recovery panel"><h1>Beste gailuko saioa aldatu da</h1><p>Hautatu gordetako saiotik jarraitzea edo deskargatu tokiko kopia.</p></section>';syncStorageWarning();return}authorized=false;const denied=e.status===401||e.status===403;if(denied)clearSession();accountRecovery(denied);return}}
   await start()
  }finally{restoringAccount=false}
 }
