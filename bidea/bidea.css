@@ -836,3 +836,7 @@ html[data-theme=dark] body[data-hb-level=a1a2] :is(button.bd-chip-btn.is-on,.bd-
 html[data-theme=dark] body[data-hb-level=a1a2] .bd-node.is-done button.bd-dot{color:#30234c}
 
 .bd-placement-results{display:grid;gap:8px;text-align:left;width:100%;max-width:440px;margin:12px auto}.bd-placement-results>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:11px 14px;background:var(--bd-paper);border:1px solid var(--bd-line);border-radius:12px}.bd-placement-results span{color:var(--bd-muted);font-size:.86rem}.bd-placement-results .is-match{color:var(--bd-ink);font-weight:700}#bd-player[data-mode="test"] .bd-end{justify-content:flex-start;padding-top:24px;padding-bottom:20px}#bd-player[data-mode="test"] .bd-end .bd-bira-lg{width:88px}
+
+/* Response state remains understandable without colour. */
+.bd-opt-status{display:block;font-size:.75rem;font-weight:650;line-height:1.4;margin-top:4px;text-decoration:none}
+button.bd-opt.is-tried{opacity:1;text-decoration:none}
