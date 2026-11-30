@@ -7,7 +7,10 @@ const localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,Str
 vm.runInNewContext(read('bidea/data.js'),{window});window.HBData={keyFor:k=>k+'::'+user,isRemote:()=>false,guestLimited:()=>guest};
 function load(){vm.runInNewContext(read('bidea/bidea.js'),{window,globalThis:window,document,localStorage,location:{search:''},URLSearchParams})}
 load();let api=window.HBBidea;
-check('first visit explains the real learning method and offers a working first session',()=>{const html=api.gaur();assert.ok(html.includes('product-method'));assert.ok(html.includes('Ulertu testuingurua'));assert.ok(html.includes("HBBidea.setLevel('a1a2',true,false)"));assert.ok(!html.includes('C1 osoa'))});
+check('first visit explains the real learning method and offers a working first session',()=>{const html=api.gaur();assert.ok(html.includes('product-method'));assert.ok(html.includes('Ulertu testuingurua'));assert.ok(html.includes("HBBidea.startFirstSession()"));assert.ok(!html.includes('C1 osoa'))});
+api.startFirstSession();
+check('public first session enters the real scene without an empty recall screen or learning credit',()=>{assert.equal(api._player().phase,'intro');assert.equal(api._player().recall.length,0);assert.equal(api._player().queue.length,7);assert.equal(api._state().xp,0);assert.equal(Object.keys(api._state().lessons).length,0)});
+api.askQuit();
 api.setLevel('a1a2',true);api.begin();api.begin();let player=api._player();player.pos=player.queue.length-1;
 const first='Gaur errekara joango naiz lagunekin. <b>Nire mezua.</b>';api.typed(first);api.check();
 check('the current written submission is captured with its real task identity',()=>{assert.equal(player.lastWriting.taskId,player.queue[player.pos].item.id);assert.equal(player.lastWriting.text,first);assert.equal(player.lastWriting.first,first)});
@@ -33,5 +36,7 @@ check('older completions do not fabricate written work',()=>{const html=api.gaur
 api.startEpisode(2);api.begin();while(api._player().segment==='recall'&&api._player().phase==='play'){const p=api._player();api.sel(p.queue[p.pos].item.a[0]);api.check();api.next()}if(api._player().phase==='gogoratu')api.begin();if(api._player().phase==='intro')api.begin();player=api._player();player.pos=player.queue.length-1;api.typed('Basoan bizi naiz.');api.check();if(!player.state.checked)api.check();api.askQuit();
 const storageKey='hitzbira-bidea-v1::learner-a',snapshot=JSON.parse(store.get(storageKey));snapshot.forestDraft.lastWriting.taskId='not-a-real-task';store.set(storageKey,JSON.stringify(snapshot));load();api=window.HBBidea;api.startEpisode(2);
 check('a draft cannot attach another task identity to the session artefact',()=>assert.equal(api._player().lastWriting,null));
+api.close(true);delete api._state().forestDraft;api._state().episodeErrorMemory={nor:{errors:1,dueAt:0,at:Date.now()}};api.startSession(2);
+check('the public session entry preserves real due recall',()=>{assert.equal(api._player().phase,'gogoratu');assert.ok(api._player().recall.length>0)});
 check('the new presentation layer is versioned and included in offline resources',()=>{assert.ok(read('index.html').includes('/product.css?v=2.21.0'));assert.ok(read('sw.js').includes('"/product.css"'))});
 console.log(count+' product journey checks passed');

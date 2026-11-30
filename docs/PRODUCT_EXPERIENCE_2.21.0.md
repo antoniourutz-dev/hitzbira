@@ -6,7 +6,7 @@ Los incrementos anteriores mejoraban la fiabilidad y acciones aisladas, pero la 
 
 ## Experiencia
 
-La primera entrada explica comprender, practicar y usar el idioma; presenta una sesión real y permite empezar sin cuenta. La ayuda en castellano se puede activar desde esa misma pantalla. No añade promesas de cobertura integral, alta abierta ni pagos.
+La primera entrada explica comprender, practicar y usar el idioma; presenta una sesión real y permite empezar sin cuenta. La ayuda en castellano se puede activar desde esa misma pantalla. Si no hay repaso pendiente, la entrada pública a la sesión abre directamente la escena, sin otra preparación vacía. Cuando hay recuperación real, se conserva. No añade promesas de cobertura integral, alta abierta ni pagos.
 
 El espacio de estudio pone primero la siguiente sesión, su contexto ilustrado y su objetivo real. La guía, el mapa y la colección acompañan esa acción; el juego libre y las estadísticas pasan a un plano secundario. Se conservan las rutas y sus condiciones de acceso.
 
@@ -24,6 +24,6 @@ Los datos son aditivos dentro del estado Bidea existente, protegido por su contr
 
 Las pruebas nuevas verifican el artefacto de sesión, recarga, reescritura, identidad, texto escapado, idempotencia, compatibilidad con completados anteriores y referencia real de tarea. Se mantiene la batería anterior; se actualiza una comprobación de etiquetas del acceso porque la propuesta de entrada cambia.
 
-La revisión visual debe comprobar entrada, Gaur, escena, actividad y cierre en móvil y escritorio. Esta intervención no sustituye la validación con alumnado, la revisión académica del alcance comercial o las condiciones de operación, privacidad y contratación pendientes.
+La revisión visual ha recorrido entrada, Gaur, escena, actividades y cierre, además de recuperar el texto desde el cuaderno después de recargar. Ha detectado y corregido restricciones de anchura heredadas, una ilustración demasiado alta en escritorio y la preparación redundante. La entrada y la lección se han revisado en la muestra móvil. Esta intervención no sustituye la validación con alumnado, la revisión académica del alcance comercial o las condiciones de operación, privacidad y contratación pendientes.
 
 Para revertir la presentación se puede retirar la hoja y restaurar el markup conservando los campos de cuaderno. Una versión anterior no presenta el cuaderno y podría sobrescribir el texto de un episodio repetido al guardar su finalización; coordinar la reversión sin desechar esos campos.

@@ -153,7 +153,7 @@ check('writeCheckList avoids -ra and -an false positives',(()=>{const r=Object.f
  check('Gaur renders editorial greeting bar, redesigned Eguneko helburua with single-line ring and tinted stat icons',gaurHtml.includes('bd-desk-greet')&&gaurHtml.includes('bd-stats-card')&&gaurHtml.includes('bd-goal-val')&&gaurHtml.includes('bd-stat-ico is-fire')&&gaurHtml.includes('bd-review-banner'));
  check('Gaur has adventure navigation rather than a parallel syllabus and Bidea uses responsive grid wrapper',!gaurHtml.includes('bd-course-section')&&gaurHtml.includes('bd-level-switch')&&gaurHtml.includes('bd-mission-meter')&&w.HBBidea.bidea().includes('bd-mapa-meta'));
  w.HBBidea.setLevel('b1b2',false);
- check('first World episode is discoverable from Gaur',w.HBBidea.gaur().includes('Non dago ura?')&&w.HBBidea.gaur().includes('HBBidea.startEpisode()'));
+ check('first World episode is discoverable from Gaur',w.HBBidea.gaur().includes('Non dago ura?')&&w.HBBidea.gaur().includes('HBBidea.startSession()'));
  check('treasure collection starts undiscovered and does not reveal locked cards',w.HBBidea.gaur().includes('Nire altxorrak')&&w.HBBidea.gaur().includes('0/5 aurkituta')&&!w.HBBidea.gaur().includes('Auzolana'));
  const route=w.HBBidea.bidea(),home=w.HBBidea.gaur();
  check('Bidea shows five narrative episode titles before any completion and preserves optional grammar',["Non dago ura?","Giltza zaharra","Errotaren sekretua","Paperaren arrastoa","Ura berriro!"].every(t=>route.includes(t))&&route.includes('bd-world-path')&&!route.includes('Ikasgai gehiago')&&route.includes('Lagundu zure abenturari'));
@@ -189,7 +189,7 @@ check('writeCheckList avoids -ra and -an false positives',(()=>{const r=Object.f
  w.HBBidea.finishEpisode();
  check('episode reaches 100 percent only at the final stage',els.get('bd-player').innerHTML.includes('aria-valuenow="100"')&&els.get('bd-player').innerHTML.includes('width:100%'));
  check('Hurrengoa closes episode without claiming mastery or XP',w.HBBidea._player().phase==='end'&&els.get('bd-player').innerHTML.includes('5 · HURRENGOA')&&w.HBBidea._state().episodes['HB-EP-CAUSE-01'].treasure==='auzolana'&&JSON.stringify(w.HBBidea._state().lessons)===before&&w.HBBidea._state().xp===beforeXp);
- check('first ending links to actual second episode',els.get('bd-player').innerHTML.includes('HBBidea.startEpisode(2)'));
+ check('first ending links to actual second episode',els.get('bd-player').innerHTML.includes('HBBidea.startSession(2)'));
  w.HBBidea.close(true);
  check('first earned treasure is visible in Gaur and Bidea',w.HBBidea.gaur().includes('1/5 aurkituta')&&w.HBBidea.gaur().includes('Auzolana')&&w.HBBidea.bidea().includes('Auzolana'));
  check('Gaur recommends second episode after visiting first',w.HBBidea.gaur().includes('Giltza zaharra'));
@@ -214,7 +214,7 @@ check('writeCheckList avoids -ra and -an false positives',(()=>{const r=Object.f
  check('second treasure is linked to the story',w.HBBidea._player().phase==='altxorra'&&els.get('bd-player').innerHTML.includes('Giltza'));
  w.HBBidea.finishEpisode();
  check('second episode completed and draft cleared without academic claim',w.HBBidea._state().episodes['HB-EP-CAUSE-02'].treasure==='giltza'&&!w.HBBidea._state().episodeDraft&&JSON.stringify(w.HBBidea._state().lessons)===before);
- check('second ending links to third episode',els.get('bd-player').innerHTML.includes('HBBidea.startEpisode(3)'));
+ check('second ending links to third episode',els.get('bd-player').innerHTML.includes('HBBidea.startSession(3)'));
  w.HBBidea.close(true);
  check('Gaur recommends third episode and shows two distinct treasures',w.HBBidea.gaur().includes('Errotaren sekretua')&&w.HBBidea.gaur().includes('2/5 aurkituta'));
  w.HBBidea.startEpisode();w.HBBidea.begin();
