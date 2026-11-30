@@ -1,6 +1,6 @@
 # HitzBira
 
-**2.16.2 · Egonkortasuna: ikasgaien zuzenketa, sarbidea, irisgarritasuna eta Hogei eszena bereizi, zuzentzaile testuinguruduna, sei kontu-avatar eta erreproduzitzaileko botoi/aukera-teklen doitasun bisuala.**
+**2.17.3 - Sarbidea eta aurrerapena berreskuratzea: saioa gordetzeko kontrola, tokiko gordetze-arazoen abisua eta aplikazioa berriz kargatzeko ekintza.**
 
 Euskaraz ikasteko aplikazio estatikoa: gramatika-fitxak, deklinabidea, aditz-laborategia, praktika, Bira eta curriculumeko ibilbide pilotuak.
 
@@ -21,7 +21,7 @@ Node.js 22 edo berriagoa: `node tests/run.cjs` edo `npm test`. GitHub Actions-ek
 | `index.html`, `app.js`, `style.css`, `platform.css` | Interfazea eta gramatika-praktika |
 | `data.js` | Bankuen karga, kontuak eta sinkronizazioa |
 | `core.js` | Curriculum pilotua, hautaketa moldakorra eta tokiko errepaso-egutegia |
-| `bidea/` | Gaur pantaila, Mapa, adin-profilak (Haurra, Gaztea, Heldua), ikasgai-erreproduzitzailea eta ikuskatzaile modua (`?ikuskatu=1`). B1–B2 uhartearen 1. kapitulua: 5 ikasgai, Supabaseko SMX zirriborroetako 52 ariketa |
+| bidea/ | Gaur, Bidea, abenturak, jolasak eta ikasgai-erreproduzitzailea. Tokiko bankuan 17 ikasgai eta 142 jarduera-posizio daude; exekuzioan sortutako atalek beste ordezkaritza bat dute, ez dira baliabide bakartzat batu behar. |
 | `world.js`, `world-design.js`, `story.js` | Mundu narratiboa eta Bira |
 | `aditzak/` | Aditz-motorra, laborategia eta banku estatikoak |
 | `legacy/` | Gramatika-bankuen jatorrizko snapshot-ak |
@@ -43,3 +43,5 @@ Gordailuak bezeroan erabiltzeko gako argitaragarria du. Ez gehitu service-role g
 Vercel-en erabili erro-direktorioa, framework `Other` eta eraikuntzarik gabeko gune estatikoa. `vercel.json` fitxategiak PWA goiburuak zehazten ditu. Lehendik dagoen Vercel proiektuaren Git lotura bereiz eguneratu behar da gordailu honetatik hedatu nahi bada.
 
 Domeinu arteko localStorage eta saioak ez dira automatikoki migratzen. Edukiak pilotuak dira eta berrikuspen akademikoa behar dute; praktika-adierazleek ez dute hizkuntza-maila ofizialik ziurtatzen. Benetako kontuaren eta mugikorraren azken onarpena egiteke dago; ikus bateratze-txosteneko mugak.
+
+Azken berreskuratze-aldaketak eta egiaztapenen mugak: [2.17.3](docs/CRITICAL_RECOVERY_2.17.3.md).
