@@ -1,6 +1,6 @@
 # HitzBira
 
-**2.18.1 - Gailuen arteko gatazken kontrola, berreskuratze-kopiak eta ikaslearen lana gordetzeko zain geratzen diren PWA eguneratzeak.**
+**2.19.0 - Atal bakoitzaren helburu zehatza, prestaketa erabilgarria eta ikasgaian bertan eskuragarri dauden irakurketa-aukerak.**
 
 Euskaraz ikasteko aplikazio estatikoa: gramatika-fitxak, deklinabidea, aditz-laborategia, praktika, Bira eta curriculumeko ibilbide pilotuak.
 

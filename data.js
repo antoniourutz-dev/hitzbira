@@ -293,7 +293,7 @@ if((streakBtn&&streakPop)||(acctBtn&&acctPop)){
  document.addEventListener("click",e=>{if(streakPop&&!streakPop.hidden&&!streakPop.contains(e.target)&&!streakBtn.contains(e.target))setStreakOpen(false);if(acctPop&&!acctPop.hidden&&!acctPop.contains(e.target)&&!acctBtn.contains(e.target))setAcctOpen(false)});
  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(acctPop&&!acctPop.hidden){setAcctOpen(false);acctBtn.focus()}else if(streakPop&&!streakPop.hidden){setStreakOpen(false);streakBtn.focus()}});
 }
-const APP_VERSION="2.18.1";
+const APP_VERSION="2.19.0";
 function loadScript(src){src+="?v="+APP_VERSION;return new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.onload=resolve;script.onerror=()=>reject(Error("Aplikazioa ezin izan da kargatu."));document.head.appendChild(script)})}
 let loginReturn=null;
 function syncShell(){const loading=document.body?.dataset.hbLoading==="true",opened=modal&&!modal.hidden,lesson=document.getElementById("bd-player"),playing=lesson&&!lesson.hidden;for(const node of document.querySelectorAll?.("body > #hb-sidebar, body > header, body > main, body > footer, body > nav, body > .hb-skip-link, body > #hb-update-banner")||[]){node.inert=!!(opened||playing||loading&&node.id!=="app")}if(lesson)lesson.inert=!!opened}
