@@ -12,6 +12,6 @@ El indicador de reanudación distingue preparación, escena, recuperación, acti
 
 ## Validación
 
-Doce pruebas nuevas ejecutan el motor real con datos de prueba: consignas de los veinte episodios, recuperación pendiente, conservación del texto, recarga, preferencias sin cambios académicos y teclado dentro de los ajustes. La batería anterior se mantiene. Las simulaciones no sustituyen la aceptación con alumnado o tecnologías de asistencia.
+Doce pruebas nuevas ejecutan el motor real con datos de prueba: consignas de los veinte episodios, recuperación pendiente, conservación del texto, recarga, preferencias sin cambios académicos y teclado dentro de los ajustes. Las 767 comprobaciones pasan. En navegador se han verificado preparación, objetivo, tamaños, panel abierto, selección conservada al cambiar el sonido, Escape y foco; también la muestra móvil con texto ampliado, pantalla de 320 px y tema oscuro. La revisión detectó y corrigió el espacio que la mascota ocupaba en la tarjeta móvil. Las simulaciones y esta muestra visual no sustituyen la aceptación con alumnado o tecnologías de asistencia.
 
 No requiere migración de datos ni cambios de permisos. Conserva el control de conflictos y la actualización segura de 2.18.0/2.18.1.
