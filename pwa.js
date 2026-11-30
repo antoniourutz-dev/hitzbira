@@ -8,5 +8,15 @@ const mq=window.matchMedia("(prefers-color-scheme: dark)");
 applyTheme(saved==="dark"||(saved!=="light"&&mq.matches));
 if(btn)btn.addEventListener("click",()=>{const next=document.documentElement.dataset.theme!=="dark";try{localStorage.setItem(KEY,next?"dark":"light")}catch{}applyTheme(next)});
 mq.addEventListener?.("change",e=>{try{if(!localStorage.getItem(KEY))applyTheme(e.matches)}catch{}});
-if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js",{scope:"/",updateViaCache:"none"}).catch(()=>{});}
+if("serviceWorker" in navigator){
+ let waiting=null,reloadRequested=false,hadController=!!navigator.serviceWorker.controller;
+ function showUpdate(worker){
+  waiting=worker;let banner=document.getElementById('hb-update-banner');
+  if(!banner){banner=document.createElement('aside');banner.id='hb-update-banner';banner.className='hb-update-banner';banner.setAttribute('role','status');const text=document.createElement('span');text.id='hb-update-text';banner.appendChild(text);const button=document.createElement('button');button.type='button';button.textContent='Gorde eta eguneratu';button.onclick=async()=>{button.disabled=true;try{if(window.HBBidea?.prepareUpdate?.()===false)throw Error('Gorde aurrerapena eguneratu aurretik.');if(window.HBData?.isRemote?.()){await window.HBData.flush();if(window.HBData.pendingCount()>0)throw Error('Aldaketak gordetzeko zain daude. Saiatu berriro konexioa berreskuratzean.')}if(window.HBData?.hasSaveProblem?.())throw Error('Ebatzi gordetze-arazoa eguneratu aurretik.');reloadRequested=true;if(waiting?.state==='installed')waiting.postMessage({type:'SKIP_WAITING'});else location.reload()}catch(e){reloadRequested=false;document.getElementById('hb-update-text').textContent=e.message;button.disabled=false}};banner.appendChild(button);document.body.appendChild(banner)}
+  document.getElementById('hb-update-text').textContent='Bertsio berria prest dago. Zure erritmoan eguneratu dezakezu.';window.HBData?.syncShell?.();
+ }
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadRequested)location.reload();else if(hadController)showUpdate(null);hadController=true});
+ navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(reg=>{if(reg.waiting)showUpdate(reg.waiting);reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdate(reg.waiting||worker)})})}).catch(()=>{});
+}
+
 })();
