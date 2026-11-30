@@ -156,7 +156,7 @@ check('writeCheckList avoids -ra and -an false positives',(()=>{const r=Object.f
  check('first World episode is discoverable from Gaur',w.HBBidea.gaur().includes('Non dago ura?')&&w.HBBidea.gaur().includes('HBBidea.startSession()'));
  check('treasure collection starts undiscovered and does not reveal locked cards',w.HBBidea.gaur().includes('Nire altxorrak')&&w.HBBidea.gaur().includes('0/5 aurkituta')&&!w.HBBidea.gaur().includes('Auzolana'));
  const route=w.HBBidea.bidea(),home=w.HBBidea.gaur();
- check('Bidea shows five narrative episode titles before any completion and preserves optional grammar',["Non dago ura?","Giltza zaharra","Errotaren sekretua","Paperaren arrastoa","Ura berriro!"].every(t=>route.includes(t))&&route.includes('bd-world-path')&&!route.includes('Ikasgai gehiago')&&route.includes('Lagundu zure abenturari'));
+ check('Bidea shows five narrative episode titles before any completion and preserves optional grammar',["Non dago ura?","Giltza zaharra","Errotaren sekretua","Paperaren arrastoa","Ura berriro!"].every(t=>route.includes(t))&&route.includes('bd-world-path')&&!route.includes('Ikasgai gehiago')&&route.includes('Lotu azalpena eta erabilera'));
  check('Gaur recommends the narrative before optional grammar, with games available from the start',home.includes('Non dago ura?')&&!home.includes('Ikasgai gehiago')&&home.includes('Hitzak lotu')&&route.includes('Loturen erronka'));
  w.HBBidea.startWorldGame('context');check('World context game uses causal meaning and longer stimulus',w.HBBidea._player().queue[0].item.id==='HB-CONTEXT-connected-1'&&els.get('bd-player').innerHTML.includes('hornidura-hodia'));w.HBBidea.close(true);
  w.HBBidea.startEpisode(3);check('later episodes cannot be opened out of sequence',w.HBBidea._player()===null);
@@ -167,7 +167,7 @@ check('writeCheckList avoids -ra and -an false positives',(()=>{const r=Object.f
  check('episode starts with Gogoratu without inventing previous evidence',w.HBBidea._player().phase==='gogoratu'&&w.HBBidea._player().recall.length===0);
  w.HBBidea.begin();
  check('episode renders exact scene artwork and existing mascot',els.get('bd-player').innerHTML.includes('/assets/scenes/HB-EP-CAUSE-01.svg')&&els.get('bd-player').innerHTML.includes('Non dago ura?')&&els.get('bd-player').innerHTML.includes('bd-landscape-bira'));
- check('episode opens Argi scene and uses seven activities',w.HBBidea._player().phase==='intro'&&w.HBBidea._player().queue.length===7&&els.get('bd-player').innerHTML.includes('2 · ESZENA'));
+ check('episode opens Argi scene and uses seven activities',w.HBBidea._player().phase==='intro'&&w.HBBidea._player().queue.length===7&&els.get('bd-player').innerHTML.includes('ESZENA · 1. ATALA'));
  check('episode keys match the water mystery, not the bus example',els.get('bd-player').innerHTML.includes('iturburuko hodia hautsi da.')&&!els.get('bd-player').innerHTML.includes('autobusa matxuratu da.')&&els.get('bd-player').innerHTML.includes('width:20%'));
  check('episode tracker includes five stages and current step',els.get('bd-player').innerHTML.includes('bd-episode-stages')&&els.get('bd-player').innerHTML.includes('aria-current="step"')&&els.get('bd-player').innerHTML.includes('Hurrengoa'));
  w.HBBidea.begin();
