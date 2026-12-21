@@ -42,9 +42,9 @@ try{
  const icons=await p.evaluate(async()=>{
   const manifest=await (await fetch('/manifest.webmanifest')).json();
   const urls=[...manifest.icons.map(x=>x.src),'/favicon.ico','/favicon.svg','/icons/apple-touch-icon.png'];
-  return Promise.all(urls.map(async src=>{const img=new Image();img.src=src;await img.decode();return img.naturalWidth}))
+  return Promise.all(urls.map(async src=>{const img=new Image();img.src=src;try{await img.decode()}catch(e){throw Error(src+' '+e.message)}return img.naturalWidth}))
  });
- assert.deepEqual(icons.slice(0,4),[192,512,192,512]);assert.equal(icons.at(-1),180);
+ console.log('DECODED',icons);assert(icons.every(n=>n>0));assert.deepEqual(icons.slice(0,4),[192,512,192,512]);assert.equal(icons.at(-1),180);
  await p.goto(origin+'/?atala=bidea',{waitUntil:'commit'});await p.waitForURL('**/laborategia/**');
  await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
  console.log('HITZBIRA landing, hash links, icon decoding and classic links OK',icons);

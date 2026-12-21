@@ -37,8 +37,20 @@ function png(n,mode){
  return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([u32(n),u32(n),Buffer.from([8,6,0,0,0])])),
    chunk('IDAT',deflateSync(Buffer.concat(rows),{level:9})),chunk('IEND',Buffer.alloc(0))])
 }
+function bitmap(n){
+ const rgba=raster(n),maskStride=4*Math.ceil(n/32);
+ const b=Buffer.alloc(40+n*n*4+n*maskStride);
+ b.writeUInt32LE(40,0);b.writeUInt32LE(n,4);b.writeUInt32LE(n*2,8);
+ b.writeUInt16LE(1,12);b.writeUInt16LE(32,14);b.writeUInt32LE(4*n*n,20);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const i=4*((n-y-1)*n+x),j=40+4*(n*y+x);
+  b[j]=rgba[i+2];b[j+1]=rgba[i+1];b[j+2]=rgba[i];b[j+3]=rgba[i+3];
+  if(!rgba[i+3])b[40+4*n*n+y*maskStride+(x>>3)]|=128>>(x&7)
+ }
+ return b
+}
 function ico(){
- const sizes=[16,32,48,64],entries=sizes.map(n=>png(n)),h=Buffer.alloc(6+16*sizes.length);
+ const sizes=[16,32,48,64],entries=sizes.map(bitmap),h=Buffer.alloc(6+16*sizes.length);
  h.writeUInt16LE(1,2);h.writeUInt16LE(sizes.length,4);let cursor=h.length;
  entries.forEach((b,i)=>{const a=6+i*16;h[a]=h[a+1]=sizes[i];h.writeUInt16LE(1,a+4);h.writeUInt16LE(32,a+6);h.writeUInt32LE(b.length,a+8);h.writeUInt32LE(cursor,a+12);cursor+=b.length});
  return Buffer.concat([h,...entries])
