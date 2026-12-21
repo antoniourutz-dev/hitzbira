@@ -37,7 +37,7 @@ const HBBidea=(()=>{
  }
  return {observe,rank,extra};
 })();
-function createHBBidea({B,D,g,db,store,cloud,canSave,today,finish,link,btn,show,back,esc,root,I,go,quiz,say,parse,readPlan}){
+function createHBBidea({recovery,B,D,g,db,store,cloud,canSave,today,finish,link,btn,show,back,esc,root,I,go,quiz,say,parse,readPlan}){
  const key='sustrai-ibilbidea-v1', data=parse(store.getItem(key),{}), skills=data.skills??={}, pages=data.pages??={};
  const el=id=>document.getElementById(id);
  const books=new Map(g.books.map(r=>[r.id,r]));
@@ -94,13 +94,14 @@ function createHBBidea({B,D,g,db,store,cloud,canSave,today,finish,link,btn,show,
  }
  function banner(){
   const x=rank()[0];
-  return '<section class="wb-banner"><div>'+label('Nire ibilbidea · '+db.lv)+'<h2>'+esc(headline(x))+'</h2><p>'+esc(reason(x))+'</p></div>'+rail(jump(x),link('#bidea','Nire plana'),link('#lanak',I('practice',16)+'Lan-koadernoak','plain'))+'</section>';
+  return '<section class="wb-banner"><div>'+label('Nire ibilbidea · '+db.lv)+'<h2>'+esc(headline(x))+'</h2><p>'+esc(reason(x))+'</p></div>'+rail(x.group===0?link('#sendotu/'+x.r.id,'Landu akatsa'+I('arrow',15),'primary'):jump(x),link('#bidea','Nire plana'),link('#lanak',I('practice',16)+'Lan-koadernoak','plain'))+'</section>';
  }
  const codes={'AD-LAG':'Aditz laguntzailea',DEK:'Deklinabidea',LOK:'Lokailuak',ORT:'Ortografia',LEX:'Lexikoa',SIN:'Sintaxia',KOH:'Kohesioa',ERREG:'Erregistroa',PUNT:'Puntuazioa',KALK:'Kalkoak'};
  function corrections(docs){
   const done=read('sustrai-tailerra-practice'),hits={};
+  const topics={'AD-LAG':'nor-nori-nork',DEK:'nori',LOK:'beste',ORT:'ortografia',LEX:'ardura',SIN:'osagarriak',KOH:'kohesioa',ERREG:'estiloa',PUNT:'komak',KALK:'norentzat'};
   for(const d of docs)for(const m of d.marks||[])if(Object.hasOwn(codes,m.code))hits[m.code]=(hits[m.code]||0)+1;
-  return Object.keys(hits).sort((a,b)=>(hits[b]-(done[b]||0))-(hits[a]-(done[a]||0))).slice(0,3).map(c=>card('/idazlanak/tailerra/?praktika='+c,'✎',codes[c],hits[c]+' marka idazlanetan · '+(done[c]||0)+' praktika eginda')).join('');
+  return Object.keys(hits).sort((a,b)=>(hits[b]-(done[b]||0))-(hits[a]-(done[a]||0))).slice(0,3).map(c=>card('/idazlanak/tailerra/?praktika='+c,'✎',codes[c],hits[c]+' marka idazlanetan · '+(done[c]||0)+' praktika eginda')+link('#sendotu/'+topics[c],'Lotutako adibidea · '+codes[c]+I('arrow',15),'back')).join('');
  }
  async function returned(){
   const node=el('wb-feedback'),uid=cloud.user()?.id;
@@ -175,7 +176,7 @@ function createHBBidea({B,D,g,db,store,cloud,canSave,today,finish,link,btn,show,
   const goal=readPlan().prefs.focus;
   const output=goal==='speaking'?['#talk','Mintzamena','Erabili gaurko egitura ahoz.']:goal==='writing'?['/idazlanak/tailerra/?gaiak='+lv,'Idazlan Tailerra','Sartu gaurko bi egitura zirriborroan.']:['#testua/'+lv,cover(lv)[0],'Irakurri, ondorioak atera eta idatzi beste egoera batean.'];
   show('<section class="wb">'+back('home','Gaur')+'<div class="row"><h1>Nire ibilbidea</h1>'+btn('levels',lv+' · '+db.minutes+' min '+I('down',15))+'</div>'+
-   '<div class="wb-split"><div class="wb-flow">'+label('Gaur · '+lv)+'<h2>'+(next.length?'Landu hurrenez hurren':'Testua osatzeko unea')+'</h2>'+
+   '<div class="wb-split"><div class="wb-flow">'+recovery.block()+label('Gaur · '+lv)+'<h2>'+(next.length?'Landu hurrenez hurren':'Testua osatzeko unea')+'</h2>'+
    next.map((x,i)=>'<article class="wb-step"><b>'+nums(i+1)+'</b><div><h3>'+esc(headline(x))+'</h3><p>'+esc(reason(x))+'</p>'+rail(jump(x,i?'soft tiny':'primary'),x.group<2?link('#unitatea/'+x.r.id,'Ikusi araua','plain tiny'):'')+'</div></article>').join('')+
    card(output[0],'✎',output[1],output[2])+'</div><aside><section class="wb-panel">'+label('Nire aurrerapena')+'<h2>'+seen+' / 12 gai</h2>'+bar(seen,12)+'<p>'+trained+' gai gogoratu dituzu egun desberdinetan, laguntzarik gabe.</p>'+rail(btn('wbTest','6 galderako abiapuntua'),link('#lanak/'+lv,lv+' · Koadernoa','primary'))+
    '<details><summary>Nola aldatzen da plana?</summary><p>Lehenik, hutsak eta pistarekin egindakoak. Gero, oroimena eta gai berriak. Laguntzarik gabe asmatuz gero, 1, 3, 7, 14 eta 30 egunera itzuliko da gaia. Egun berean errepikatzeak ez du tartea luzatuko. Idazlan irekiak zuk edo irakasleak berrikusiko dituzue.</p></details></section>'+
@@ -224,7 +225,7 @@ function createHBBidea({B,D,g,db,store,cloud,canSave,today,finish,link,btn,show,
   const related=g.sakon.rows.filter(x=>x.level===r.level&&x.unit.startsWith(r.unit.split('.').slice(0,2).join('.')+'.')).slice(0,2);
   show('<section class="wb focus">'+back('lanak/'+r.level,r.level+' · Lan-koadernoa')+'<div class="wb-panel">'+label(r.level+' · '+nums(r.pos+1)+' / 12 · '+msg(s))+
    '<h1>'+esc(r.title)+'</h1><p>'+text(r.desc)+'</p><div class="wb-contrast">'+[r.a,r.b].map((t,i)=>'<div>'+label(i?'B':'A')+'<p>'+esc(t).replace(/\*([^*]+)\*/g,'<mark>$1</mark>')+'</p></div>').join('')+'</div>'+
-   '<p>'+text(r.note)+'</p>'+rail(link('#fitxa/'+r.id,'Azalpen osoa','back'),btn('wbRecall','Galdera bakarra','soft tiny',id))+'</div>'+
+   '<p>'+text(r.note)+'</p>'+rail(link('#fitxa/'+r.id,'Azalpen osoa','back'),btn('wbRecall','Galdera bakarra','soft tiny',id),link('#sendotu/'+id,'Landu pausoz pauso','soft tiny'))+'</div>'+
    '<section class="wb-panel">'+label('01 · Aukeratu, osatu eta bereizi')+'<h2>Ariketak · '+n+' / 6</h2>'+bar(n,6)+rail(btn('wbTrain',(n===6?'Berriro egin':n?'Jarraitu':'Hasi')+I('arrow',16),'primary',id),btn('wbSheet','Inprimatu unitatea','soft',id))+
    '<hr>'+label('02 · Idatzi')+'<h2>'+text(r.task)+'</h2>'+rail(link('#idatzi/'+id,pages[id]?'Berrikusi nire adibidea':'Idatzi eta alderatu','soft'),v?link('#unitatea/'+v.id,'Hurrengo unitatea'+I('arrow',15),'plain'):link('#testua/'+r.level,'Amaierako lana','plain'))+'</section>'+
    related.map(x=>card('#fitxa/'+x.id,x.unit,x.title,'Gehiago jakiteko')).join('')+'</section>');

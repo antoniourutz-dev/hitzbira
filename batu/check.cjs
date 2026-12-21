@@ -185,3 +185,36 @@ console.log('BATU_TESTS',slugs.size,'unique tasks; six levels and spaced retriev
  }
  console.log('HB_BIDEA six levels, 432 workbook tasks, 18 comprehension questions, delay and hint safeguards OK');
 }
+{
+ const P=vm.runInNewContext(['kontrasteak','sendotu'].map(f=>fs.readFileSync('batu/'+f+'.js','utf8')).join('\n')+'\n;HBSendotu');
+ const cases=P.catalogue(g);
+ assert.equal(cases.size,80);
+ for(const r of cases.values()){
+  const s=P.event(null,{kind:'a'},101);
+  for(const name of ['rule','read','exit','check']){
+   const q=P.item(b,g,r,name,s);
+   assert(q.why&&q.answer&&q.prompt&&!q.prompt.includes('undefined'),r.id);check(q);
+   if(name==='rule'){
+    assert.equal(P.mark(r,q,q.answer,true,false,b),null);
+    assert.equal(P.mark(r,q,'',false,false,b).kind,'skip');
+    assert.equal(P.mark(r,q,q.answer,true,true,b).kind,'help');
+    r.wrong.forEach((v,i)=>{const a=P.mark(r,q,v,false,false,b);assert.equal(a.kind,i?'b':'a');assert(r.c[a.kind]);});
+   }
+  }
+  assert(r.c.story&&r.c.oral&&r.task&&r.c.transfer);
+  for(const cause of ['meaning','rule','form','memory']){
+   let z={...s,cause},order=P.sequence(z);
+   assert.equal(order[0],cause==='meaning'?'read':'rule');
+   assert.equal(order[2],cause==='form'?'write':'talk');
+   assert.equal(P.advance(z,'exit',true,101),z);
+   for(const name of order.slice(0,5))z=P.advance(z,name,true,101);
+   assert.equal(z.due,102);assert.equal(P.advance(z,'check',true,101),z);
+   const fail=P.advance(z,'check',false,102);
+   assert(fail.steps.write&&fail.steps.talk&&!fail.steps.rule&&!fail.steps.read&&!fail.steps.exit&&!fail.due);
+   const done=P.advance(z,'check',true,102);
+   assert(done.steps.check&&!done.due);
+   const again=P.event(done,{kind:'help'},103);assert.equal(again.turn,2);assert(!again.steps.check);
+  }
+ }
+ console.log('HB_SENDOTU',cases.size,'routes, 320 checks, 4 paths per route, delays, relapse, hint and skip OK');
+}

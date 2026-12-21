@@ -338,6 +338,46 @@ try{
      assert(await p.locator('#wb-model').isHidden());await sized();
    }
  }
+ for(const width of [350,820,1440]){
+   await p.setViewportSize({width,height:844});
+   await at('sendotu/B1','.sr-row');await sized();
+   await at('sendotu/nor-nori-nork','.sr-track');await sized();
+ }
+ await at('unitatea/gustatu','[data-act=wbTrain]');await click('wbTrain');
+ await p.locator('.option').filter({hasText:'zait'}).click();
+ await p.locator('.sr-inline').filter({hasText:'Objektu bakarra'}).waitFor();
+ await p.locator('.sr-inline a[href="#sendotu/gustatu"]').click();
+ await click('srReason',0);
+ const startRepair=async text=>{await p.locator('[data-act=srStart]').filter({hasText:text}).click()};
+ const answerRepair=async text=>{
+   await p.locator('.option').filter({hasText:text}).click();
+   await p.locator('.response:not(.miss)').waitFor();await click('next');
+ };
+ await startRepair('Ulermena');await answerRepair('Zuri');
+ await startRepair('Gramatika');await answerRepair('zaizkit');
+ await startRepair('Mintzamena');await click('before');await click('compare');
+ await p.locator('#check input').first().check();await click('complete');
+ await p.locator('.sr-track').waitFor();await p.reload();
+ await startRepair('Idazmena');await p.locator('#draft').fill('Niri sagarrak gustatzen zaizkit. Zuri udarea gustatzen zaizu.');
+ await click('compare');await p.locator('#check input').first().check();await click('complete');
+ await startRepair('Egoera berria');await answerRepair('zaizkizu');
+ await p.locator('.wb-reading').filter({hasText:'Itzuli bihar'}).waitFor();
+ assert.equal(await p.locator('[data-act=srStart]').count(),0);
+ assert.equal(await p.locator('.sr-track .sr-done').count(),5);
+ await click('studioCopy');assert((await p.locator('#tw-body').inputValue()).includes('sagarrak'));
+ console.log('HB_SENDOTU_UI tailored distractor, changed order, oral, resume, writing, transfer, delay and studio OK');
+ for(const [name,count] of [['akatsa',112],['aldea',91],['testua',18],['ahoz',8]]){
+   await at('akatsak/'+name,'#sr-bank');
+   await p.locator('#sr-bank .wb-entry,#sr-bank .soft').first().waitFor({timeout:18000});
+   const n=await p.locator('#sr-total').allTextContents();
+   console.log('HB_SENDOTU_BANK',name,n[0]||'offline');
+   if(n.length){
+     await p.setViewportSize({width:350,height:844});await sized();
+     await click('srPractice');await p.locator('#draft').waitFor();await sized();
+     if(name==='ahoz')await click('before');else await p.locator('#draft').fill('Hau da nire zuzenketa.');
+     await click('compare');await click('complete');await p.locator('.sr-row').first().waitFor();
+   }
+ }
  // Exercise private UI flows with a memory-only dataset in a clean local browser.
  // No credentials, real catalogue contents or external calls are used by this fixture.
  function syntheticContent(){
