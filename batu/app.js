@@ -136,36 +136,67 @@ function paths(){
 const resource=(url,icon,t,sub)=>link(url,I(icon,25)+'<div><strong>'+esc(t)+'</strong><small>'+esc(sub)+'</small></div>'+I('arrow',17),'resource');
 function practice(){
  const R=resource;
- const items=[
- ['#lib','practice','Gramatika','Ikasgaiak, adibideak eta ariketak'],
- ['#city','mic','Gasteiz · Kontzertua','Entzun, berreraiki eta erantzun'],
- ['#path','practice','Getariako misterioa','Sei atal erabakiekin'],
- ['#life','edit','Eguneroko mezuak','Ekarri mezu bat eta prestatu erantzuna'],
- ['#talk','mic','Mintzamena','Elkarrizketa, erantzuna eta grabazioa'],
- ['#listen','ear','Entzumena','Irratia, lekukotasunak eta probak'],
- ['#lab','grid','Aditzak eta deklinabidea','Laborategia eta formak'],
- ['#course','practice','Auzoko irratia','Misioak, irakurgaiak eta prentsa'],
- ['#write','edit','Mezu laburra','Erantzun Aneri eta alderatu ereduarekin'],
- ['#exam','exam','Azterketak','Deialdiak eta trebetasunak'],
- ['#custom','grid','Zure neurrira','Gaiak, kopurua eta denbora'],
- ['#review','repeat','Berrikuspena','Gogoratu laguntzarik gabe'],
- ['#notes','notes','Nire hitzak','Gordetako hitzak eta adibideak']
+ const sections=[
+  ['Hitz egin eta ulertu',[
+   ['#path','practice','Getariako misterioa','Sei atal erabakiekin'],
+   ['#city','mic','Gasteiz · Kontzertua','Entzun, berreraiki eta erantzun'],
+   ['#talk','mic','Mintzamena','Elkarrizketa, erantzuna eta grabazioa'],
+   ['#listen','ear','Entzumena','Irratia, lekukotasunak eta probak'],
+   ['#course','practice','Auzoko irratia','Misioak, irakurgaiak eta prentsa']
+  ]],
+  ['Idatzi',[
+   [studio,'edit','Idazlan Tailerra','Plangintza · Zuzenketa · Berridazketa'],
+   ['#write','edit','Mezu laburra','Erantzun Aneri eta alderatu ereduarekin'],
+   ['#life','edit','Eguneroko mezuak','Ekarri mezu bat eta prestatu erantzuna']
+  ]],
+  ['Gramatika eta aditzak',[
+   ['#lib','practice','Gramatika','Ikasgaiak, adibideak eta ariketak'],
+   ['#ariketak','practice','Ariketaz ariketa','B2 · C1 · Lan-koadernoak'],
+   ['#lab','grid','Aditzak eta deklinabidea','Laborategia eta formak'],
+   ['/baliabideak/','grid','Aditzen taulak','Bilatu, alderatu eta gorde'],
+   ['/baliabideak/?praktika=1','grid','Adizkiak','Orainaldia · Iragana · Trinkoak'],
+   ['/gramatika/ibilbidea/','grid','Gramatika B2','Ikasketa-ibilbidea'],
+   ['/gramatika/','practice','Gramatika gehiago','B2 eta C1 · Kontsulta eta jarduerak'],
+   ['/ariketak/','practice','Ariketa gehiago','Mailaz mailako praktika']
+  ]],
+  ['Azterketak eta errepasoa',[
+   ['#exam','exam','Azterketak','Deialdiak eta trebetasunak'],
+   ['#custom','grid','Zure neurrira','Gaiak, kopurua eta denbora'],
+   ['#review','repeat','Berrikuspena','Gogoratu laguntzarik gabe'],
+   ['#notes','notes','Nire hitzak','Gordetako hitzak eta adibideak']
+  ]],
+  ['Jokoak',[
+   ['/jokoak/','grid','Joko guztiak','Hiztegia, gramatika eta mintzamena'],
+   ['/jokoak/zinok/','grid','Zinok','Sinonimoak'],
+   ['/jokoak/gurutzegramak/','grid','Gurutzegramak','Hiztegia'],
+   ['/jokoak/teusk/','grid','Teusk','Gramatika'],
+   ['/jokoak/mintzakats/','grid','Mintzakats','Akatsak zuzentzen']
+  ]],
  ];
- const extra=[
- ['#ariketak','practice','Ariketaz ariketa','B2 · C1 · Lan-koadernoak'],
- ['/gramatika/ibilbidea/','grid','Gramatika B2','Ikasketa-ibilbidea'],
- ['/baliabideak/?praktika=1','grid','Adizkiak','Orainaldia · Iragana · Trinkoak'],
- [studio,'edit','Idazlan Tailerra','Plangintza · Zuzenketa · Berridazketa'],
- ['/baliabideak/','grid','Aditzen taulak','Bilatu, alderatu eta gorde'],
- ['/jokoak/','grid','Joko guztiak','Hiztegia, gramatika eta mintzamena'],
- ['/gramatika/','practice','Gramatika gehiago','B2 eta C1 · Kontsulta eta jarduerak'],
- ['/jokoak/zinok/','grid','Zinok','Sinonimoak'],
- ['/jokoak/gurutzegramak/','grid','Gurutzegramak','Hiztegia'],
- ['/jokoak/teusk/','grid','Teusk','Gramatika'],
- ['/jokoak/mintzakats/','grid','Mintzakats','Akatsak zuzentzen'],
- ['/ariketak/','practice','Ariketa gehiago','Mailaz mailako praktika']
- ];
- show('<div class="eyebrow">A1 — C2</div><h1>'+'Zer landu nahi duzu?'+'</h1>'+btn('diagnostic','Nire maila orientatu','soft')+'<div class="grid list">'+items.map(r=>R(...r)).join('')+'</div><h2>'+'Tailerrak eta jokoak'+'</h2><div class="grid list">'+extra.map(r=>R(...r)).join('')+'</div>');
+ sections[0][1].push(['/irakurmena/','practice','Irakurmena','Testuak eta ulermen-galderak'],['/ahozkoa/','mic','Ahozko probak','Prestatu eta grabatu erantzuna']);
+ sections[1][1].push(['/idazlanak/','time','Idazmen-probak','HABE eta IVAP · Simulazioak']);
+ sections[3][1].push(['/azterketak/','exam','Azterketa ereduak','Deialdien katalogoa'],['/mi-espacio/','notes','Nire espazioa','Emaitzak eta ikasketa-plana']);
+ show('<div class="eyebrow">'+esc(db.lv)+' · '+db.minutes+' min</div><h1>Zer landu nahi duzu?</h1>'+
+   '<div class="hb-find"><input type="search" id="hbFind" aria-label="Bilatu jarduera" placeholder="Bilatu jarduera edo gaia…">'+btn('diagnostic','Nire maila orientatu','soft')+'</div>'+
+   '<div id="hbFilters" class="rail">'+['Dena',...sections.map(s=>s[0])].map((v,i)=>'<button type="button" class="soft" data-section="'+(i-1)+'" aria-pressed="'+(i===0)+'">'+v+'</button>').join('')+'</div>'+
+   '<div id="hbMatches"></div>');
+ let active=-1;
+ function filterList(){
+   const q=$('hbFind').value.toLowerCase().trim();
+   $('hbMatches').innerHTML=sections.map(([title,items],i)=>{
+     if(active>=0&&i!==active)return '';
+     const matches=items.filter(([,icon,t,sub])=>[title,t,sub].join(' ').toLowerCase().includes(q));
+     return matches.length?'<h2>'+title+'</h2><div class="grid list">'+matches.map(r=>R(...r)).join('')+'</div>':'';
+   }).join('')||'<p role="status">Ez dago emaitzarik. Saiatu beste hitz batekin.</p>';
+ }
+ $('hbFind').oninput=filterList;
+ $('hbFilters').onclick=e=>{
+   const button=e.target.closest('button');if(!button)return;
+   active=+button.dataset.section;
+   for(const b of $('hbFilters').children)b.setAttribute('aria-pressed',String(b===button));
+   filterList();
+ };
+ filterList();
 }
 function uiTitle(t,sub=''){return '<div class="eyebrow">'+esc(sub)+'</div><h1>'+esc(t)+'</h1>'}
 const frame=(html,head='')=>show('<div class="focus">'+head+'<section class="paper">'+html+'</section></div>');

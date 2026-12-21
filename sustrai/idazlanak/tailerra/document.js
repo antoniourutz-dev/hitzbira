@@ -154,7 +154,7 @@ const HBText=(()=>{
    });
    flush();
    if(d.signature)children.push(new Paragraph({children:[run(d.signature)]}));
-   const comments=[d.teacher_note,...(d.marks||[]).map(m=>m.code+' · '+m.quote+' → '+m.correction+' '+m.note)].filter(Boolean);
+   const comments=[d.teacher_note,...(d.rubricNotes||[]),...(d.marks||[]).map(m=>m.code+' · '+m.quote+' → '+m.correction+' '+m.note)].filter(Boolean);
    if(d.notes||comments.length){
      const cell=(label,items)=>new TableCell({children:[new Paragraph({children:[run(label,20,{bold:true})]}),...items.map(t=>new Paragraph({children:[run(t,20)]}))]});
      children.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},borders:{top:{...edge,size:18}},rows:[new TableRow({children:[cell('ESKEMA',(d.notes||'').split('\n')),cell('OHARRAK',comments)]})]}));

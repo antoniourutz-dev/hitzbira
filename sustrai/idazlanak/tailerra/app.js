@@ -58,6 +58,7 @@
  window.addEventListener('beforeunload',e=>{if(unsaved.size){e.preventDefault();e.returnValue='';}});
  function catalogue(level=''){
    start('catalogue',S.catalogue(S.levels.includes(level)?level:''));
+   if(S.levels.includes(level))history.replaceState(null,'','?gaiak='+level);
    S.remote($('twRemote'));
  }
  function beginTask(id,a){
@@ -85,8 +86,8 @@
    root.innerHTML=html;
    tabs.querySelector('.is-on')?.setAttribute('aria-current','page');
    document.body.dataset.tw=view;
-   if(view!=='mine'||doc)history.replaceState(null,'',doc&&['new','mine','teacher'].includes(view)&&find(doc.id)?'?lana='+doc.id:view==='catalogue'?'?gaiak=denak':view==='teacher'?'?irakaslea=1':location.pathname);
-   else history.replaceState(null,'',location.pathname);
+   const url=doc&&['new','mine','teacher'].includes(view)&&find(doc.id)?'?lana='+encodeURIComponent(doc.id):view==='catalogue'?'?gaiak=denak':view==='teacher'?'?irakaslea=1':location.pathname;
+   history.replaceState(null,'',url);
    $('twAccess').textContent=!cloud.canSaveStories()?'Ezin da gorde. Deskargatu lana irten aurretik.':!user?'Gonbidatua · Zirriborroak gailu honetan gordetzen dira.':!network?'Ezin izan dira taldeak eta bidalketak kargatu. Saiatu berriro.':'Zure kontua · Zuk hautatutako bertsioa bakarrik bidaliko zaio irakasleari.';
  }
  function openDraft(data={}){
@@ -102,7 +103,7 @@
    if(!saved)status('Ezin izan da gorde. Deskargatu Word fitxategia irten aurretik.');
  }
  function item(d){
-   const state=d.status|| (d.marks.length?'Berrikusita':'Zirriborroa');
+   const state=d.status|| (d.sent?'Bidalita':d.marks.length||d.reviewed?'Berrikusita':'Zirriborroa');
    const name=submitted(d)&&!own(d)?d.student_label+' · ':'';
    return `<article class="tw-item"><div><small>${esc(name)}${date(d.updated||d.created_at)} · ${T.words(d.body)} hitz · ${esc(state)}${d.previous||d.parent_id?' · Bertsio berria':''}</small>
    <h3>${esc(d.title||'Izenbururik gabe')}</h3></div><div class="hb-row">${btn('open:'+d.id,d.status==='itzulita'?'Ikusi zuzenketa':'Ireki','hb-go')}${submitted(d)?'':btn('delete:'+d.id,'Ezabatu')}</div></article>`;
@@ -239,7 +240,8 @@
     ${doc?btn('open:'+doc.id,'Itzuli idazlanera'):''}`);
  }
  function panel(){
-   if(!teacher)return;
+   doc=null;
+   if(!teacher)return home();
    start('teacher',`<div class="hb-row hb-apart"><h2>Irakaslearen panela</h2>${btn('refresh','Eguneratu')}</div>
     ${owned.map(g=>`<p>${esc(g.name)} · <b>${esc(g.join_code)}</b></p>`).join('')}
     <details class="hb-fold" ${owned.length?'':'open'}><summary>Talde berria</summary>${field('name','Izena','',80)}${btn('create','Sortu eta lortu kodea')}</details>
@@ -279,7 +281,7 @@
    case 'practice':case 'try':train(id);break;
    case 'parse':imported(T.parse(value('paste')));break;
    case 'login':cloud.openLogin('login');break;
-   case 'word':await T.download({...doc,author:doc.student_label||cloud.profile()?.display_name||''});break;
+   case 'word':await T.download({...doc,rubricNotes:doc.rubric?.map((n,i)=>S.criteria[i][0]+' · '+n+'/4 · '+S.criteria[i][n+1]),author:doc.student_label||cloud.profile()?.display_name||''});break;
    case 'delete':
      if(docs.has(id)&&confirm('Ezabatu zirriborro hau? Bidalitako bertsioak mantenduko dira.')){
        cloud.storage.removeItem(prefix+id);docs.delete(id);home();
@@ -383,7 +385,7 @@
    changed();
  });
  root.addEventListener('change',async e=>{
-   if(e.target.id==='tw-level')$('twLocal').innerHTML=S.localCards(e.target.value);
+   if(e.target.id==='tw-level'){ $('twLocal').innerHTML=S.localCards(e.target.value);history.replaceState(null,'','?gaiak='+(e.target.value||'denak')); }
    if(e.target.hasAttribute('data-score')){
      const i=+e.target.dataset.score,n=+e.target.value;
      doc.rubric[i]=n;$('twDesc'+i).textContent=S.criteria[i][n+1];changed();

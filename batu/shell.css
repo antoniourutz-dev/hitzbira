@@ -58,3 +58,9 @@ body[data-hb] :is(.hb-sheet,.hb-context,.hb-banner,.hb-row,.hb-work,.hb-bridge) 
  .hb-studio-link{padding:14px;gap:10px}
 }
 @media(max-width:380px){.hb-top a.brand{font-size:20px}.hb-top a.brand svg{width:22px;margin-right:3px}body header.site-header.hb-top{padding-inline:7px;gap:4px}.hb-top #tabs a{font-size:8.7px}}
+.hb-find{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+#hbFind{flex:1 1 270px;min-width:0;max-width:640px;border:1px solid #b7c8c3;background:white;border-radius:13px;font:inherit;padding:12px 16px}
+#hbMatches h2{margin:30px 0 15px}
+#hbFilters.rail{gap:7px;flex-wrap:wrap}
+#hbFilters button{font-size:14px;padding:9px 13px}
+#hbFilters [aria-pressed=true]{color:white;background:var(--green)}
