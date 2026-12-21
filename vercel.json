@@ -60,7 +60,7 @@
   "redirects": [
     {
       "source": "/bidea",
-      "destination": "/laborategia/?atala=bidea",
+      "destination": "/?atala=bidea",
       "permanent": false
     }
   ],

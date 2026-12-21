@@ -39,11 +39,15 @@ try{
  assert(await p.locator('.brand img').evaluate(x=>x.complete&&x.naturalWidth>0));
  await p.goto(origin+'/#ariketak');await p.locator('.h-band').first().waitFor();
  assert.equal(await p.locator('.h-pair').count(),8);
- const icons=await p.evaluate(async()=>{
+ // Browser automation treats /favicon.ico as a special request. Test the actual HTTP body.
+ const iconResponse=await fetch(origin+'/favicon.ico');assert(iconResponse.ok);
+ const ico=Buffer.from(await iconResponse.arrayBuffer());assert.equal(ico.readUInt16LE(4),4);
+ assert(ico.equals(await fs.readFile('dist/favicon.ico')));
+ const icons=await p.evaluate(async icoURL=>{
   const manifest=await (await fetch('/manifest.webmanifest')).json();
-  const urls=[...manifest.icons.map(x=>x.src),'/favicon.ico','/favicon.svg','/icons/apple-touch-icon.png'];
-  return Promise.all(urls.map(async src=>{const img=new Image();img.src=src;try{await img.decode()}catch(e){throw Error(src+' '+e.message)}return img.naturalWidth}))
- });
+  const urls=[...manifest.icons.map(x=>x.src),icoURL,'/favicon.svg','/icons/apple-touch-icon.png'];
+  return Promise.all(urls.map(async src=>{const img=new Image();img.src=src;try{await img.decode()}catch(e){throw Error(src.slice(0,42)+' '+e.message)}return img.naturalWidth}))
+ },'data:image/x-icon;base64,'+ico.toString('base64'));
  console.log('DECODED',icons);assert(icons.every(n=>n>0));assert.deepEqual(icons.slice(0,4),[192,512,192,512]);assert.equal(icons.at(-1),180);
  await p.goto(origin+'/?atala=bidea',{waitUntil:'commit'});await p.waitForURL('**/laborategia/**');
  await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});

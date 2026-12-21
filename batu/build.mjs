@@ -87,4 +87,7 @@ for(const file of ['index.html','batu/index.html','laborategia/index.html']){
 }
 console.log('HITZBIRA release',rev,'static files',files.length,'icons and entry points OK');
 execFileSync('node',['batu/check.cjs'],{stdio:'inherit'});
-if(process.env.VERCEL_ENV==='preview')await import('./browser.mjs');
+if(process.env.VERCEL_ENV==='preview'){
+ execFileSync('node',['tests/run.cjs'],{stdio:'inherit'});
+ await import('./browser.mjs');
+}
