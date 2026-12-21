@@ -8,11 +8,11 @@ body header.site-header.hb-top{display:flex;align-items:center;justify-content:s
 .hb-top a.brand{display:inline-flex;align-items:center;font:800 28px/1 var(--s-font-display);color:var(--s-ink);letter-spacing:-1.6px;text-decoration:none}
 .hb-top a.brand svg{margin-right:8px;flex-shrink:0}
 .hb-top a.brand span{color:var(--s-primary)}
-.hb-top #tabs{display:flex;gap:clamp(12px,1.55vw,24px);align-items:stretch;min-height:100%;margin:auto}
-.hb-top #tabs a,.hb-top .hb-grammar,.hb-top #settings .g-entry{display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;color:var(--s-muted);font:635 14px/1.2 var(--s-font-ui);text-decoration:none}
-.hb-top #tabs a:is(:hover,[aria-current]),.hb-top .hb-grammar:hover{color:var(--s-primary)}
-.hb-top #tabs [aria-current]:after{content:'';position:absolute;inset:auto 2px 0;height:3px;border-radius:4px;background:var(--s-primary)}
-.hb-top #tabs b{font-size:10px;padding:2px 5px;border-radius:14px;color:#fff;background:#af4224}
+.hb-top :is(#tabs,#hbGlobalTabs){display:flex;gap:clamp(12px,1.55vw,24px);align-items:stretch;min-height:100%;margin:auto}
+.hb-top :is(#tabs,#hbGlobalTabs) a,.hb-top .hb-grammar,.hb-top #settings .g-entry{display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;color:var(--s-muted);font:635 14px/1.2 var(--s-font-ui);text-decoration:none}
+.hb-top :is(#tabs,#hbGlobalTabs) a:is(:hover,[aria-current]),.hb-top .hb-grammar:hover{color:var(--s-primary)}
+.hb-top :is(#tabs,#hbGlobalTabs) [aria-current]:after{content:'';position:absolute;inset:auto 2px 0;height:3px;border-radius:4px;background:var(--s-primary)}
+.hb-top :is(#tabs,#hbGlobalTabs) b{font-size:10px;padding:2px 5px;border-radius:14px;color:#fff;background:#af4224}
 body .hb-top .hb-trigger,body .hb-top #settings .level,body .hb-top .hb-grammar,body .hb-top #settings .g-entry{margin:0;border:1px solid var(--s-line);border-radius:11px;padding:9px 11px;background:white;min-height:40px;box-sizing:border-box;color:var(--s-primary);font-size:14px}
 body header.hb-top .sustrai-account-button{padding:0 15px;background:#143536;border-radius:11px;font-size:14px;color:white;min-height:40px}
 body header.hb-top .sustrai-account-trigger{background:white;border:1px solid var(--s-line);border-radius:11px;min-height:40px;color:var(--s-ink);max-width:118px}
@@ -31,20 +31,20 @@ body[data-hb] :is(.hb-sheet,.hb-context,.hb-banner,.hb-row,.hb-work,.hb-bridge) 
 .hb-studio-link span{flex:1}.hb-studio-link strong{font:740 21px var(--display)}.hb-studio-link:hover{border-color:var(--green)}
 .hb-studio-link small{margin-top:3px;color:#345952}
 @media(max-width:1250px){
- .hb-top #tabs a svg,.hb-top .hb-grammar span,.hb-top #settings .g-entry span,body header.hb-top .sustrai-account-user{display:none}
+ .hb-top :is(#tabs,#hbGlobalTabs) a svg,.hb-top .hb-grammar span,.hb-top #settings .g-entry span,body header.hb-top .sustrai-account-user{display:none}
  body header.site-header.hb-top{gap:9px}
  body header.hb-top .sustrai-account-trigger{padding:4px}
- .hb-top #tabs{gap:15px}
+ .hb-top :is(#tabs,#hbGlobalTabs){gap:15px}
 }
 @media(max-width:1030px){
  body header.site-header.hb-top{--s-header-h:64px;gap:8px}
  .hb-top .brand{margin-right:auto}
- body header.hb-top #tabs{position:fixed;inset:auto 0 0;z-index:48;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--s-line);gap:0;box-sizing:border-box}
- .hb-top #tabs a{min-width:0;display:flex;flex-direction:column;gap:5px;min-height:54px;font-size:clamp(9px,2.52vw,12px);letter-spacing:-.025em}
- .hb-top #tabs a svg{display:block;width:21px;height:21px}
- .hb-top #tabs a[aria-current]{background:var(--s-primary-soft);border-radius:13px}
- .hb-top #tabs a[aria-current]:after,body.focus-mode header.hb-top #tabs{display:none}
- .hb-top #tabs b{position:absolute;left:57%;top:0}
+ body header.hb-top :is(#tabs,#hbGlobalTabs){position:fixed;inset:auto 0 0;z-index:48;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--s-line);gap:0;box-sizing:border-box}
+ .hb-top :is(#tabs,#hbGlobalTabs) a{min-width:0;display:flex;flex-direction:column;gap:5px;min-height:54px;font-size:clamp(9px,2.52vw,12px);letter-spacing:-.025em}
+ .hb-top :is(#tabs,#hbGlobalTabs) a svg{display:block;width:21px;height:21px}
+ .hb-top :is(#tabs,#hbGlobalTabs) a[aria-current]{background:var(--s-primary-soft);border-radius:13px}
+ .hb-top :is(#tabs,#hbGlobalTabs) a[aria-current]:after,body.focus-mode header.hb-top :is(#tabs,#hbGlobalTabs){display:none}
+ .hb-top :is(#tabs,#hbGlobalTabs) b{position:absolute;left:57%;top:0}
  body.has-tabbar:not(.focus-mode){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
  #content{margin-bottom:112px}
  html{scroll-padding-bottom:100px}
@@ -57,10 +57,21 @@ body[data-hb] :is(.hb-sheet,.hb-context,.hb-banner,.hb-row,.hb-work,.hb-bridge) 
  .hb-top .hb-ring{display:none}
  .hb-studio-link{padding:14px;gap:10px}
 }
-@media(max-width:380px){.hb-top a.brand{font-size:20px}.hb-top a.brand svg{width:22px;margin-right:3px}body header.site-header.hb-top{padding-inline:7px;gap:4px}.hb-top #tabs a{font-size:8.7px}}
+@media(max-width:380px){.hb-top a.brand{font-size:20px}.hb-top a.brand svg{width:22px;margin-right:3px}body header.site-header.hb-top{padding-inline:7px;gap:4px}.hb-top :is(#tabs,#hbGlobalTabs) a{font-size:8.7px}}
 .hb-find{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
 #hbFind{flex:1 1 270px;min-width:0;max-width:640px;border:1px solid #b7c8c3;background:white;border-radius:13px;font:inherit;padding:12px 16px}
 #hbMatches h2{margin:30px 0 15px}
 #hbFilters.rail{gap:7px;flex-wrap:wrap}
 #hbFilters button{font-size:14px;padding:9px 13px}
 #hbFilters [aria-pressed=true]{color:white;background:var(--green)}
+
+.hb-top #settings .g-entry svg{display:block}
+@media(max-width:1250px){
+ .hb-top #settings .g-entry span{display:block;position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+}
+@media(max-width:1030px){
+ body:is([data-hb=ivap],[data-hb=habe]) header.hb-top #hbGlobalTabs{display:none}
+}
+@media(max-width:460px){
+ body:is([data-hb=ivap],[data-hb=habe]) .hb-top .hb-grammar{display:none}
+}

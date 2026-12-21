@@ -260,7 +260,7 @@ try{
    await p.setViewportSize({width,height:860});
    await p.goto(origin+'/idazlanak/tailerra/?gaiak=C1');
    await p.locator('#twLocal .tw-brief').first().waitFor();
-   assert.equal(await p.locator('#tabs a').count(),6);
+   assert.equal(await p.locator('#hbGlobalTabs a').count(),6);
    assert.equal(await p.locator('#twLocal .tw-brief').count(),8);
    await sized();
    await p.locator('[data-tw="task:hb01"]').click();
@@ -275,8 +275,30 @@ try{
  await tw('done');await p.locator('.tw-paper').first().waitFor();
  await tw('revise');await p.locator('#tw-body').fill('Kaixo, lagunok!\nKultur etxea itxita egongo da.');
  await tw('review');await tw('done');await p.locator('.tw-paper').nth(1).waitFor();
- await p.locator('#tabs a[href="/#notes"]').click();await p.locator('.hb-studio-link').waitFor();
+ await p.locator('#hbGlobalTabs a[href="/#notes"]').click();await p.locator('.hb-studio-link').waitFor();
  console.log('HB_STUDIO catalogue, draft, reload, checklist, revision, notebook and five widths OK');
+ // Keep the exam's own #tabs separate from global navigation.
+ for(const path of ['/ivap/','/habe/','/baliabideak/','/gramatika/','/jokoak/','/ariketak/','/mi-espacio/','/idazlanak/']){
+   await p.goto(origin+path,{waitUntil:'domcontentloaded'});
+   await p.locator('#hbGlobalTabs a').first().waitFor({state:'attached'});
+   assert.equal(await p.locator('#hbGlobalTabs a').count(),6);
+   if(['/ivap/','/habe/'].includes(path))assert.equal(await p.locator('#tabs').count(),1);
+   for(const width of [360,1040,1366]){
+     await p.setViewportSize({width,height:840});
+     const fits=await p.locator('.hb-top').evaluate(h=>h.scrollWidth<=h.clientWidth+1);
+     assert(fits,'Header overflow '+path+' '+width);
+   }
+ }
+ await p.goto(origin+'/#practice');await p.locator('#hbFind').fill('idazlan');
+ assert.equal(await p.locator('#hbMatches a[href="/idazlanak/tailerra/"]').count(),1);
+ await p.locator('#hbMatches a[href="/idazlanak/tailerra/"]').click();
+ await p.locator('[data-tw="catalogue"]').click();
+ await p.locator('#twResults .tw-item').first().waitFor();
+ console.log('HB_STUDIO writing prompts',await p.locator('#twResults .tw-item').count());
+ await p.locator('#twResults button').first().click();
+ await p.locator('#twAids details').first().waitFor();
+ assert((await p.locator('#tw-prompt').inputValue()).length>0);
+ console.log('HB_SHELL learning sections, separate exam tabs, activity search, online writing and support OK');
  // Exercise private UI flows with a memory-only dataset in a clean local browser.
  // No credentials, real catalogue contents or external calls are used by this fixture.
  function syntheticContent(){

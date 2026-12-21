@@ -12,7 +12,7 @@ window.HBShell=(()=>{
  const header=document.querySelector('header.site-header');
  const secondary=header?.querySelector('.site-nav');
  function draw(active,count=0){
-   const el=document.getElementById('tabs');
+   const el=secondary||header.querySelector('#tabs');
    el.innerHTML=tabs.map(([id,label,d])=>{
      const url=id==='studio'?'/idazlanak/tailerra/':(secondary?'/':'')+'#'+id;
      return '<a href="'+url+'" '+(active===id?'aria-current="page"':'')+'>'+icon(d)+label+(id==='notes'&&count?'<b>'+Number(count)+'</b>':'')+'</a>';
@@ -22,8 +22,8 @@ window.HBShell=(()=>{
    header.classList.add('hb-top');
    if(secondary){
      const path=location.pathname.split('/')[1];
-     const active=({idazlanak:'studio',azterketak:'exam',irakurmena:'exam',ahozkoa:'exam','mi-espacio':'notes','irakurgaia.html':'home'})[path]||'practice';
-     secondary.className=''; secondary.id='tabs';
+     const active=({idazlanak:'studio',ivap:'exam',habe:'exam',azterketak:'exam',irakurmena:'exam',ahozkoa:'exam','mi-espacio':'notes','irakurgaia.html':'home'})[path]||'practice';
+     secondary.className=''; secondary.id='hbGlobalTabs';
      draw(active);
      const old=document.querySelector('nav.tabbar');
      if(old)old.remove();
