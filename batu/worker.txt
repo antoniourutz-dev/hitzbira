@@ -1,0 +1,42 @@
+// HitzBira. Keep signed-in data and auth redirects outside the application cache.
+const prefix='hb-batu-shell-',version=prefix+'__VERSION__';
+const files=__FILES__;
+const allowed=new Set(files);
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(version);
+ const core=['/','/batu/','/batu/index.html','/favicon.svg','/manifest.webmanifest'];
+ await cache.addAll(core.map(path=>new Request(path,{cache:'reload'})));
+ const more=files.filter(path=>!core.includes(path)&&!path.startsWith('/laborategia/'));
+ async function download(){while(more.length){
+  const path=more.shift();
+  try{const res=await fetch(path,{cache:'reload'});if(res.ok&&!res.redirected)await cache.put(path,res)}catch{}
+ }}
+ await Promise.all(Array.from({length:6},download));
+ if(!self.registration.active)await self.skipWaiting()
+})()));
+self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')self.skipWaiting()});
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ const keys=await caches.keys();
+ await Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==version).map(k=>caches.delete(k)));
+ await self.clients.claim()
+})()));
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url);
+ if(req.method!=='GET'||u.origin!==self.location.origin||req.headers.has('authorization')||!allowed.has(u.pathname))return;
+ if([...u.searchParams.keys()].some(k=>k!=='v')&&req.mode!=='navigate')return;
+ event.respondWith((async()=>{
+   const cache=await caches.open(version);
+   try{
+     const response=await fetch(req);
+     if(response.ok&&!response.redirected&&[...u.searchParams.keys()].every(k=>k==='v')){
+       try{await cache.put(u.pathname,response.clone())}catch{}
+     }
+     return response
+   }catch(err){
+     const hit=await cache.match(u.pathname);
+     if(hit)return hit;
+     if(req.mode==='navigate')return cache.match('/batu/');
+     throw err
+   }
+ })())
+});

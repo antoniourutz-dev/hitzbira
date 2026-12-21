@@ -14,6 +14,10 @@
         {
           "key": "Content-Security-Policy",
           "value": "base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(self), geolocation=()"
         }
       ]
     },
@@ -42,13 +46,24 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/favicon.ico",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     }
   ],
   "redirects": [
     {
       "source": "/bidea",
-      "destination": "/?atala=bidea",
+      "destination": "/laborategia/?atala=bidea",
       "permanent": false
     }
-  ]
+  ],
+  "buildCommand": "node batu/build.mjs",
+  "outputDirectory": "dist"
 }

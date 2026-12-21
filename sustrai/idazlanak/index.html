@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="eu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#112544">
+  <meta name="description" content="HitzBira Idazmena: C1 mailako IVAP eta HABE idazmen-atazak, idazteko gunea eta behar duzunean zabaltzeko laguntza.">
+  <title>HitzBira · Idazmena C1</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg?v=hitzbira"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=hitzbira">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=hitzbira">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=hitzbira">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="HitzBira">
+  <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-display-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/theme.css?v=20261121-nav1">
+  <link rel="stylesheet" href="/idazlanak/style.css?v=20261117-ezabatu">
+  <link rel="stylesheet" href="/marker.css?v=20261117-ezabatu">
+<link rel="stylesheet" href="/study-kit.css?v=20261117-ezabatu">
+  <link rel="stylesheet" href="/auth.css?v=20261117-ezabatu">
+  <link rel="stylesheet" href="/fokua-workshop.css?v=20261117-ezabatu">
+<link rel="stylesheet" href="/hitzbira.css?v=20261117-ezabatu">  <link rel="stylesheet" href="/ikasi/hitzbira.css?v=20261214-bat1">
+<link rel="stylesheet" href="/ikasi/bat.css?v=20261220-tail1">
+</head>
+<body data-hb="writing" data-scene="bay" class="has-tabbar">
+<a class="skip-link" href="#writingTitle">Joan idazteko gunera</a>
+<div class="app" id="app">
+  <header class="site-header">
+  <a class="site-brand" href="/" aria-label="HitzBira hasiera"><span class="site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M18 3v4h-4"/><path d="M8.5 10.5h7"/><path d="M8.5 13.5h4.5"/></svg></span><span class="site-brand-name">hitz<b>bira</b></span></a>
+  <nav class="site-nav" aria-label="Atal nagusiak"><a href="/">Hasiera</a><a href="/azterketak/" aria-current="page">Azterketak</a><a href="/gramatika/">Gramatika</a><a href="/ariketak/">Ariketak</a><a href="/jokoak/">Jokoak</a><a href="/baliabideak/">Baliabideak</a><a href="/mi-espacio/">Nire espazioa</a></nav>
+  <button type="button" class="hb-trigger" data-hb-action="plan" aria-haspopup="dialog"><span class="hb-ring" aria-hidden="true"></span><span>Nire plana</span></button>
+</header>
+  <div class="hb-work"><div id="hbContext" class="hb-context" hidden></div><div id="hbFollow"></div>
+   <div class="hb-bridge"><div><b>Idazlan Tailerra</b><span>Zure zirriborroak, zuzenketak eta bertsioak</span></div><a href="/idazlanak/tailerra/">Ireki tailerra →</a></div></div>
+<main class="layout">
+    <aside class="catalog panel" aria-labelledby="catalogTitle">
+      <div class="catalog-heading"><span class="hb-view" aria-hidden="true"></span>
+        <div class="catalog-heading-row">
+          <div>
+            <span class="overline">BENETAKO EREDUAK</span>
+            <h1 id="catalogTitle">Idazmena</h1>
+          </div>
+          <span class="catalog-count" id="catalogCount" aria-live="polite"></span>
+        </div>
+        <p class="catalog-lead">Aukeratu IVAP edo HABEko C1 ataza bat.</p>
+      </div>
+      <div class="catalog-toolbar" role="search" aria-label="Atazak iragazi">
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label for="sourceFilter">Erakundea</label>
+            <select id="sourceFilter">
+              <option value="all">IVAP eta HABE</option>
+              <option value="IVAP">IVAP</option>
+              <option value="HABE">HABE</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="genreFilter">Testu mota</label>
+            <select id="genreFilter">
+              <option value="all">Mota guztiak</option>
+              <option value="iritzi_artikulua">Iritzi-artikuluak</option>
+              <option value="gutuna">Gutunak</option>
+              <option value="gutun_irekia">Gutun irekiak</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-field filter-search">
+          <label for="taskSearch">Bilatu</label>
+          <input type="search" id="taskSearch" placeholder="2022, lana, kirola…" autocomplete="off">
+        </div>
+      </div>
+      <div id="taskList" class="task-list" aria-label="Idazteko atazak" aria-busy="true">
+        <p class="loading">Atazak kargatzen…</p>
+      </div>
+      <p class="catalog-footnote">Enuntziatuak eredu ofizialetan oinarrituta daude; laguntza pedagogikoa HitzBirak prestatu du.</p>
+    </aside>
+
+    <section class="maincol" aria-labelledby="writingTitle">
+      <div class="sessionbar panel focusbar">
+        <div class="session-top">
+          <div>
+            <span class="overline">IDAZMEN-TAILERRA</span>
+            <h2 id="writingTitle">Aukeratu idazlan bat</h2>
+            <div class="chips" id="taskMeta"></div>
+          </div>
+          <div class="session-controls">
+            <div class="timer-group session-timer" aria-label="Kronometroa">
+              <span class="timer-label">Denbora</span>
+              <output id="timerDisplay">00:00</output>
+              <button id="timerToggle" type="button" class="soft" disabled>Hasi</button>
+              <button id="exitFocus" type="button" class="soft focus-exit" hidden>Kontzentrazioa itxi</button>
+              <button id="markerTool" type="button" class="soft marker-open" aria-expanded="false" aria-controls="markerbar">Nabarmendu</button>
+              <span id="timeGuidance" class="muted-note"></span>
+            </div>
+            <div class="modes" role="group" aria-label="Lanerako modua">
+              <button type="button" class="mode active" id="trainingMode" aria-pressed="true">Entrenatu</button>
+              <button type="button" class="mode" id="simulationMode" aria-pressed="false">Simulatu</button>
+            </div>
+          </div>
+        </div>
+        <div class="mode-note" id="modeNote">Laguntza aukerakoa da: lehenengo saiatu zeure kabuz. Kronometroa hasiz gero, kontzentrazio-modua irekiko da.</div>
+      </div>
+
+      <article class="prompt panel" aria-labelledby="promptHeading">
+        <div class="section-topline">
+          <span class="overline">AZTERKETAKO ATAZA</span>
+          <a id="sourceLink" href="#" target="_blank" rel="noopener noreferrer" class="source" hidden>Jatorrizko PDFa ↗</a>
+        </div>
+        <h3 id="promptHeading">Enuntziatua</h3>
+        <div class="prompt-section"><strong>Egoera</strong><p id="contextText">Aukeratu ataza bat, enuntziatua ikusteko.</p></div>
+        <section class="official-material" id="officialMaterialSection" aria-labelledby="officialMaterialHeading" hidden>
+          <div class="official-material-header">
+            <span class="overline">AZTERKETAREN PARTE · EZ HITZBIRAREN PISTAK</span>
+            <h4 id="officialMaterialHeading">Azterketak emandako informazioa <span class="official-note-count" id="officialMaterialCount"></span></h4>
+            <p>Hauek ez dira aukerako pistak: <strong>jatorrizko enuntziatuko informazio-koadroen testuak dira.</strong> Irudiak eta jatorrizko kokapena PDFan daude.</p>
+          </div>
+          <div class="official-material-grid" id="officialMaterialGrid"></div>
+          <p class="historical-note">Kontuan izan: datuak eta aipamenak jatorrizko deialdikoak dira; ez dira gaur egungo egoeraren egiaztapenak.</p>
+        </section>
+        <div class="prompt-section instruction"><strong>Eginkizuna</strong><p id="instructionText"></p></div>
+        <details class="official-guidance" id="officialGuidance">
+          <summary>Azterketako galdera orientagarriak <span class="muted-note">(enuntziatuaren parte)</span></summary>
+          <ul id="officialGuidanceList"></ul>
+        </details>
+        <details class="original-excerpt" id="originalExcerpt" hidden>
+          <summary>Ikusi PDFtik berreskuratutako ataza osoaren testua <span class="muted-note">(kontrolerako)</span></summary>
+          <p class="excerpt-warning">PDFaren testu-geruzatik jasoa da: lerro-jauziak edo irudien kokapenak desberdinak izan daitezke. Jatorrizko maketazioa PDFan ikus dezakezu.</p>
+          <pre id="originalExcerptText"></pre>
+        </details>
+      </article>
+
+      <section class="editor panel" aria-labelledby="editorHeading">
+        <div class="editor-head">
+          <div>
+            <span class="overline">ZURE LANA</span>
+            <h3 id="editorHeading">Idatzi zeure kabuz</h3>
+          </div>
+          <div class="editor-actions">
+            <button id="twCopy" class="soft" type="button" disabled>Tailerrera eraman →</button>
+            <button type="button" id="copyDraft" class="soft" disabled>Kopiatu</button>
+            <button type="button" id="downloadDraft" class="soft" disabled>Deskargatu .txt</button>
+          </div>
+        </div>
+        <label for="draft" class="sr-only">Zure idazlana</label>
+        <textarea id="draft" spellcheck="true" placeholder="Hemen idatzi zure testua… Lehenengo, zehaztu zer esan nahi duzun eta nori." disabled></textarea>
+        <div class="editor-status">
+          <span id="wordCounter" aria-live="polite">0 hitz</span>
+          <span id="wordTarget">Gutxieneko hitz-kopurua: —</span>
+          <span id="saveState" aria-live="polite">Zirriborroa lokalean edo hodeian gordetzen da</span>
+        </div>
+        <div class="editor-bottom">
+          <button id="reviewDraft" type="button" class="primary" aria-expanded="false" aria-controls="draftReview" disabled>Berrikusi testua</button>
+          <button id="clearDraft" type="button" class="text-action" disabled>Testua ezabatu</button>
+        </div>
+        <section id="draftReview" class="draft-review" aria-label="Testuaren berrikuspena" hidden></section>
+        <p class="privacy-note">Gonbidatu gisa zirriborroa gailu honetan gordetzen da. Kontuarekin, hodeian sinkronizatzen da eta administratzaileak ikus dezake jarraipena egiteko.</p>
+      </section>
+
+      <details class="fold" id="outlineFold">
+        <summary class="fold-summary"><span class="fold-text"><span class="overline">AUKERAKOA · IDATZI AURRETIK</span><strong>Zure eskema eraiki</strong><span class="fold-hint">Lau urrats: misioa, ideiak, ibilbidea eta berrikuspena</span></span></summary>
+      <section class="outline-workshop panel" id="outlineWorkshop" aria-labelledby="outlineHeading" data-mode="training">
+        <div class="outline-header">
+          <div class="outline-head-main">
+            <span class="overline">IDAZTEN HASI AURRETIK · IKASLEAREN TAILERRA</span>
+            <h3 id="outlineHeading">Zure eskema eraiki</h3>
+            <p>Ez dizugu idazlana edo eskema egina emango. Zuk hartuko dituzu erabakiak: zer esan, zergatik eta zer ordenatan.</p>
+          </div>
+          <div class="outline-status">
+            <span class="outline-mode" id="outlineHelpMode">Pistak zuk nahi duzunean</span>
+            <span class="outline-progress" id="outlineProgress">Aukeratu ataza bat</span>
+          </div>
+        </div>
+        <p class="outline-task" id="outlineTaskTitle"></p>
+        <div class="outline-tabs" role="tablist" aria-label="Eskema eraikitzeko lau urratsak">
+          <button type="button" class="outline-tab current" role="tab" aria-controls="outlineStage0" aria-selected="true" tabindex="0" id="outlineTab0"><span>01</span> Misioa</button>
+          <button type="button" class="outline-tab" role="tab" aria-controls="outlineStage1" aria-selected="false" tabindex="-1" id="outlineTab1"><span>02</span> Ideiak</button>
+          <button type="button" class="outline-tab" role="tab" aria-controls="outlineStage2" aria-selected="false" tabindex="-1" id="outlineTab2"><span>03</span> Ibilbidea</button>
+          <button type="button" class="outline-tab" role="tab" aria-controls="outlineStage3" aria-selected="false" tabindex="-1" id="outlineTab3"><span>04</span> Berrikusi</button>
+        </div>
+        <div class="outline-workarea">
+          <span class="outline-step-name" id="outlineStepName">1 / 4 · MISIOA</span>
+          <div class="outline-stage" id="outlineStage0" role="tabpanel" aria-labelledby="outlineTab0">
+            <h4>Ulertu eginkizuna, idatzi aurretik</h4>
+            <p class="outline-guide">Ez kopiatu enuntziatua: esan zeure hitzekin zer komunikazio-egoerari erantzun behar diozun.</p>
+            <div class="outline-context"><strong>Testu mota</strong><span id="outlineGenre"></span><strong>Enuntziatuko hartzailea</strong><span id="outlineOfficialReader"></span></div>
+            <div class="outline-field-row">
+              <label for="outlineMissionAudience">Nori zuzenduko diozu zure testua?</label>
+              <input id="outlineMissionAudience" maxlength="2000" type="text" placeholder="Hartzailea eta harreman mota, zure hitzekin…">
+            </div>
+            <div class="outline-field-row">
+              <label id="outlinePurposeLabel" for="outlineMissionGoal">Zertarako idatziko duzu?</label>
+              <textarea id="outlineMissionGoal" maxlength="2000" rows="2" placeholder="Azaldu komunikazio-helburua, ez testu osoa."></textarea>
+            </div>
+            <div class="outline-field-row">
+              <label id="outlineGoalLabel" for="outlineMissionThesis">Zer defendatu edo eskatu nahi duzu?</label>
+              <textarea id="outlineMissionThesis" maxlength="2000" rows="2" placeholder="Esaldi batean laburbildu zure mezu nagusia."></textarea>
+            </div>
+            <details class="outline-hint">
+              <summary>Laguntza 1 · Nola identifikatu misioa?</summary>
+              <p>Bilatu enuntziatuan hiru gako: <strong>nork</strong> idazten duen, <strong>norentzat</strong> eta <strong>zertarako</strong>. Ez nahastu gaia komunikazio-helburuarekin.</p>
+              <details class="outline-hint-deeper"><summary>Beste pista bat behar dut</summary><p>Azaldu zure buruari: «Testu hau irakurri ondoren, hartzaileak zer ulertu, pentsatu edo egin beharko luke?»</p></details>
+            </details>
+          </div>
+          <div class="outline-stage" id="outlineStage1" role="tabpanel" aria-labelledby="outlineTab1" hidden>
+            <h4>Ideiak sortu, aukeratu eta justifikatu</h4>
+            <p class="outline-guide" id="outlineIdeaInfo">Lehenik, sortu zenbait aukera. Gero, aukeratu garatuko dituzunak.</p>
+            <div id="outlineIdeaList" class="outline-idea-list"></div>
+            <button type="button" class="outline-add" id="outlineAddIdea">+ Beste ideia bat gehitu</button>
+            <details class="outline-hint">
+              <summary>Laguntza 2 · Nondik atera ideiak?</summary>
+              <p>Bereizi <strong>enuntziatuak ematen dituen datuak</strong> eta <strong>zuk proposatzen dituzun argudioak</strong>. Ez asmatu gertaera edo estatistikarik.</p>
+              <details class="outline-hint-deeper"><summary>Beste pista bat behar dut</summary><p>Galdetu: «Zergatik? Zer ondorio du? Nori eragiten dio? Zer adibide erabil dezaket?» Pentsatu zein ideiak laguntzen dioten zure xedeari.</p></details>
+            </details>
+          </div>
+          <div class="outline-stage" id="outlineStage2" role="tabpanel" aria-labelledby="outlineTab2" hidden>
+            <h4>Erabaki nola egingo duen aurrera testuak</h4>
+            <p class="outline-guide">Atal bakoitzari <strong>funtzio bat</strong> eman. Ez da paragrafo kopuru finkoa: ideiak batu edo bereiz ditzakezu.</p>
+            <div class="outline-chosen-summary" id="outlineChosenSummary"></div>
+            <div class="outline-route-grid" id="outlineRouteFields"></div>
+            <details class="outline-hint">
+              <summary>Laguntza 3 · Zer ordena aukeratu?</summary>
+              <p>Hasi hartzaileak behar duen testuingurutik. Ondoren, aurreratu zure arrazoibidean: zehaztu, argudiatu, kontrastatu edo proposatu. Itxi hasieran planteatutako helburuari erantzunez.</p>
+              <details class="outline-hint-deeper"><summary>Beste pista bat behar dut</summary><p>Irakurri atalen izenak segidan: bakoitzak informazio berria gehitzen al du, edo gauza bera errepikatzen duzu?</p></details>
+            </details>
+          </div>
+          <div class="outline-stage" id="outlineStage3" role="tabpanel" aria-labelledby="outlineTab3" hidden>
+            <h4>Begiratu zure eskema, idazten hasi aurretik</h4>
+            <p class="outline-guide">Hau <strong>autoegiaztapena</strong> da; ez du puntuaziorik edo azterketako notarik ematen. Markatu benetan landu dituzunak.</p>
+            <section id="outlineCoverageWrapper" class="outline-review-group">
+              <h5>Atazako galderak edo eskakizunak aintzat hartu ditut?</h5>
+              <div id="outlineCoverage"></div>
+            </section>
+            <section class="outline-review-group">
+              <h5>Eskema nire testurako erabilgarria da?</h5>
+              <div id="outlineReviewChecks"></div>
+            </section>
+            <div class="outline-feedback" id="outlineFeedback" aria-live="polite"></div>
+            <p class="outline-review-status" id="outlineReviewStatus"></p>
+            <details class="outline-preview-wrap">
+              <summary>Ikusi nire eskema osoa</summary>
+              <pre id="outlinePreview" class="outline-preview"></pre>
+            </details>
+          </div>
+        </div>
+        <div class="outline-footer">
+          <div class="outline-footer-state">
+            <span id="outlineSaved" aria-live="polite">Eskema lokalean edo hodeian gordetzen da</span>
+            <span id="outlineHelpCount">Oraindik ez duzu pistarik ireki</span>
+          </div>
+          <div class="outline-footer-actions">
+            <button type="button" id="outlinePrev" class="soft" disabled>Aurrekoa</button>
+            <button type="button" id="outlineNext" class="outline-primary">Hurrengo urratsa</button>
+            <button type="button" id="outlineCopy" class="soft">Kopiatu eskema</button>
+            <button type="button" id="outlineGoWrite" class="outline-primary" disabled>Idazlanera joan</button>
+            <button type="button" id="outlineReset" class="outline-reset">Eskema ezabatu</button>
+          </div>
+        </div>
+        <p class="outline-disclaimer">Eskema eta idazlana bereizita gordetzen dira. Gonbidatu gisa gailuan; kontuarekin, hodeian (administratzaileak ikus ditzake). Eskemaren ideiak ez dira automatikoki idazlanean txertatzen.</p>
+      </section>
+      </details>
+
+      <details class="fold" id="supportFold">
+        <summary class="fold-summary"><span class="fold-text"><span class="overline">AUKERAKOA · TRABATUZ GERO</span><strong>Laguntza behar?</strong><span class="fold-hint">Plangintza, hiztegia eta egiturak, nahi duzunean</span></span></summary>
+      <aside class="support panel" id="supportPanel" aria-labelledby="supportHeading">
+        <div class="support-heading">
+          <div>
+            <span class="overline">ZUK ERABAKITZEN DUZU</span>
+            <h2 id="supportHeading">Laguntza behar?</h2>
+            <p>Hasi bakarrik idazten. Trabatu egiten bazara, ireki behar duzun atala.</p>
+          </div>
+          <span id="helpBadge" class="help-badge">Laguntzarik erabili gabe</span>
+        </div>
+        <div id="supportReady" class="support-ready">
+          <details id="planningDetails" class="support-section">
+            <summary><span class="support-number">01</span> Ideiak antolatu</summary>
+            <div class="support-content" id="planningSupport"></div>
+          </details>
+          <details id="lexiconDetails" class="support-section">
+            <summary><span class="support-number">02</span> Hiztegia</summary>
+            <div class="support-content" id="lexiconSupport"></div>
+          </details>
+          <details id="structuresDetails" class="support-section">
+            <summary><span class="support-number">03</span> Egiturak eta lokailuak</summary>
+            <div class="support-content" id="structuresSupport"></div>
+          </details>
+        </div>
+        <div id="simulationHelp" class="simulation-help" hidden>
+          <strong>Simulazio modua</strong>
+          <p>Laguntzak ezkutuan daude. Horrela, zure kabuz sortzen duzun testua landuko duzu.</p>
+        </div>
+        <p class="help-footnote">Adibideak ikasteko dira, ez testuan hitzez hitz txertatzeko.</p>
+        <p class="help-footnote" id="supportAuditNote" hidden>HitzBiraren material didaktiko osagarria, behin-behineko argitalpena: giza berrikuspen akademiko independentea egiteke. Ez da IVAPen erantzun ofiziala.</p>
+      </aside>
+      </details>
+      <section id="savedDrafts" aria-label="Gordetako idazlanak" hidden></section>
+      <section id="glossaryPanel" aria-label="Hiztegia eta kontzeptuak" hidden></section>
+    </section>
+  </main>
+  <footer class="footer">HitzBira · Idazmena C1 · Hezkuntza-laguntza, ez kalifikazio ofiziala</footer>
+  <div class="markerbar" id="markerbar" role="toolbar" aria-label="Rotulagailua"><button type="button" class="marker-drag" id="markerDrag" aria-label="Mugitu rotulagailua" title="Mugitu">⠿</button><span class="highlabel">Rotulagailua</span><button class="swatch" data-color="yellow" aria-label="Horia" title="Horia"></button><button class="swatch" data-color="green" aria-label="Berdea" title="Berdea"></button><button class="swatch" data-color="pink" aria-label="Arrosa" title="Arrosa"></button><button class="swatch" data-color="blue" aria-label="Urdina" title="Urdina"></button><button id="erase" class="little marker-erase" data-tool="erase" type="button">Ezabatu</button><button id="markVisibility" class="little" type="button">Ezkutatu</button><button id="closeMarker" class="closemarker" aria-label="Rotulagailua itxi" type="button">×</button></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</div>
+<noscript>Idazmen-tailerra erabiltzeko JavaScript beharrezkoa da.</noscript>
+<nav class="tabbar" aria-label="Atal nagusiak"><a href="/azterketak/" aria-current="page"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l2 4-6 4-6-4z"/><circle cx="12" cy="15" r="5"/><path d="m10 15 1.4 1.4L14 14"/></svg></span><span>Azterketak</span></a><a href="/gramatika/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg></span><span>Gramatika</span></a><a href="/ariketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 9 1.5 1.5L12 8m1 2h3M8 15h8"/></svg></span><span>Ariketak</span></a><a href="/jokoak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11" rx="5"/><path d="M8 10v7m-3.5-3.5h7M16 12h.01M19 15h.01"/></svg></span><span>Jokoak</span></a><a href="/baliabideak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4v16M9 4v16m5-15 6 14M3 16h7"/></svg></span><span>Taulak</span></a><a href="/mi-espacio/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Nirea</span></a></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" defer></script>
+<script src="/auth.js?v=20261214-bat1" defer></script>
+<script src="/account-kit.js?v=20261220-tail1" defer></script>
+<script src="/istorioak/core.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/ikastaroa.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/audio.js?v=20261214-bat1" defer></script>
+<script src="/ikasi/model.js?v=20261220-tail1" defer></script>
+<script src="/ikasi/plan.js?v=20261220-tail1" defer></script>
+<script src="/marker-bar.js?v=20261117-ezabatu" defer></script>
+<script src="/marker-kit.js?v=20261117-ezabatu" defer></script>
+<script src="/study-kit.js?v=20261117-ezabatu" defer></script>
+<script src="/stage-kit.js?v=20261117-ezabatu" defer></script>
+<script src="/idazlanak/app.js?v=20261220-tail2" defer></script>
+<script src="/idazlanak/eskema.js?v=20261117-ezabatu" defer></script>
+<script src="/idazlanak/review.js?v=20261117-ezabatu" defer></script>
+<script src="/pwa.js?v=20261117-ezabatu" defer></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="eu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112544">
+<meta name="description" content="HitzBira administrazioa: ikasleak, emaitzak eta edukien sarbidea.">
+<title>HitzBira · Administrazioa</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/icon.svg?v=hitzbira"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=hitzbira">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=hitzbira">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=hitzbira">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HitzBira">
+<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-display-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/theme.css?v=20261121-nav1">
+  <link rel="stylesheet" href="/auth.css?v=20261117-ezabatu">
+<link rel="stylesheet" href="/admin/admin.css?v=20261121-aditzak-triage1">
+<link rel="stylesheet" href="/mi-espacio/space.css?v=20261117-ezabatu">
+<link rel="stylesheet" href="/hitzbira.css?v=20261117-ezabatu">  <link rel="stylesheet" href="/ikasi/hitzbira.css?v=20261214-bat1">
+<link rel="stylesheet" href="/ikasi/bat.css?v=20261220-tail1">
+</head>
+<body data-hb="admin" data-scene="port" class="has-tabbar">
+<header class="site-header">
+  <a class="site-brand" href="/" aria-label="HitzBira hasiera"><span class="site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M18 3v4h-4"/><path d="M8.5 10.5h7"/><path d="M8.5 13.5h4.5"/></svg></span><span class="site-brand-name">hitz<b>bira</b></span></a>
+  <nav class="site-nav" aria-label="Atal nagusiak"><a href="/">Hasiera</a><a href="/azterketak/">Azterketak</a><a href="/gramatika/">Gramatika</a><a href="/ariketak/">Ariketak</a><a href="/jokoak/">Jokoak</a><a href="/baliabideak/">Baliabideak</a><a href="/mi-espacio/">Nire espazioa</a></nav>
+  <button type="button" class="hb-trigger" data-hb-action="plan" aria-haspopup="dialog"><span class="hb-ring" aria-hidden="true"></span><span>Nire plana</span></button>
+</header>
+<main id="adminApp" class="admin-layout" aria-busy="true">
+ <section class="intro hb-banner"><span class="hb-view" aria-hidden="true"></span><span class="hb-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Getaria</span>
+   <div><p class="eyebrow">HitzBira · IKASLEEN KUDEAKETA</p><h1>Administrazio panela</h1>
+   <p>Ikasleen aurrerapena irakurri, lanak berrikusi eta edukien sarbidea doitu.</p></div>
+   <p class="status" id="status" role="status" aria-live="polite">Saioa egiaztatzen…</p>
+ </section>
+ <div id="restricted" class="card" hidden>
+  <h2>Sarbide mugatua</h2><p>Atal hau administratzaileari bakarrik dagokio. Hasi saioa baimendutako kontuarekin.</p>
+  <button id="loginAdmin" type="button">Saioa hasi</button>
+ </div>
+ <div id="adminPanels" hidden>
+  <section class="card" aria-labelledby="crosswordsAdminTitle">
+    <div class="section-head">
+      <div><p class="eyebrow">OSASUN-HIZTEGIA · MATERIALAK</p>
+        <h2 id="crosswordsAdminTitle">Gurutzegramen sortzailea</h2>
+        <p>Oposikeko espezialitateak eta gai orokorrak hautatu, gurutzegramak sortu, eta ikaslearen nahiz irakaslearen PDF/Word fitxategiak prestatu.</p>
+      </div>
+      <a class="soft" href="/admin/gurutzegramak/">Gurutzegramak sortu</a>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="aditzakReviewTitle">
+    <div class="section-head"><div>
+      <p class="eyebrow">HIZKUNTZA-LABORATEGIA</p>
+      <h2 id="aditzakReviewTitle">Aditzak · berrikuspen-pilotua</h2>
+      <p>ADITZAK unitatearen sei ariketak hautatutako probatzaileentzat gaituta daude. Bertsioa oraindik zirriborro akademikoa da.</p>
+    </div><a href="/aditzak/" class="soft">Aditzak berrikusi</a></div>
+  </section>
+  <section class="card" aria-labelledby="adPilotManageTitle">
+    <div class="section-head"><div><p class="eyebrow">B2 · ADITZAK · PROBA KONTROLATUA</p>
+      <h2 id="adPilotManageTitle">Probatzaileen sarbidea eta oharrak</h2>
+      <p>Hautatu kontu aktibo bat. Sarbidea banaka eman edo kendu, eta ikuskatzaileen oharrak berrikusi. Ez dira ariketa hauek automatikoki onartzen.</p></div>
+    </div>
+    <div class="ad-pilot-manager">
+      <label for="adPilotTester">Erregistratutako probatzailea</label>
+      <select id="adPilotTester"></select>
+      <div class="ad-pilot-buttons">
+        <button id="adPilotEnable" class="soft" type="button">Probatzailea gaitu</button>
+        <button id="adPilotDisable" class="soft" type="button">Sarbidea kendu</button>
+      </div>
+      <p id="adPilotMessage" class="subtle" role="status" aria-live="polite"></p>
+      <div id="adPilotMembers" class="continue-list"></div>
+    </div>
+    <h3>Proba-jardueraren jarraipena</h3>
+    <div id="adPilotOverview" class="ad-pilot-overview"></div>
+    <div class="ad-pilot-findings-header">
+      <h3>Jasotako auditoria-oharrak</h3>
+      <label for="adPilotFindingsStatus">Egoera</label>
+      <select id="adPilotFindingsStatus">
+        <option value="all">Denak</option>
+        <option value="new">Berriak</option>
+        <option value="triaged">Sailkatuak</option>
+        <option value="accepted">Onartuak</option>
+        <option value="rejected">Baztertuak</option>
+        <option value="resolved">Konponduak</option>
+      </select>
+      <span id="adPilotFindingsCount" class="subtle"></span>
+    </div>
+    <p class="subtle">Ohar bat onartzeak ez du ariketa akademikoki onartzen. Erabaki bakoitzaren arrazoia historian gordetzen da.</p>
+    <div id="adPilotFindings" class="continue-list"></div>
+  </section>
+  <section class="stats" id="stats"></section>
+  <div class="grid">
+   <section class="card">
+     <div class="section-head"><div><p class="eyebrow">IKASLEAK</p><h2>Erabiltzaile erregistratuak</h2></div>
+     <button id="refresh" type="button" class="soft">Eguneratu</button></div>
+     <label for="studentSearch">Bilatu ikaslea</label>
+     <input id="studentSearch" type="search" placeholder="Izena edo helbide elektronikoa">
+     <div id="students" class="student-list" aria-live="polite"></div>
+   </section>
+   <section class="card">
+     <div class="section-head"><div><p class="eyebrow">JARRAIPENA</p><h2 id="studentTitle">Aukeratu ikaslea</h2></div><button id="twRole" type="button" class="soft" hidden></button><button id="userActive" class="soft" type="button" hidden></button></div>
+     <div id="studentSummary" class="subtle">Ikasle bat hautatuta, bere jarduerak eta gordetako lanak ikusiko dituzu.</div>
+     <div id="studentPulse" class="continue-list" hidden></div>
+     <h3>Irakurmenaren emaitzak</h3><div id="results" class="results"></div>
+     <h3>Gordetako lanak eta oharrak</h3>
+     <div class="work-filters" role="group" aria-label="Lan mota">
+       <button type="button" class="chip active" data-filter="all">Denak</button>
+       <button type="button" class="chip" data-filter="writing">Idazmena</button>
+       <button type="button" class="chip" data-filter="speaking">Mintzamena</button>
+       <button type="button" class="chip" data-filter="reading">Irakurmena</button>
+     </div>
+     <div id="works" class="works"></div>
+   </section>
+  </div>
+  <section class="card permissions" id="contentManager" aria-busy="false">
+   <div class="section-head">
+    <div><p class="eyebrow">MATERIALA</p><h2>Edukien kudeaketa</h2>
+     <p>Argitaratutako edukien sarbidea: <strong>Publikoa</strong>, <strong>Kontuak soilik</strong> edo <strong>Ezkutuan</strong>. SUSTRAI · C1 · IVAP pilotuko probak <strong>berrikusteko</strong> egoeran daude; hautatutako ikasleari banakako baimena eman diezaiokezu, publikoki argitaratu gabe.</p></div>
+    <p id="contentSummary" class="material-summary" role="status"></p>
+   </div>
+   <div id="contentKinds" class="material-kinds" role="group" aria-label="Arloa">
+    <button type="button" data-kind="reading">Irakurmena <small></small></button>
+    <button type="button" data-kind="writing">Idazmena <small></small></button>
+    <button type="button" data-kind="speaking">Mintzamena <small></small></button>
+   </div>
+   <div class="material-filters">
+    <label for="contentSearch">Bilatu<input id="contentSearch" type="search" placeholder="Azterketa, gaia edo urtea"></label>
+    <label for="contentState">Egoera<select id="contentState"><option value="all">Denak</option><option value="public">Publikoa</option><option value="members">Kontuak soilik</option><option value="hidden">Ezkutuan</option><option value="pilot">Pilotua</option></select></label>
+    <label for="contentOrganism">Erakundea<select id="contentOrganism"><option value="all">Denak</option><option value="IVAP">IVAP</option><option value="HABE">HABE</option><option value="SUSTRAI">SUSTRAI · C1 · IVAP</option></select></label>
+   </div>
+   <div class="material-bulk" id="contentBulk">
+    <label class="material-pick"><input type="checkbox" id="contentPickAll" aria-label="Hautatu zerrendako guztiak"></label>
+    <span id="contentBulkLabel" class="material-bulk-label"></span>
+    <button type="button" data-state="public">Argitaratu</button>
+    <button type="button" data-state="members">Kontuak soilik</button>
+    <button type="button" data-state="hidden" class="danger">Ezkutatu</button>
+   </div>
+   <div class="material-head" aria-hidden="true"><span></span><span>Edukia</span><span>Egoera</span><span id="contentGrantHead">Salbuespena</span></div>
+   <div id="content" class="material-list" role="table" aria-label="Edukiak"></div>
+  </section>
+  <p class="footer-note">Sarbide-murrizketek HitzBira aplikazioaren edukia babesten dute. Kanpoko jatorrizko PDF publikoek beren sarbide-araubidea mantentzen dute.</p>
+ </div>
+</main>
+<nav class="tabbar" aria-label="Atal nagusiak"><a href="/azterketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l2 4-6 4-6-4z"/><circle cx="12" cy="15" r="5"/><path d="m10 15 1.4 1.4L14 14"/></svg></span><span>Azterketak</span></a><a href="/gramatika/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg></span><span>Gramatika</span></a><a href="/ariketak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="m8 9 1.5 1.5L12 8m1 2h3M8 15h8"/></svg></span><span>Ariketak</span></a><a href="/jokoak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11" rx="5"/><path d="M8 10v7m-3.5-3.5h7M16 12h.01M19 15h.01"/></svg></span><span>Jokoak</span></a><a href="/baliabideak/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4v16M9 4v16m5-15 6 14M3 16h7"/></svg></span><span>Taulak</span></a><a href="/mi-espacio/"><span class="tabbar-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Nirea</span></a></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" defer></script>
+<script src="/auth.js?v=20261214-bat1" defer></script>
+<script src="/account-kit.js?v=20261220-tail1" defer></script>
+<script src="/istorioak/core.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/ikastaroa.js?v=20261214-bat1" defer></script>
+<script src="/istorioak/audio.js?v=20261214-bat1" defer></script>
+<script src="/ikasi/model.js?v=20261220-tail1" defer></script>
+<script src="/ikasi/plan.js?v=20261220-tail1" defer></script>
+
+<script src="/admin/admin.js?v=20261220-tail1" defer></script>
+<script src="/pwa.js?v=20261117-ezabatu" defer></script>
+</body>
+</html>
