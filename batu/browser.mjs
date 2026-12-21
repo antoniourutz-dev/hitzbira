@@ -292,7 +292,7 @@ try{
  await p.goto(origin+'/#practice');await p.locator('#hbFind').fill('idazlan');
  assert.equal(await p.locator('#hbMatches a[href="/idazlanak/tailerra/"]').count(),1);
  await p.locator('#hbMatches a[href="/idazlanak/tailerra/"]').click();
- await p.locator('[data-tw="catalogue"]').click();
+ await p.locator('#twTabs [data-tw="catalogue"]').click();
  await p.locator('#twResults .tw-item').first().waitFor();
  console.log('HB_STUDIO writing prompts',await p.locator('#twResults .tw-item').count());
  await p.locator('#twResults button').first().click();
