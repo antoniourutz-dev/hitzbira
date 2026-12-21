@@ -36,7 +36,7 @@ try{
  const at=async(r,selector)=>{await p.goto(origin+'/batu/#'+r,{waitUntil:'domcontentloaded'});await p.locator(selector).first().waitFor()};
  const sized=async()=>{const info=await p.evaluate(()=>[location.hash,innerWidth,document.documentElement.scrollWidth]);assert(info[1]>=info[2]-1,info.join(' '))};
  await p.goto(origin+'/');await p.locator('.hero').first().waitFor();
- assert(await p.locator('.brand img').evaluate(x=>x.complete&&x.naturalWidth>0));
+ await p.locator('.brand svg').waitFor();
  await p.goto(origin+'/#ariketak');await p.locator('.h-band').first().waitFor();
  assert.equal(await p.locator('.h-pair').count(),8);
  // Browser automation treats /favicon.ico as a special request. Test the actual HTTP body.
@@ -49,9 +49,9 @@ try{
   return Promise.all(urls.map(async src=>{const img=new Image();img.src=src;try{await img.decode()}catch(e){throw Error(src.slice(0,42)+' '+e.message)}return img.naturalWidth}))
  },'data:image/x-icon;base64,'+ico.toString('base64'));
  console.log('DECODED',icons);assert(icons.every(n=>n>0));assert.deepEqual(icons.slice(0,4),[192,512,192,512]);assert.equal(icons.at(-1),180);
- await p.goto(origin+'/?atala=bidea',{waitUntil:'commit'});await p.waitForURL('**/laborategia/**');
- await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
- console.log('HITZBIRA landing, hash links, icon decoding and classic links OK',icons);
+ await p.goto(origin+'/?atala=bidea',{waitUntil:'commit'});await p.waitForURL('**/batu/#practice');
+ await p.locator('.resource').first().waitFor();assert.equal(await p.locator('a[href*="laborategia/"]').count(),0);
+ console.log('HITZBIRA landing, hash links, icon decoding and migrated links OK',icons);
  for(const w of [390,820,944,1112,1440,350]){
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
@@ -249,9 +249,12 @@ try{
  await p.locator('#yrState').selectOption('flag');assert((await p.locator('#yrPos').innerText()).includes('/ 3'));await p.locator('#yrNext').click();assert((await p.locator('#yrPos').innerText()).includes('2 / 3'));
  console.log('BATU_IRAKASLEA 916 entries, private session, filters and JSON roundtrip OK');
  console.log('BATU_SAKON filter, ordering, recall, progress, workshop, transformations, writing and speaking OK');
- await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.HBData&&!!window.go,null,{timeout:8500});
- assert(p.url().includes('/laborategia/'));assert.equal(await p.locator('.hb-brand-link').first().getAttribute('href'),'/batu/');
- assert(!(await p.locator('#app').innerText()).includes('Ayuda en castellano'));
+ await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'commit'});await p.waitForURL('**/batu/#practice');
+ await p.locator('a[href="#ariketak"]').first().waitFor();await sized();
+ await p.goto(origin+'/laborategia/?aditzak=study&ikasi=lab',{waitUntil:'commit'});await p.waitForURL('**/batu/#lab');
+ await p.locator('#sys').waitFor();await sized();
+ assert.equal(await p.locator('a[href*="laborategia/"],link[href*="laborategia/"],script[src*="laborategia/"]').count(),0);
+ await p.locator('.brand svg').waitFor();
  // Exercise private UI flows with a memory-only dataset in a clean local browser.
  // No credentials, real catalogue contents or external calls are used by this fixture.
  function syntheticContent(){
@@ -295,6 +298,6 @@ try{
  console.log('BATU_FIXTURE synthetic private mission, track, lookup, subsection links and temporary practice OK');
  // The single-process preview binary disposes both contexts together in browser.close() below.
  const audio=await audioChecks;console.log('BATU_MEDIA',audio.filter(x=>x===true).length,audio.filter(x=>x!==true));
- console.log('BATU_BIRA',await p.locator('#app').innerText().then(s=>s.slice(0,70)));
+ console.log('BATU_ONLY migrated entry points and native laboratory OK');
  console.log('BATU_BROWSER',errors.length,errors.slice(0,8));assert.equal(errors.length,0);
 } finally {await browser.close();server.close()}

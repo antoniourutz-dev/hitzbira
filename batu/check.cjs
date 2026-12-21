@@ -144,8 +144,8 @@ for(const lv of d.levels){
 console.log('BATU_GRAMMAR',g.books.length,'lessons,',bank.cards.length,'cards, 360 new exercises, including 216 contextual choices OK');
 for(const [i] of Getaria.entries())for(const [l] of d.levels.entries())b.story(i,l,Getaria).forEach(check);
 for(const q of b.decline(bank.decl,'*','*'))check(q);
-for(const f of fs.readdirSync('dist/laborategia/aditzak/data').filter(f=>f.endsWith('.json'))){
- const rows=JSON.parse(fs.readFileSync('dist/laborategia/aditzak/data/'+f,'utf8'));
+for(const f of fs.readdirSync('dist/batu/aditzak/data').filter(f=>f.endsWith('.json'))){
+ const rows=JSON.parse(fs.readFileSync('dist/batu/aditzak/data/'+f,'utf8'));
  const qs=b.verbs(rows);assert(qs.length>0,f);
  for(const q of qs)check(q);
 }

@@ -135,7 +135,7 @@ function practice(){
  ['#notes','notes','Nire hitzak','Gordetako hitzak eta adibideak']
  ];
  const extra=[
- ['/laborategia/?atala=bidea','practice','Bidea · Bira','HitzBira · A1–C2'],
+ ['#ariketak','practice','Ariketaz ariketa','B2 · C1 · Lan-koadernoak'],
  ['/gramatika/ibilbidea/','grid','Gramatika B2','Ikasketa-ibilbidea'],
  ['/baliabideak/?praktika=1','grid','Adizkiak','Orainaldia · Iragana · Trinkoak'],
  ['/idazlanak/tailerra/','edit','Idazketa-tailerra','Lokailuak · Akatsak · Berridazketa'],
@@ -447,7 +447,7 @@ function respond(){
 function lab(){
  if(!bank)return unavailable();
  const cases=new Set(bank.decl.flatMap(x=>Object.keys(x.forms)));
- show(back()+uiTitle('Hizkuntza-laborategia','Formak eta adibideak')+'<div class="twice labs"><section class="paper"><div class="eyebrow">'+bank.forms.toLocaleString('eu')+' · HITZBIRA</div><h2>Aditzak</h2><label>'+'Sistema'+'<select id="sys">'+B.systems.map((v,i)=>opt(i,v,0)).join('')+'</select></label><label>'+'Modua eta denbora'+'<select id="mode">'+B.modes.map((v,i)=>opt(i,v,0)).join('')+'</select></label><div class="rail">'+btn('verb','Landu'+I('arrow',17),'primary')+btn('verbtable','Ikusi formak')+'</div></section><section class="paper"><div class="eyebrow">'+bank.decl.length+' · HITZBIRA</div><h2>Deklinabidea</h2><label>'+'Kasua'+'<select id="case">'+opt('*','Nahasi')+[...cases].map(k=>opt(k,k,'NON')).join('')+'</select></label><label>'+'Mugatasuna eta numeroa'+'<select id="num">'+['Denak','Singularra','Plurala','Mugagabea'].map((v,i)=>opt(i?String(i-1):'*',v,'0')).join('')+'</select></label><div class="rail">'+btn('decl','Landu'+I('arrow',17),'primary')+btn('dtable','Ikusi formak')+'</div></section></div><p class="meta">'+'Praktikarako materiala berrikusten ari da. Aukeraketak ez du zure maila neurtzen.'+'</p><div class="rail">'+link('#lib','Bilatu araua')+link('/baliabideak/','Sustrai · Baliabideak')+link('/laborategia/?aditzak=study&ikasi=lab','Bira · Laborategia')+'</div>');
+ show(back()+uiTitle('Hizkuntza-laborategia','Formak eta adibideak')+'<div class="twice labs"><section class="paper"><div class="eyebrow">'+bank.forms.toLocaleString('eu')+' · HITZBIRA</div><h2>Aditzak</h2><label>'+'Sistema'+'<select id="sys">'+B.systems.map((v,i)=>opt(i,v,0)).join('')+'</select></label><label>'+'Modua eta denbora'+'<select id="mode">'+B.modes.map((v,i)=>opt(i,v,0)).join('')+'</select></label><div class="rail">'+btn('verb','Landu'+I('arrow',17),'primary')+btn('verbtable','Ikusi formak')+'</div></section><section class="paper"><div class="eyebrow">'+bank.decl.length+' · HITZBIRA</div><h2>Deklinabidea</h2><label>'+'Kasua'+'<select id="case">'+opt('*','Nahasi')+[...cases].map(k=>opt(k,k,'NON')).join('')+'</select></label><label>'+'Mugatasuna eta numeroa'+'<select id="num">'+['Denak','Singularra','Plurala','Mugagabea'].map((v,i)=>opt(i?String(i-1):'*',v,'0')).join('')+'</select></label><div class="rail">'+btn('decl','Landu'+I('arrow',17),'primary')+btn('dtable','Ikusi formak')+'</div></section></div><p class="meta">'+'Praktikarako materiala berrikusten ari da. Aukeraketak ez du zure maila neurtzen.'+'</p><div class="rail">'+link('#lib','Bilatu araua')+link('/baliabideak/','Sustrai · Baliabideak')+'</div>');
  $('sys').onchange=()=>{$('mode').disabled=$('sys').value==='4'};
 }
 async function practiceForms(action){
@@ -455,7 +455,7 @@ async function practiceForms(action){
  try{
  if(action.startsWith('v')){
    const system=$('sys').value,mode=$('mode').value,part=system==='4'?'synthetic':system+'-'+mode;
-   const res=await fetch('/laborategia/aditzak/data/'+part+'.json?v=1');
+   const res=await fetch('/batu/aditzak/data/'+part+'.json?v=1');
    if(!res.ok)throw Error('load');
    qs=B.verbs(await res.json());name=B.systems[system]+(system==='4'?'':' · '+B.modes[mode]);
  }else{qs=B.decline(bank.decl,$('case').value,$('num').value);name='Deklinabidea'}
