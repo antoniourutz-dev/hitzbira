@@ -311,6 +311,15 @@ try{
  await click('skip');await click('next');await p.locator('#typed').waitFor();
  await at('bidea','.wb-step');
  await p.locator('[data-act=wbRecall][data-val=aurkeztu]').waitFor();
+ const printed=await p.evaluate(()=>{
+   let result;
+   window.print=()=>{result=document.getElementById('wb-paper').innerText};
+   document.querySelector('[data-act=wbPersonal]').click();
+   return Promise.resolve().then(()=>result);
+ });
+ assert(printed.includes('Erantzunak eta arrazoiak'));assert(!printed.includes('Miren naiz.'));
+ await click('wbMix');await p.locator('.answers').waitFor();
+ assert(!(await p.locator('.prompt').innerText()).includes('Ni Peru'));
  await at('unitatea/aurkeztu','[data-act=wbTrain]');await click('wbTrain');
  await p.locator('#typed').fill('naiz');await p.locator('#fill button').click();await click('next');
  for(let i=0;i<4;i++){await click('pick');await click('next')}

@@ -65,3 +65,5 @@
  #wb-paper p{margin:5mm 0}
  #wb-paper hr{border:0;border-bottom:1px solid #777;margin:11mm 0}
 }
+.wb-topics{margin:0;padding-left:22px;display:grid;gap:7px;line-height:1.35}
+.wb-topics li::marker{font-weight:750;color:var(--green)}
