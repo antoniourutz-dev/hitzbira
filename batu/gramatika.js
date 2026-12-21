@@ -356,7 +356,7 @@ function createHBGrammar(env){
    if(!$('gFeed')||$('gFeed').textContent)return;
    for(const el of root.querySelectorAll('[data-act=gAnswer]')){el.disabled=true;el.classList.toggle('g-correct',el.dataset.val===q.answer);el.classList.toggle('g-miss',!ok&&el.dataset.val===v)}
    B.record(db,q,ok,today());db.seen.push(q.id);save();
-   $('gFeed').innerHTML='<div class="response '+(ok?'':'miss')+'"><strong>'+(ok?'Bikain!':'Erantzuna · '+esc(q.answer))+'</strong><p>'+esc(r.note)+'</p></div>'+btn('gRecall','Gogoratu adibidea'+I('arrow',16),'primary',r.id);
+   $('gFeed').innerHTML='<div class="response '+(ok?'':'miss')+'"><strong>'+(ok?'Bikain!':'Erantzuna · '+esc(q.answer))+'</strong><p>'+esc(r.note)+'</p></div>'+(env.quickEvidence?.(q,v,ok)||'')+btn('gRecall','Gogoratu adibidea'+I('arrow',16),'primary',r.id);
    $('gFeed').scrollIntoView({block:'nearest'});
   },
   gUnit:lv=>{

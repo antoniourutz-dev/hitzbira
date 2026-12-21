@@ -278,7 +278,7 @@ function answer(val){
  root.querySelectorAll('#fill button,#typed,.skipq').forEach(e=>e.disabled=true);
  const label=q.self?'Alderatu ereduarekin':ok?'Bikain!':(q.literal||q.modelOnly)?'Ez dator bat ereduarekin':'Begiratu pista honi';
  const final=session.i+1===session.items.length;
- $('response').innerHTML='<div class="response '+(ok||q.self?'':'miss')+'"><strong>'+label+'</strong>'+(!ok&&!q.self?'<h3>'+esc(q.answer)+'</h3>':'')+'<p>'+lines(feedback)+'</p>'+grammar.sakon.hari.review(q,val)+recovery.inline(session)+'</div><div class="rail">'+btn('next',(final?'Jarraitu':'Hurrengoa')+I('arrow',17),'primary')+(q.lesson?link('#fitxa/'+q.lesson,'Ikusi azalpena','soft'):!q.remote?btn('pin',I('book',17)+'Gorde'):'')+'</div>';
+ $('response').innerHTML='<div class="response '+(ok||q.self?'':'miss')+'"><strong>'+label+'</strong>'+(!ok&&!q.self?'<h3>'+esc(q.answer)+'</h3>':'')+'<p>'+lines(feedback)+'</p>'+grammar.sakon.hari.review(q,val)+'</div>'+recovery.inline(session)+'<div class="rail">'+btn('next',(final?'Jarraitu':'Hurrengoa')+I('arrow',17),'primary')+(q.lesson?link('#fitxa/'+q.lesson,'Ikusi azalpena','soft'):!q.remote?btn('pin',I('book',17)+'Gorde'):'')+'</div>';
  $('response').scrollIntoView({block:'nearest'});root.querySelector('[data-act=next]').focus({preventScroll:true});
 }
 function advance(){
@@ -540,7 +540,12 @@ async function practiceForms(action){
  }else quiz(B.select(qs,duration(),db.seen),name,{task:action==='verb'?'forms':'practice',return:'lab'});
  }catch{say('Ezin izan da sorta ireki. Egiaztatu konexioa.')}
 }
-const grammar=createHBGrammar({B,D,I,esc,root,show,btn,link,back,bank,cloud,db,save,quiz,produce,say,today,popup,listenBtn,speak});
+function quickEvidence(q,val,ok){
+ const z={answers:[{q,val,ok}],opts:{}};
+ path.observe(q,ok,false,false,z);recovery.observe(q,val,ok,false,z);
+ return recovery.inline(z);
+}
+const grammar=createHBGrammar({quickEvidence,B,D,I,esc,root,show,btn,link,back,bank,cloud,db,save,quiz,produce,say,today,popup,listenBtn,speak});
 function star(term,explanation){
  if(db.stars.length>=60&&!db.stars.some(s=>s.term===term))return say('60 fitxa dituzu. Esportatu eta kendu bat beste bat gehitzeko.');
  db.stars=[{term,explanation},...db.stars.filter(a=>a.term!==term)];if(save())say('Koadernoan gordeta')

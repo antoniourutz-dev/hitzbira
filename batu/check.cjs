@@ -218,3 +218,14 @@ console.log('BATU_TESTS',slugs.size,'unique tasks; six levels and spaced retriev
  }
  console.log('HB_SENDOTU',cases.size,'routes, 320 checks, 4 paths per route, delays, relapse, hint and skip OK');
 }
+{
+ const P=vm.runInNewContext(['kontrasteak','sendotu'].map(f=>fs.readFileSync('batu/'+f+'.js','utf8')).join('\n')+'\n;HBSendotu');
+ const cases=P.extend(g,P.catalogue(g));
+ assert.equal(cases.size,996);
+ for(const r of cases.values())if(r.ref){
+  assert(d.levels.includes(r.level));
+  for(const k of ['rule','read','exit','check'])check(P.item(b,g,r,k,{}));
+ }
+ for(const t of g.sakon.hari.rows)assert(cases.has(t.guide),t.id);
+ console.log('HB_SENDOTU_REF 916 reference routes and 534 workbook links checked');
+}

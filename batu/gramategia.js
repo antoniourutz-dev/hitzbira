@@ -180,7 +180,7 @@ function createGramategia(env,subjects,norm){
    for(const el of root.querySelectorAll('[data-act=mPick]')){el.disabled=true;el.classList.toggle('g-correct',el.dataset.val===q.answer);el.classList.toggle('g-miss',!ok&&el.dataset.val===v)}
    B.record(db,q,ok,today());record(q,ok);db.seen.push(q.id);save();
    $('mFeed').innerHTML='<div class="response '+(ok?'':'miss')+'"><strong>'+(ok?'Bikain!':'Erantzuna · '+esc(q.answer))+'</strong><p>'+esc(q.why)+'</p></div>'+
-      (q.second?btn('mRecall','Idatzi biak oroimenez '+I('arrow',16),'primary',q.lesson):btn('mSecond','Aldatu egoera '+I('arrow',16),'primary',q.lesson));
+      (env.quickEvidence?.(q,v,ok)||'')+(q.second?btn('mRecall','Idatzi biak oroimenez '+I('arrow',16),'primary',q.lesson):btn('mSecond','Aldatu egoera '+I('arrow',16),'primary',q.lesson));
    if(q.second)$('mWhy').open=true;
    $('mFeed').scrollIntoView({block:'nearest'});
   },

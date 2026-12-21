@@ -8,10 +8,29 @@ const HBSendotu=(()=>{
    map.set(id,{id,level,title,desc,a,b,note,exercise,wrong:[bad],task,extra:true,c:{a:reason,b:reason,story,question,answer,wrong,why,oral,transfer}});
   return map;
  }
+ // Reuse the two independently authored examples from each reference card.
+ // The learner first interprets a paired example, then reconstructs a different one.
+ function extend(g,map){
+  const pool=[...g.lab.rows,...g.sakon.rows];
+  for(const [i,t] of pool.entries()){
+   const [q1,q2]=t.kind===4?[g.lab.question(t),g.lab.transfer(t)]:g.questions(t);
+   const other=pool.find((x,j)=>j>i%55&&x.level===t.level&&x.subject!==t.subject&&x.title!==t.title&&!t.desc.includes(x.title))||
+    pool.find(x=>x.subject!==t.subject&&x.title!==t.title);
+   const c={story:t.sample+'\n'+t.desc,question:'Zein da pasarte honen gaia?',answer:t.title,wrong:other.title,
+    why:t.desc,oral:'Azaldu ikaskide bati zer gertatzen den adibidean. Eman beste adibide bat eta galdetu nola esango lukeen berak.',a:t.desc,b:t.desc};
+   map.set(t.id,{...t,ref:true,c,first:q1,second:q2,a:t.sample,b:t.pair,note:t.desc,
+    task:'Idatzi bi esaldi berri «'+t.title+'» gaia lantzeko. Aldatu egoera eta azaldu zer zaindu duzun.'});
+  }
+  return map;
+ }
  const mark=(r,q,val,ok,hint,B)=>{
   if(q.self||q.modelOnly||ok&&!hint)return null;
   if(!B.clean(val))return {kind:'skip'};
   if(ok)return {kind:'help'};
+  if(r.ref&&q.options?.length){
+   if(q.id===r.first.id)return {kind:'example1'};
+   if(q.id===r.second.id)return {kind:'example2'};
+  }
   if(q.id==='go.'+r.id||q.id==='srule.'+r.id){
    const i=r.wrong.indexOf(val);
    if(i>=0)return {kind:i?'b':'a'};
@@ -67,12 +86,19 @@ const HBSendotu=(()=>{
   const c=r.c;
   const make=(prompt,answer,wrong,why,context='',type='grammar')=>B.choice('s'+step+'.'+r.id,prompt,answer,wrong,why,{name:r.title,context,type});
   if(step==='read')return make(c.question,c.answer,[c.wrong],c.why,c.story,'reading');
+  if(r.ref){
+   const q=step==='exit'?r.second:r.first;
+   const independent=step==='check'||!q.options?.length;
+   return {...q,id:'s'+step+'.'+r.id,lesson:undefined,help:undefined,
+    options:independent?undefined:B.shuffle(q.options),
+    prompt:independent?'Gogoratu fitxako eredu zehatza.\n'+q.prompt:q.prompt};
+  }
   if(step==='rule'){
    const [slot,answer]=r.exercise.match(/\[([^\]]+)\]/);
    const q=make(r.exercise.replace(slot,'_____'),answer,r.wrong,r.note);
    q.specific=r.wrong.map((v,i)=>[v,c[i?'b':'a']+' '+r.note]);return q;
   }
-  if(step==='check'&&!r.extra){
+  if(step==='check'&&!r.extra&&!r.ref){
    const variants=g.variants(r);
    const n=((s.signal?.asked??-1)+(s.turn||1)+(s.repeat||0))%variants.length;
    const source=variants[n===s.signal?.asked?(n+1)%variants.length:n];
@@ -85,10 +111,11 @@ const HBSendotu=(()=>{
   const [slot,answer,wrong]=c.transfer.match(/\[([^~]+)~([^\]]+)\]/);
   return make(c.transfer.replace(slot,'_____'),answer,[wrong],r.note);
  }
- return {catalogue,mark,event,sequence,advance,item};
+ return {catalogue,extend,mark,event,sequence,advance,item};
 })();
 function createHBSendotu({B,D,g,db,store,cloud,canSave,today,finish,link,btn,show,back,esc,root,I,go,quiz,say,parse,produce,allTexts,listenBtn,proof}){
- const P=HBSendotu,map=P.catalogue(g),key='sustrai-sendotu-v1',log=parse(store.getItem(key),{});
+ const P=HBSendotu,map=P.extend(g,P.catalogue(g)),key='sustrai-sendotu-v1-';
+ const log=Object.assign({},...D.levels.map(l=>parse(store.getItem(key+l),{})));
  const $=id=>document.getElementById(id);
  const plain=s=>String(s||'').replaceAll('*','');
  const tag=s=>'<div class="eyebrow">'+esc(s)+'</div>';
@@ -98,7 +125,11 @@ function createHBSendotu({B,D,g,db,store,cloud,canSave,today,finish,link,btn,sho
  const hints={meaning:'Irakurri egoera lehenik. Aurkitu erantzuna frogatzen duen esaldia.',rule:'Alderatu bi adibideak. Azaldu zer aldatzen den araua aplikatzean.',form:'Ahoz esan bi formak. Idatzi lehenengo, eta berrikusi hitzaren amaiera eta tarteak.',memory:'Estali eredua, gogoratu forma eta erabili beste adibide batean.'};
  const save=()=>{
   if(!canSave)return;
-  const raw=JSON.stringify(log);store.setItem(key,raw);if(store.getItem(key)!==raw)say('Ezin izan da aurrerapena gorde.');
+  for(const l of D.levels){
+   const raw=JSON.stringify(Object.fromEntries(Object.entries(log).filter(([id])=>map.get(id)?.level===l)));
+   if(raw==='{}'||store.getItem(key+l)===raw)continue;
+   store.setItem(key+l,raw);if(store.getItem(key+l)!==raw)say('Ezin izan da aurrerapena gorde.');
+  }
  };
  const get=r=>log[r.id]||{steps:{},day:today(),turn:1};
  const order=s=>P.sequence(s);
@@ -107,6 +138,10 @@ function createHBSendotu({B,D,g,db,store,cloud,canSave,today,finish,link,btn,sho
  const reason=(r,s)=>{
   const e=s.signal,c=r.c;
   if(!e)return r.desc;
+  if(e.kind==='example1'||e.kind==='example2'){
+   const q=e.kind==='example1'?r.first:r.second;
+   return '«'+q.options.find(x=>x!==q.answer)+'» → «'+q.answer+'». '+q.why;
+  }
   if(e.kind==='a'||e.kind==='b'){
    const bad=r.wrong[e.kind==='a'?0:1],good=r.exercise.match(/\[([^\]]+)\]/)[1];
    return '«'+bad+'» → «'+good+'». '+c[e.kind];
@@ -124,14 +159,13 @@ function createHBSendotu({B,D,g,db,store,cloud,canSave,today,finish,link,btn,sho
   A1:['non','erakusleak','ordua'],A2:['ohitura','galdegaia','norekin'],B1:['kausa','denbora','nor-nori-nork'],
   B2:['hipotesia','subjuntiboa','galdegaia-b2'],C1:['iruzkina','uste-eza','omen'],C2:['irismena','estiloa','ziurtasuna']
  };
- const secondary=new Map([...g.lab.rows,...g.sakon.rows].map(r=>[r.id,r]));
  const guided=new Map(g.sakon.hari.rows.map(t=>[t.id,t]));
  function lookup(q){
   if(map.has(q.lesson))return map.get(q.lesson);
   const match=q.id?.match(/^ulertu\.(\w\d)\.(\d)$/);
   if(match)return map.get(related[match[1]]?.[+match[2]]);
-  const ref=secondary.get(q.lesson||guided.get(q.id)?.guide);
-  if(ref)return g.books.map(r=>map.get(r.id)).filter(r=>r.unit===ref.unit||ref.unit.startsWith(r.unit+'.')).sort((a,b)=>b.unit.length-a.unit.length)[0];
+  const ref=map.get(guided.get(q.id)?.guide);
+  if(ref)return ref;
   return null;
  }
  function observe(q,val,ok,hint,z){
@@ -154,7 +188,7 @@ function createHBSendotu({B,D,g,db,store,cloud,canSave,today,finish,link,btn,sho
   return '<div class="sr-inline">'+tag('Zer gertatu da?')+'<p>'+esc(reason(r,get(r)))+'</p>'+link('#sendotu/'+id,'Landu pausoz pauso'+I('arrow',15),'back')+'</div>';
  }
  function summary(z){
-  if(!z.repairIds?.size)return '';
+  if(!z.repairIds?.size)return z.errors.length&&!z.opts.diagnostic?link('#sendotu','Aukeratu landu nahi duzun gaia','back'):'';
   return '<section class="sr-inline">'+tag('Zure zalantzak')+[...z.repairIds].map(id=>link('#sendotu/'+id,esc(map.get(id).title)+I('arrow',16),'back')).join('')+'</section>';
  }
  function list(lv=db.lv){
@@ -192,7 +226,7 @@ function createHBSendotu({B,D,g,db,store,cloud,canSave,today,finish,link,btn,sho
    (step==='rule'?'<div class="wb-contrast">'+[r.a,r.b].map(t=>'<div><p>'+esc(t).replace(/\*([^*]+)\*/g,'<mark>$1</mark>')+'</p></div>').join('')+'</div>':'')+
    rail(step&&!paused?btn('srStart',esc(name)+I('arrow',16),'primary',id):link('#bidea','Nire plana','primary'),review>=0?btn('studioCopy','Ireki testua tailerrean','soft',review):'')+
    ([s.talkScore,s.writeScore].some(n=>n!=null)?'<p class="meta">Autoebaluazioa · '+['talk','write'].filter(k=>s.steps[k]).map(k=>title[k]+' '+s[k+'Score']+'/3').join(' · ')+'</p>':'')+'</article>'+
-   rail(!r.extra?link('#unitatea/'+id,'Koadernoa','soft tiny'):'',link('#akatsak/'+family(id),'Ariketa gehiago','soft tiny'),link('#bidea','Nire plana','plain tiny'))+
+   rail(r.ref?link('#fitxa/'+id,'Fitxa osoa','soft tiny'):!r.extra?link('#unitatea/'+id,'Koadernoa','soft tiny'):'',link('#akatsak/'+family(id),'Ariketa gehiago','soft tiny'),link('#bidea','Nire plana','plain tiny'))+
    '</section><aside class="wb-flow"><details class="sr-panel" '+(step&&!['check','exit'].includes(step)?'open':'')+'><summary>Zergatik?</summary><p>'+esc(reason(r,s))+'</p>'+
    '<p class="meta">'+(s.errors||0)+' huts · '+(s.support||0)+' laguntza edo erantzun gabe · '+(s.repeat||0)+' berriz saiatuta</p><p>'+esc(why)+'</p><div class="sr-causes">'+Object.entries(causes).map(([v,t])=>btn('srReason',t,s.cause===v?'primary tiny':'soft tiny',id+'|'+v)).join('')+'</div></details>'+
    '<p class="meta">Ahozko eta idatzizko lanak zeuk berrikusiko dituzu. Azken bi probetan laguntzarik gabe asmatu behar da.</p></aside></div></section>');
@@ -224,7 +258,7 @@ function createHBSendotu({B,D,g,db,store,cloud,canSave,today,finish,link,btn,sho
    resolve:z=>{
     const pass=z.answers[0].ok&&!z.hinted;
     log[id]=P.advance(s,step,pass,today());save();
-    if(step==='check'&&!r.extra){
+    if(step==='check'&&!r.extra&&!r.ref){
      // The regular plan may advance only on delayed independent evidence.
      pathProof(r,q,pass);
     }
