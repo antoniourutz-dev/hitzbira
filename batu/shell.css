@@ -1,0 +1,60 @@
+:root,body[data-hb]{
+ --s-bg:#fbfaf6;--s-ink:#132e35;--s-ink-2:#164743;--s-ink-3:#384f55;--s-muted:#52666b;
+ --s-primary:#00675b;--s-primary-hover:#064f49;--s-primary-soft:#e2f2eb;--s-line:#dce1dc;--s-line-strong:#b7c8c3;
+ --s-night:#132e35;--s-header-h:76px;--hb-gutter:max(calc((100vw - 1176px) / 2),clamp(16px,4vw,48px));
+ --hb-shade:0 3px 14px #14393608;--ex-night:#132e35;--ex-ink:#132e35;--ex-mint:#e2f2eb;--ex-purple:#ecf2ef
+}
+body header.site-header.hb-top{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;box-sizing:border-box;height:var(--s-header-h);min-height:var(--s-header-h);padding:0 var(--hb-gutter);background:white;border-bottom:1px solid var(--s-line);color:var(--s-ink);white-space:nowrap;z-index:45}
+.hb-top a.brand{display:inline-flex;align-items:center;font:800 28px/1 var(--s-font-display);color:var(--s-ink);letter-spacing:-1.6px;text-decoration:none}
+.hb-top a.brand svg{margin-right:8px;flex-shrink:0}
+.hb-top a.brand span{color:var(--s-primary)}
+.hb-top #tabs{display:flex;gap:clamp(12px,1.55vw,24px);align-items:stretch;min-height:100%;margin:auto}
+.hb-top #tabs a,.hb-top .hb-grammar,.hb-top #settings .g-entry{display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;color:var(--s-muted);font:635 14px/1.2 var(--s-font-ui);text-decoration:none}
+.hb-top #tabs a:is(:hover,[aria-current]),.hb-top .hb-grammar:hover{color:var(--s-primary)}
+.hb-top #tabs [aria-current]:after{content:'';position:absolute;inset:auto 2px 0;height:3px;border-radius:4px;background:var(--s-primary)}
+.hb-top #tabs b{font-size:10px;padding:2px 5px;border-radius:14px;color:#fff;background:#af4224}
+body .hb-top .hb-trigger,body .hb-top #settings .level,body .hb-top .hb-grammar,body .hb-top #settings .g-entry{margin:0;border:1px solid var(--s-line);border-radius:11px;padding:9px 11px;background:white;min-height:40px;box-sizing:border-box;color:var(--s-primary);font-size:14px}
+body header.hb-top .sustrai-account-button{padding:0 15px;background:#143536;border-radius:11px;font-size:14px;color:white;min-height:40px}
+body header.hb-top .sustrai-account-trigger{background:white;border:1px solid var(--s-line);border-radius:11px;min-height:40px;color:var(--s-ink);max-width:118px}
+body header.hb-top .sustrai-account-avatar{background:#064f49;color:white}
+body header.hb-top .sustrai-account{margin:0}
+body header.hb-top :focus-visible{outline:3px solid #b74820;outline-offset:3px}
+body[data-hb] .hb-banner{border-radius:23px;background-color:#ffe7b5}
+body[data-hb] .hb-banner h1{letter-spacing:-.033em;font-weight:745}
+body[data-hb] .hb-context{background:#f1f7f3;border:1px solid #d5e6db;border-radius:18px}
+body[data-hb] :is(.hb-go,.hb-primary,.hb-actions button){border-radius:12px}
+body[data-hb] .hb-context :is(b,p){color:var(--s-ink)}
+body[data-hb] .hb-context .hb-description small{color:var(--s-primary)}
+body[data-hb] .hb-context .hb-step-ring{color:var(--s-ink)}
+body[data-hb] :is(.hb-sheet,.hb-context,.hb-banner,.hb-row,.hb-work,.hb-bridge) *{min-width:0}
+.hb-studio-link{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:18px 0;padding:16px 21px;background:#e6f3eb;border:1px solid #cce5d8;border-radius:18px;color:var(--deep)}
+.hb-studio-link span{flex:1}.hb-studio-link strong{font:740 21px var(--display)}.hb-studio-link:hover{border-color:var(--green)}
+.hb-studio-link small{margin-top:3px;color:#345952}
+@media(max-width:1250px){
+ .hb-top #tabs a svg,.hb-top .hb-grammar span,.hb-top #settings .g-entry span,body header.hb-top .sustrai-account-user{display:none}
+ body header.site-header.hb-top{gap:9px}
+ body header.hb-top .sustrai-account-trigger{padding:4px}
+ .hb-top #tabs{gap:15px}
+}
+@media(max-width:1030px){
+ body header.site-header.hb-top{--s-header-h:64px;gap:8px}
+ .hb-top .brand{margin-right:auto}
+ body header.hb-top #tabs{position:fixed;inset:auto 0 0;z-index:48;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--s-line);gap:0;box-sizing:border-box}
+ .hb-top #tabs a{min-width:0;display:flex;flex-direction:column;gap:5px;min-height:54px;font-size:clamp(9px,2.52vw,12px);letter-spacing:-.025em}
+ .hb-top #tabs a svg{display:block;width:21px;height:21px}
+ .hb-top #tabs a[aria-current]{background:var(--s-primary-soft);border-radius:13px}
+ .hb-top #tabs a[aria-current]:after,body.focus-mode header.hb-top #tabs{display:none}
+ .hb-top #tabs b{position:absolute;left:57%;top:0}
+ body.has-tabbar:not(.focus-mode){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ #content{margin-bottom:112px}
+ html{scroll-padding-bottom:100px}
+}
+@media(max-width:600px){
+ body header.site-header.hb-top{padding-inline:12px;gap:6px}
+ .hb-top a.brand{font-size:23px}.hb-top a.brand svg{width:26px;margin-right:5px}
+ body header.hb-top :is(.hb-grammar,.hb-trigger,.sustrai-account-button),body .hb-top #settings :is(.g-entry,.level){font-size:13px;padding:7px;min-height:38px}
+ body .hb-top #settings{gap:6px}
+ .hb-top .hb-ring{display:none}
+ .hb-studio-link{padding:14px;gap:10px}
+}
+@media(max-width:380px){.hb-top a.brand{font-size:20px}.hb-top a.brand svg{width:22px;margin-right:3px}body header.site-header.hb-top{padding-inline:7px;gap:4px}.hb-top #tabs a{font-size:8.7px}}

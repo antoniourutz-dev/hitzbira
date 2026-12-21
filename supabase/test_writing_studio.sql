@@ -1,0 +1,35 @@
+begin;
+do $$
+declare t uuid:=gen_random_uuid(); s uuid:=gen_random_uuid(); stranger uuid:=gen_random_uuid(); g uuid; w uuid; n uuid;
+begin
+insert into auth.users(id,email,email_confirmed_at) select id,left(id::text,7)||'@example.invalid',now() from unnest(array[t,s,stranger]) id;
+insert into public.sr_app_profiles(user_id,display_name,active) select id,'Proba',true from unnest(array[t,s,stranger]) id on conflict(user_id) do update set active=true;
+insert into sustrai_private.sr_app_teachers(user_id) values(t);
+perform set_config('request.jwt.claim.sub',t::text,true);
+set local role authenticated;
+insert into public.sr_groups(name) values ('Proba') returning id into g;
+insert into public.sr_tailerra_briefs(group_id,task) values(g,'hb01') on conflict(group_id) do update set task=excluded.task;
+reset role;
+insert into public.sr_group_members(group_id,user_id) values(g,s);
+perform set_config('request.jwt.claim.sub',s::text,true);
+set local role authenticated;
+if not exists(select from public.sr_tailerra_briefs where group_id=g) then raise exception 'missing assignment';end if;
+insert into public.sr_tailerra(group_id,title,body,prompt,signature) values(g,'A','Kaixo mundua','Idatzi','A') returning id into w;
+perform set_config('request.jwt.claim.sub',t::text,true);
+update public.sr_tailerra set status='zuzentzen' where id=w;
+insert into public.sr_tailerra_drafts(submission_id,feedback) values(w,'{"marks":[]}') on conflict(submission_id) do update set submission_id=excluded.submission_id,feedback=excluded.feedback;
+if not exists(select from public.sr_tailerra_drafts where submission_id=w) then raise exception 'no draft';end if;
+perform set_config('request.jwt.claim.sub',s::text,true);
+if exists(select from public.sr_tailerra_drafts where submission_id=w) then raise exception 'draft leak'; end if;
+perform set_config('request.jwt.claim.sub',stranger::text,true);
+if exists(select from public.sr_tailerra where id=w) or exists(select from public.sr_tailerra_briefs where group_id=g) then raise exception 'unrelated access';end if;
+perform set_config('request.jwt.claim.sub',t::text,true);
+update public.sr_tailerra set status='itzulita',teacher_note='Ongi',rubric=array[4,3,2,1,3]::smallint[],marks='[{"start":0,"end":5,"quote":"Kaixo","code":"PUNT","correction":"Kaixo,","note":"Koma"}]' where id=w;
+perform set_config('request.jwt.claim.sub',s::text,true);
+if not exists(select from public.sr_tailerra where id=w and rubric[1]=4 and returned_at is not null) then raise exception 'missing result';end if;
+insert into public.sr_tailerra(group_id,title,body,prompt,signature,parent_id) values(g,'A','Kaixo, mundua','Idatzi','A',w) returning id into n;
+reset role;
+if exists(select from public.sr_tailerra_drafts where submission_id=w) then raise exception 'orphan review';end if;
+end $$;
+select 'pass' as writing_test;
+rollback;

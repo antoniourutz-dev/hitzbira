@@ -255,6 +255,28 @@ try{
  await p.locator('#sys').waitFor();await sized();
  assert.equal(await p.locator('a[href*="laborategia/"],link[href*="laborategia/"],script[src*="laborategia/"]').count(),0);
  await p.locator('.brand svg').waitFor();
+ // Isolated browser profile, sample text only. Verify the cross-page path including reload.
+ for(const width of [350,390,820,1040,1440]){
+   await p.setViewportSize({width,height:860});
+   await p.goto(origin+'/idazlanak/tailerra/?gaiak=C1');
+   await p.locator('#twLocal .tw-brief').first().waitFor();
+   assert.equal(await p.locator('#tabs a').count(),6);
+   assert.equal(await p.locator('#twLocal .tw-brief').count(),8);
+   await sized();
+   await p.locator('[data-tw="task:hb01"]').click();
+   await p.locator('#tw-body').waitFor();await sized();
+ }
+ const tw=act=>p.locator('button[data-tw="'+act+'"]').first().click();
+ await p.locator('#tw-body').fill('Kaixo lagunok!\nKultur etxea itxita egongo da.');
+ await p.reload();await p.locator('#tw-body').waitFor();
+ assert((await p.locator('#tw-body').inputValue()).includes('lagunok'));
+ await tw('review');
+ await p.locator('[data-self="0"]').check();
+ await tw('done');await p.locator('.tw-paper').first().waitFor();
+ await tw('revise');await p.locator('#tw-body').fill('Kaixo, lagunok!\nKultur etxea itxita egongo da.');
+ await tw('review');await tw('done');await p.locator('.tw-paper').nth(1).waitFor();
+ await p.locator('#tabs a[href="/#notes"]').click();await p.locator('.hb-studio-link').waitFor();
+ console.log('HB_STUDIO catalogue, draft, reload, checklist, revision, notebook and five widths OK');
  // Exercise private UI flows with a memory-only dataset in a clean local browser.
  // No credentials, real catalogue contents or external calls are used by this fixture.
  function syntheticContent(){

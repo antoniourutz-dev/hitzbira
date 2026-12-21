@@ -1,0 +1,49 @@
+#twTabs{border-bottom:1px solid var(--s-line);padding:0 0 14px;margin:0;scroll-margin-top:12px}
+#twTabs button{background:transparent;border:1px solid transparent;color:var(--s-muted);padding-inline:13px;border-radius:11px}
+#twTabs button:hover,#twTabs button.is-on{color:var(--s-primary);background:var(--s-primary-soft)}
+#twAccess{font-size:13px;color:var(--s-muted)}
+#twApp{scroll-margin:20px}
+#twView .tw-start{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(112deg,#eef8ef,#fdf5db);border-radius:18px;padding:clamp(16px,3vw,32px);margin:18px 0}
+#twView .tw-start button{flex:none}
+.tw-start h3,.tw-start small,.tw-start p{margin:5px 0}
+.tw-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(302px,100%),1fr));gap:16px;margin-bottom:32px}
+.tw-brief{display:flex;flex-direction:column;border:1px solid var(--s-line);border-radius:18px;padding:22px;align-items:stretch}
+.tw-brief:nth-child(3n+1){background:#f0f7f2}
+.tw-brief:nth-child(3n+2){background:#fffaef}
+.tw-brief small,.tw-start small,.tw-guide small{font-weight:730;color:var(--s-primary);margin:0}
+.tw-brief p{font-size:15px;margin-top:0}
+.tw-brief .hb-row{margin:auto 0 0;font-size:14px}
+.tw-brief h3{margin:10px 0}
+.tw-guide,.tw-rubric,.tw-check{border:1px solid var(--s-line);padding:18px;border-radius:17px;background:#f5faf7;margin:16px 0}
+.tw-guide li{padding-left:4px;margin:9px 0;font-size:15px}
+.tw-guide ol{padding-left:20px}
+.tw-guide li::marker{font-weight:730;color:var(--s-primary)}
+.tw-words{display:flex;flex-wrap:wrap;gap:6px}
+.tw-words span{font-size:14px;border:1px solid #cae2d6;color:#10574f;background:white;border-radius:9px;padding:4px 8px}
+.tw-rubric label{margin-bottom:5px}.tw-rubric small{margin:0}
+#twView .tw-check label{display:flex;align-items:flex-start;gap:10px;font-weight:550;cursor:pointer}
+#twView .tw-check input{flex:none;margin:1px 0 0;min-height:19px;width:19px;height:19px;accent-color:var(--s-primary)}
+#twView #tw-body,#twView #tw-source{background:white;border-color:#aec6bd;min-height:340px;line-height:1.75}
+#twView #tw-source{background:#fffcf4}
+#twView #tw-prompt[readonly]{background:#f7f8f6;min-height:144px}
+#twCoach{border-left:3px solid #ed815b;padding:6px 12px;font-size:15px}
+#twView #twRemote{max-height:34rem;overflow:auto;overscroll-behavior:contain}
+#twRemote>label{position:sticky;top:0;background:#fff;padding:6px 2px 12px}
+#twView summary{cursor:pointer}
+#twView .hb-fold button{margin:5px 4px 0 0}
+#twView .tw-paper{white-space:pre-wrap;overflow-wrap:anywhere}
+body[data-tw="new"] #hbContext,body[data-tw="teacher"] #hbContext,body[data-tw="catalogue"] #hbContext{display:none}
+body[data-tw] .hb-banner{min-height:156px;padding:clamp(20px,3vw,34px)}
+body[data-tw] .hb-banner h1{font-size:clamp(32px,3.8vw,48px)}
+body[data-tw="new"] .hb-banner,body[data-tw="teacher"] .hb-banner{display:none}
+@media(max-width:680px){
+ #twView .tw-start{align-items:flex-start;flex-direction:column}
+ #twView .tw-brief{padding:16px}
+ #twApp #twTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #twApp #twTabs button{padding:6px 3px;font-size:12px}
+ body[data-tw] .hb-banner{padding:18px;min-height:0}
+ body[data-tw] .hb-banner>div{max-width:100%}
+ body[data-tw] .hb-banner .hb-view{opacity:.12;width:100%;height:100%;inset:0}
+ body[data-tw] .hb-desk{width:calc(100% - 24px);margin:16px auto;gap:14px}
+ #twView .tw-grid:has(#tw-body) aside:has(.tw-guide){grid-row:1}
+}

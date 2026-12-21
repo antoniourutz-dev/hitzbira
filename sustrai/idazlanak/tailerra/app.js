@@ -9,10 +9,10 @@
  const field=(k,name,v,max=150,area=0,attrs='')=>`<label>${esc(name)}${area?`<textarea id="tw-${k}" rows="${area}" maxlength="${max}" ${attrs}>${esc(v)}</textarea>`:`<input id="tw-${k}" value="${esc(v)}" maxlength="${max}" ${attrs}>`}</label>`;
  const value=k=>$('tw-'+k)?.value||'';
  const root=$('twView'),notice=$('twNotice'),tabs=$('twTabs');
- const definitions={mine:'Nire idazlanak',new:'Idazlan berria',errors:'Nire akatsak',practice:'Entrenamendua',groups:'Taldeak'};
+ const definitions={mine:'Nire idazlanak',catalogue:'Gaiak',new:'Idazlan berria',errors:'Nire akatsak',practice:'Entrenamendua',groups:'Taldeak'};
  let page='',doc=null,exercise,attempt='',selection=null,busy=false,teacher=false,network=false;
  const notes=new Map(),docs=new Map(),practised={};
- let groups=[],owned=[],submissions=[];
+ let groups=[],owned=[],submissions=[],assignments=[];
  const status=(s='')=>{notice.textContent=s;notice.hidden=!s;if(s)notice.scrollIntoView({block:'nearest'});};
  const parse=(key,fallback)=>{try{return JSON.parse(cloud.storage.getItem(key))||fallback;}catch{return fallback;}};
  const set=(key,v)=>{
@@ -31,23 +31,62 @@
  const local=()=>[...docs.values()].sort((a,b)=>b.updated-a.updated);
  const find=id=>docs.get(id)||submissions.find(d=>d.id===id);
  const get=async result=>{const r=await result;if(r.error)throw r.error;return r.data;};
+ const S=HBStudio({esc,btn,field,db,get});
+ const unsaved=new Set();
+ let queue=Promise.resolve(),timer;
+ const syncMessage=(d,msg)=>{if($('twPrivate')&&doc===d)$('twPrivate').textContent=msg;};
+ function saveReview(d){
+   clearTimeout(timer);
+   const payload={submission_id:d.id,feedback:{teacher_note:d.teacher_note,marks:d.marks,rubric:d.rubric}};
+   const snapshot=JSON.stringify(payload);
+   queue=queue.then(async()=>{
+     try{
+       await get(db.from('sr_tailerra_drafts').upsert(JSON.parse(snapshot),{onConflict:'submission_id'}));
+       if(snapshot===JSON.stringify({submission_id:d.id,feedback:{teacher_note:d.teacher_note,marks:d.marks,rubric:d.rubric}})){
+         unsaved.delete(d.id);syncMessage(d,'Gordeta · Zuk bakarrik ikus dezakezu.');
+       }
+     }catch{syncMessage(d,'Ezin izan da gorde. Saiatu berriro irten aurretik.');}
+   });
+   return queue;
+ }
+ function changed(){
+   if(!submitted(doc))return persist();
+   const d=doc;
+   unsaved.add(d.id);clearTimeout(timer);syncMessage(d,'Gordetzen…');
+   timer=setTimeout(()=>saveReview(d),500);
+ }
+ window.addEventListener('beforeunload',e=>{if(unsaved.size){e.preventDefault();e.returnValue='';}});
+ function catalogue(level=''){
+   start('catalogue',S.catalogue(S.levels.includes(level)?level:''));
+   S.remote($('twRemote'));
+ }
+ function beginTask(id,a){
+   const t=S.byId(id);if(!t)return;
+   const last=local().find(d=>d.task===id&&!d.sent&&d.assigned===a?.group_id);
+   if(last)return open(last);
+   openDraft({task:id,title:t.title,prompt:t.prompt,min:t.min,assigned:a?.group_id,focus:a?.focus});
+ }
  async function refresh(){
    if(!enabled)return;
    try{
-     const [roster,role,works]=await Promise.all([
+     const [roster,role,works,briefs]=await Promise.all([
        get(db.rpc('sr_my_groups')),get(db.rpc('sr_is_teacher')),
-       get(db.from('sr_tailerra').select('*').order('created_at',{ascending:false}).limit(300))
+       get(db.from('sr_tailerra').select('*').order('created_at',{ascending:false}).limit(300)),get(db.from('sr_tailerra_briefs').select('group_id,task,focus,due'))
      ]);
-     groups=roster||[];submissions=works||[];teacher=!!role;
+     assignments=briefs||[];groups=roster||[];submissions=works||[];teacher=!!role;
      if(teacher)owned=await get(db.from('sr_groups').select('id,name,join_code').eq('teacher_id',user.id).eq('archived',false));
      network=true;
-   }catch{network=false;}
+   }catch{network=false;teacher=false;groups=[];owned=[];submissions=[];assignments=[];delete definitions.teacher;}
  }
  function start(view,html){
    page=view;selection=null;status();
    if(teacher)definitions.teacher='Irakaslea';
    tabs.innerHTML=Object.entries(definitions).map(([k,v])=>btn(k,v,k===view?'is-on':'')).join('');
    root.innerHTML=html;
+   tabs.querySelector('.is-on')?.setAttribute('aria-current','page');
+   document.body.dataset.tw=view;
+   if(view!=='mine'||doc)history.replaceState(null,'',doc&&['new','mine','teacher'].includes(view)&&find(doc.id)?'?lana='+doc.id:view==='catalogue'?'?gaiak=denak':view==='teacher'?'?irakaslea=1':location.pathname);
+   else history.replaceState(null,'',location.pathname);
    $('twAccess').textContent=!cloud.canSaveStories()?'Ezin da gorde. Deskargatu lana irten aurretik.':!user?'Gonbidatua · Zirriborroak gailu honetan gordetzen dira.':!network?'Ezin izan dira taldeak eta bidalketak kargatu. Saiatu berriro.':'Zure kontua · Zuk hautatutako bertsioa bakarrik bidaliko zaio irakasleari.';
  }
  function openDraft(data={}){
@@ -57,6 +96,7 @@
  function persist(){
    if(!doc||submitted(doc))return;
    doc.updated=Date.now();docs.set(doc.id,doc);
+   if(['new','mine'].includes(page)&&!location.search.includes(doc.id))history.replaceState(null,'','?lana='+doc.id);
    const saved=set(prefix+doc.id,doc);
    if($('twSync'))$('twSync').textContent=!saved?'Ezin izan da gorde. Deskargatu Word fitxategia.':user?'Sinkronizazioa aktibo':'Gailuan gordeta';
    if(!saved)status('Ezin izan da gorde. Deskargatu Word fitxategia irten aurretik.');
@@ -75,8 +115,10 @@
    doc=null;
    const drafts=local(),rows=mine(),pending=rows.filter(d=>d.status==='itzulita'&&!rows.some(v=>v.parent_id===d.id)&&!drafts.some(v=>v.previous===d.id));
    start('mine',`<div class="hb-row hb-apart"><h2>Nire idazlanak</h2>${btn('refresh','Eguneratu')}</div>
+    ${S.briefs(assignments,groups)}
     ${pending.length?`<div class="hb-oat"><b>Berridazteko prest</b>${pending.map(item).join('')}</div>`:''}
-    ${drafts.length?drafts.map(item).join(''):`<p>Hasi lehenengo paragrafoarekin. Irakurri ozen, aukeratu hobetu nahi duzun esaldi bat eta idatzi berriro.</p>`}
+    <div class="tw-start"><div><small>A1 — C2 · 14 gai gidatu</small><h3>${drafts.length?'Beste gai bat probatu':'Zer idatziko dugu gaur?'}</h3><p>Mezu laburretik iritzi-artikulura. Aukeratu maila eta prestatu lehen paragrafoa.</p></div>${btn('catalogue','Aukeratu gaia →','hb-go')}</div>
+    ${drafts.map(item).join('')}
     <div class="hb-row">${btn('new','Idazten hasi →','hb-go')}<a href="/idazlanak/">IVAP eta HABEko atazak →</a></div>
     ${importBox()}${rows.length?'<h2>Bidalketak</h2>'+rows.map(item).join(''):''}`);
  }
@@ -90,11 +132,13 @@
  function compare(d){
    const prev=find(d.previous||d.parent_id);
    if(!prev)return '';
-   return `<details class="hb-fold" open><summary>Aurreko bertsioa · ${T.words(prev.body)} hitz</summary>${display(prev)}<p>${esc(prev.teacher_note)}</p>${annotations(prev)}</details>`;
+   return `<details class="hb-fold" open><summary>Aurreko bertsioa · ${T.words(prev.body)} hitz</summary>${display(prev)}<p>${esc(prev.teacher_note)}</p>${annotations(prev)}${S.rubric(prev)}</details>`;
  }
  function metrics(){
    const p=T.paragraphs(doc.body),n=T.words(doc.body);
    $('twWords').textContent=n+' hitz'+(doc.min?' · Helburua '+doc.min:'')+' · '+p.length+' paragrafo';
+   const left=(doc.min||0)-n;
+   $('twCoach').textContent=!n?'Hasi zure ideia nagusiarekin.':n>70&&p.length===1?'Testua paragrafo bakarrean dago. Non aldatzen da ideia?':p.some(x=>x>110)?'Paragrafo batek 110 hitz baino gehiago ditu. Bereizi bi ideia nagusiak.':left>0?'Helburura iristeko '+left+' hitz falta dira. Zure ideiari adibide bat gehitu diezaiokezu.':'Irakurri ozen. Non hartu behar izan duzu arnasa? Berrikusi puntuazioa.';
    $('twParts').textContent=p.length?'Paragrafoak · '+p.join(' / '):'Sinadura, enuntziatua eta eskema ez dira zenbatzen.';
  }
  function edit(){
@@ -103,46 +147,54 @@
    <div class="tw-grid"><section>
    ${field('title','Izenburua',doc.title)}
    <details class="hb-fold" ${doc.prompt||doc.notes?'open':''}><summary>Enuntziatua eta eskema</summary>
-     ${field('prompt','Zer egin behar duzu?',doc.prompt,6000,4,parent?'readonly':'')}
+     ${field('prompt','Zer egin behar duzu?',doc.prompt,6000,4,parent||doc.task||doc.source?'readonly':'')}
      ${field('notes','Norentzat? Zein da ideia nagusia? Nola arrazoituko duzu?',doc.notes,18000,4)}
    </details>
    ${field('body','Zure testua',doc.body,24000,12,'lang="eu" spellcheck="true"')}
-   <b id="twWords" aria-live="polite"></b><small id="twParts"></small>
+   <b id="twWords" aria-live="polite"></b><small id="twParts"></small><p id="twCoach"></p>
    ${field('signature','Agurra eta sinadura · zenbaketatik kanpo',doc.signature,160)}
    <div class="hb-row">${btn('review','Berrikusi →','hb-go')}${btn('word','Word (.docx)')}${btn('mine','Itzuli')}</div></section>
-   <aside>${compare(doc)}
+   <aside>${compare(doc)}${S.tools(doc)}
     <div class="hb-oat"><h3>Irakurlearen begietatik</h3><p>Lehen paragrafoan argi dago zure asmoa? Lotu bigarren ideia adibide zehatz batekin.</p>
     <p>Hautatu adizki bat testuan eta bilatu tauletan.</p>${btn('lookup','Aditzak kontsultatu ↗')}</div>
     <details class="hb-fold"><summary>Ideiak lotzeko</summary><p>Arrazoia · izan ere<br>Kontrastea · hala ere<br>Ondorioa · horregatik<br>Gehitzeko · horrez gain</p></details>
-    <a href="/gramatika/" target="_blank" rel="noopener">Gramatika ↗</a></aside></div>`);
+    <a href="/#lib" target="_blank" rel="noopener">Gramatika ↗</a></aside></div>`);
+   if(doc.source)S.aids(doc.source,$('twAids'));
    metrics();
  }
- function open(d){
+ async function open(d){
    if(!d)return home();
    doc=d;
    if(!submitted(d)&&!d.marks.length&&!d.teacher_note&&!d.reviewed)return edit();
-   if(submitted(d)&&!own(d)&&d.status!=='itzulita')return correct();
+   if(submitted(d)&&!own(d)&&d.status!=='itzulita'){
+     if(!teacher)return home();
+     if(!notes.has(d.id)){
+       const row=await get(db.from('sr_tailerra_drafts').select('feedback').eq('submission_id',d.id).maybeSingle());
+       if(doc!==d)return;
+       const f=row?.feedback;
+       notes.set(d.id,{...d,marks:Array.isArray(f?.marks)?f.marks:[],teacher_note:typeof f?.teacher_note==='string'?f.teacher_note:'',rubric:Array.isArray(f?.rubric)?f.rubric:[]});
+     }
+     return correct();
+   }
    const returned=d.status==='itzulita',localDoc=!submitted(d);
    const next=local().find(x=>x.previous===d.id)||mine().find(x=>x.parent_id===d.id);
-   const available=groups.filter(g=>!d.parent_id||find(d.parent_id)?.group_id===g.id);
+   const available=groups.filter(g=>(!d.assigned||g.id===d.assigned)&&(!d.parent_id||find(d.parent_id)?.group_id===g.id));
    const sent=d.sent&&mine().find(x=>x.id===d.sent);
    const canRevise=localDoc||(returned&&own(d));
    start(!localDoc&&!own(d)?'teacher':'mine',`<small>${T.words(d.body)} hitz · ${esc(d.status||'Norberaren berrikuspena')}</small>
    <h2>${esc(d.title||'Idazlana')}</h2>${d.prompt?`<details class="hb-fold"><summary>Enuntziatua</summary><p>${esc(d.prompt)}</p></details>`:''}
-   <div class="tw-grid"><section>${display(d)}<p>${esc(d.signature)}</p>${compare(d)}</section>
-   <aside><h3>Zuzenketak · ${d.marks.length}</h3><p>${esc(d.teacher_note||(!canRevise?'Irakaslearen erantzunaren zain.':''))}</p>${annotations(d)}
+   <div class="tw-grid"><section>${display(d)}<p>${esc(d.signature)}</p>${compare(d)}
+   ${localDoc?S.after(d):''}</section>
+   <aside><h3>Zuzenketak · ${d.marks.length}</h3><p>${esc(d.teacher_note||(!canRevise?'Irakaslearen erantzunaren zain.':''))}</p>${annotations(d)}${S.rubric(d)}
    ${canRevise?btn(next?'open:'+next.id:'revise',next?'Ireki hurrengo bertsioa':'Berridatzi →','hb-go'):''}</aside></div>
    <div class="hb-row">${btn('word','Word (.docx)')}${localDoc?btn('review','Oharrak editatu'):''}${btn(!localDoc&&!own(d)?'teacher':'mine','Itzuli')}</div>
    ${localDoc?(sent?btn('open:'+sent.id,'Ikusi bidalketa'):available.length?`<details class="hb-fold"><summary>Irakasleari bidali</summary><p>Taldeko irakasleak enuntziatua, testua eta sinadura jasoko ditu. Bidalitako bertsioa ezin da aldatu.</p><label>Taldea<select id="tw-group">${available.map(g=>`<option value="${esc(g.id)}">${esc(g.name)} · ${esc(g.teacher)}</option>`).join('')}</select></label>${btn('send','Bidali bertsio hau','hb-go')}</details>`:btn('groups','Irakaslearekin lan egin →')):''}`);
  }
  function correct(){
    const staff=submitted(doc);
-   if(staff){
-     if(!notes.has(doc.id))notes.set(doc.id,{...doc,marks:[]});
-     doc=notes.get(doc.id);
-   }
+   if(staff)doc=notes.get(doc.id);
    start(staff?'teacher':'mine',`<div class="hb-row hb-apart"><h2>${staff?esc(doc.student_label):'Berrikusi testua'}</h2><small>${T.words(doc.body)} hitz</small></div>
-    <h3>${esc(doc.title)}</h3><p>${esc(doc.prompt)}</p>
+    <h3>${esc(doc.title)}</h3><p>${esc(doc.prompt)}</p><p>${esc(doc.signature)}</p>
     ${staff&&doc.status==='bidalita'?btn('accept','Hasi zuzenketa','hb-go'):''}
     <div class="tw-grid"><section>
     ${field('source','Hautatu hobetu nahi duzun zatia eta sakatu «Markatu».',doc.body,24000,12,'readonly')}
@@ -152,8 +204,9 @@
       <b id="twQuote"></b><label>Akats mota<select id="tw-code">${B.map(r=>`<option value="${r.code}">${r.code} · ${esc(r.label_eu)}</option>`).join('')}</select></label>
       <p id="twHint"></p>${field('correction','Proposamena','',500)}${field('note','Azalpena','',1000,3)}
       ${btn('annotate','Gehitu zuzenketa','hb-go')}</div>
+    ${staff?S.rubric(doc,true):'<fieldset class="tw-check"><legend>Bidali aurretik</legend>'+S.criteria.map((c,i)=>'<label><input type="checkbox" data-self="'+i+'" '+(doc.self?.[i]?'checked':'')+'>'+c[1]+'</label>').join('')+'</fieldset>'}
     ${field('teacher_note',staff?'Azken iruzkina':'Zer aldatuko duzu hurrengo bertsioan?',doc.teacher_note,2500,4)}
-    ${staff?'<p>Itzuli arte, oharrak orri hau zabalik dagoen bitartean bakarrik gordeko dira.</p>':''}
+    ${staff?'<p id="twPrivate" role="status">Zirriborro pribatua · Itzuli arte ikasleak ez du ikusiko.</p>'+btn('saveReview','Gorde zuzenketa'):''}
     <div class="hb-row">${btn(staff?'return':'done',staff?'Itzuli ikasleari':'Ikusi bertsioa','hb-go')}${btn(staff?'teacher':doc.marks.length?'revise':'edit',staff?'Itzuli':doc.marks.length?'Berridatzi':'Jarraitu idazten')}</div></aside></div>`);
  }
  function errorList(){
@@ -190,8 +243,10 @@
    start('teacher',`<div class="hb-row hb-apart"><h2>Irakaslearen panela</h2>${btn('refresh','Eguneratu')}</div>
     ${owned.map(g=>`<p>${esc(g.name)} · <b>${esc(g.join_code)}</b></p>`).join('')}
     <details class="hb-fold" ${owned.length?'':'open'}><summary>Talde berria</summary>${field('name','Izena','',80)}${btn('create','Sortu eta lortu kodea')}</details>
-    <h3>Zuzentzeko</h3>${inbox().filter(d=>d.status!=='itzulita').map(item).join('')||'<p>Ez dago bidalketa berririk.</p>'}
-    <details class="hb-fold"><summary>Itzulitako lanak</summary>${inbox().filter(d=>d.status==='itzulita').map(item).join('')}</details>`);
+    ${S.assign(owned,assignments)}
+    <h3>Zuzentzeko · ${inbox().filter(d=>d.status!=='itzulita').length}</h3>
+    <label>Bilatu ikaslea edo idazlana<input id="tw-filter" type="search"></label><div id="twInbox">${inbox().filter(d=>d.status!=='itzulita').map(item).join('')||'<p>Ez dago bidalketa berririk.</p>'}
+    <details class="hb-fold"><summary>Itzulitako lanak</summary>${inbox().filter(d=>d.status==='itzulita').map(item).join('')}</details></div>`);
  }
  function imported(data){
    if(!data.body.trim()||data.body.length>24000||data.prompt.length>6000||data.notes.length>18000||data.title.length>150)return status('Berrikusi dokumentua eta itsatsi gorputza bakarrik. Gehienez 24.000 karaktere.');
@@ -200,9 +255,22 @@
  }
  async function action(act,id){
    switch(act){
+   case 'catalogue':catalogue();break;
+   case 'task':beginTask(id);break;
+   case 'official':{const data=await S.official(id);if(data)openDraft(data);break;}
+   case 'transfer':{const t=S.byId(id);openDraft({title:'Beste egoera · '+t.title,prompt:t.transfer});break;}
+   case 'assignment':{const a=assignments.find(x=>x.group_id===id);if(a)beginTask(a.task,a);break;}
+   case 'assign':case 'unassign':{
+     if(!teacher||!owned.some(g=>g.id===id))return;
+     if(!confirm(act==='assign'?'Argitaratu ataza talde honentzat?':'Kendu ataza taldetik?'))return;
+     const table=db.from('sr_tailerra_briefs');
+     await get(act==='assign'?table.upsert({group_id:id,task:value('task'+id),focus:value('focus'+id),due:value('due'+id)||null}):table.delete().eq('group_id',id));
+     await refresh();panel();if(network)status('Ataza eguneratuta.');break;
+   }
+   case 'saveReview':await saveReview(doc);break;
    case 'mine':home();break;
    case 'new':openDraft();break;
-   case 'open':open(find(id));break;
+   case 'open':await open(find(id));break;
    case 'edit':doc.reviewed=false;edit();break;
    case 'groups':roster();break;
    case 'teacher':panel();break;
@@ -228,7 +296,8 @@
    case 'revise':{
      if(!submitted(doc))persist();
      const old=doc;
-     openDraft({title:old.title,prompt:old.prompt,notes:old.notes||'',body:old.body,signature:old.signature,min:old.min,base:T.words(old.body),previous:old.id,parent_id:submitted(old)?old.id:old.parent_id});
+     const origin=local().find(d=>d.sent===old.id)||old;
+     openDraft({task:origin.task,source:origin.source,assigned:origin.assigned,focus:origin.focus,title:old.title,prompt:old.prompt,notes:old.notes||'',body:old.body,signature:old.signature,min:origin.min,base:T.words(old.body),previous:old.id,parent_id:submitted(old)?old.id:old.parent_id});
      break;
    }
    case 'lookup':{
@@ -249,9 +318,9 @@
      doc.marks.push({...selection,code,correction:value('correction').trim(),note:value('note').trim()||bank.get(code).hint_eu});
      doc.marks.sort((a,b)=>a.start-b.start);
      selection=null;$('twMark').hidden=true;$('tw-correction').value='';$('tw-note').value='';
-     persist();$('twMarks').innerHTML=annotations(doc,true);break;
+     changed();$('twMarks').innerHTML=annotations(doc,true);break;
    }
-   case 'remove':doc.marks.splice(+id,1);persist();$('twMarks').innerHTML=annotations(doc,true);break;
+   case 'remove':doc.marks.splice(+id,1);changed();$('twMarks').innerHTML=annotations(doc,true);break;
    case 'answer':{
      const [,,model,why]=exercise.r.items[exercise.i];
      attempt=value('answer').trim();
@@ -289,25 +358,37 @@
    }
    case 'accept':case 'return':{
      const finish=act==='return';
+     if(finish&&S.criteria.some((_,i)=>!doc.rubric?.[i]))return status('Aukeratu maila bana bost irizpideetan.');
      if(finish&&(!doc.marks.length&&!doc.teacher_note.trim()))return status('Gehitu iruzkin bat edo zuzenketa bat.');
      if(finish&&!confirm('Itzuli zuzenketa ikasleari? Ezingo duzu gero aldatu.'))return;
-     const changes=finish?{status:'itzulita',marks:doc.marks,teacher_note:doc.teacher_note}:{status:'zuzentzen'};
+     await queue;
+     const changes=finish?{status:'itzulita',rubric:doc.rubric,marks:doc.marks,teacher_note:doc.teacher_note}:{status:'zuzentzen'};
      const result=await get(db.from('sr_tailerra').update(changes).eq('id',doc.id).eq('status',doc.status).select().single());
      Object.assign(find(doc.id),result);
-     if(finish){notes.delete(doc.id);panel();}else{doc.status=result.status;correct();}
+     if(finish){unsaved.delete(doc.id);notes.delete(doc.id);panel();}else{doc.status=result.status;correct();}
      break;
    }
    }
  }
  root.addEventListener('input',e=>{
+   if(e.target.id==='tw-filter'){
+     for(const row of $('twInbox').querySelectorAll('article'))row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim());
+     return;
+   }
    const k=e.target.id.slice(3);
    if(!doc||!['body','title','prompt','notes','signature','teacher_note'].includes(k))return;
    doc[k]=e.target.value;
    if(k==='body')doc.reviewed=false;
    if(k==='body')metrics();
-   persist();
+   changed();
  });
  root.addEventListener('change',async e=>{
+   if(e.target.id==='tw-level')$('twLocal').innerHTML=S.localCards(e.target.value);
+   if(e.target.hasAttribute('data-score')){
+     const i=+e.target.dataset.score,n=+e.target.value;
+     doc.rubric[i]=n;$('twDesc'+i).textContent=S.criteria[i][n+1];changed();
+   }
+   if(e.target.hasAttribute('data-self')){doc.self??={};doc.self[e.target.dataset.self]=e.target.checked;persist();}
    if(e.target.id==='tw-code')$('twHint').textContent=bank.get(value('code')).hint_eu;
    if(e.target.id==='tw-topic')train(value('topic'));
    if(e.target.id==='twFile'&&e.target.files[0]){
@@ -317,7 +398,13 @@
  $('twApp').addEventListener('click',async e=>{
    const b=e.target.closest('button[data-tw]');if(!b||busy)return;
    busy=true;status();b.disabled=true;
-   try{await action(...b.dataset.tw.split(':'));}
+   try{
+     if(doc&&unsaved.has(doc.id)&&!['mark','lookup','annotate','remove','saveReview'].includes(b.dataset.tw.split(':')[0])){
+       await saveReview(doc);
+       if(unsaved.has(doc.id)&&b.dataset.tw!=='return')return status('Gorde zuzenketa irten aurretik.');
+     }
+     await action(...b.dataset.tw.split(':'));
+   }
    catch(err){status(err.code==='23505'?'Bertsio hau dagoeneko bidalita dago. Eguneratu zerrenda.':'Ezin izan da ekintza burutu. Egiaztatu konexioa eta baimenak, eta saiatu berriro.');}
    finally{busy=false;b.disabled=false;if(!b.isConnected&&root.getBoundingClientRect().top<0)tabs.scrollIntoView({block:'start'});}
  });
@@ -336,7 +423,10 @@
    if(d&&d.user===(user?.id||'guest')){
      openDraft(d.data);persist();history.replaceState(null,'','?lana='+doc.id);
    }else{home();status('Ezin izan da kopia ireki. Jatorrizko zirriborroa Idazmenean dago.');}
- }else if(params.has('lana'))open(find(params.get('lana')));
+ }else if(params.has('lana')){
+   try{await open(find(params.get('lana')));}catch{home();status('Ezin izan da lana kargatu. Saiatu berriro.');}
+ }
+ else if(params.has('gaiak'))catalogue(params.get('gaiak'));
  else if(params.has('praktika'))train(params.get('praktika'));
  else if(params.has('berria'))openDraft();
  else if(params.has('irakaslea')&&teacher)panel();

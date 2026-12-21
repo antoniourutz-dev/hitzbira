@@ -14,12 +14,21 @@ await fs.rename('dist/index.html','dist/irakurgaia.html');
 const tags="<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"/icons/favicon-32.png?v=hb31\">\n<link rel=\"icon\" type=\"image/svg+xml\" sizes=\"any\" href=\"/favicon.svg?v=hb31\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/icons/apple-touch-icon.png?v=hb31\">";
 const boot="<script>\n(function(){\n const q=new URLSearchParams(location.search);\n const old=['atala','aditzak','familia','eremua'].some(k=>q.has(k));\n const reading=['mode','exam','activity','org'].some(k=>q.has(k))||/^#(istorioa|hitzak|berrikusi|atalak)(?:$|\\/)/.test(location.hash);\n if(old)location.replace('/batu/#'+(q.has('aditzak')?'lab':q.has('familia')||q.get('atala')==='ikasi'?'lib':'practice'));\n else if(reading)location.replace('/irakurgaia.html'+location.search+location.hash);\n})();\n</script>";
 const updateHead=html=>html.replace(/<link\b[^>]*rel="(?:alternate icon|apple-touch-icon|icon)"[^>]*>/gi,'').replace(/<head>/i,'<head>\n'+tags+'\n').replaceAll('https://sustrai-irakurmena.vercel.app/','https://hitzbira.vercel.app/');
+const brand=(await read('batu/index.html')).match(/<a class="brand".*?<\/a>/)[0].replace('href="#home"','href="/#home"');
+let unified=0;
 for(const name of await fs.readdir('dist',{recursive:true})){
  if(!name.endsWith('.html'))continue;
  let html=updateHead(await read(join('dist',name)));
  if(name==='aditzak/index.html')html=html.replace('<head>',"<head><script>if(new URLSearchParams(location.search).has('atala'))location.replace('/batu/#lab')</script>");
+ if(html.includes('class="site-header"')&&html.includes('class="site-nav"')){
+   html=html.replace(/<a class="site-brand"[^>]*>[\s\S]*?<\/a>/,brand)
+     .replace('</head>','<link rel="stylesheet" href="/batu/shell.css?v=33">\n<script defer src="/batu/shell.js?v=33"></script>\n</head>')
+     .replace(/(<meta name="theme-color" content=")[^"]+/, '$1#fbfaf6');
+   unified++;
+ }
  await put(name,html)
 }
+console.log('HitzBira shared navigation:',unified,'interior pages');
 for(const f of await fs.readdir('batu')){
  if(/\.(html|js|css)$/.test(f))await put('batu/'+f,await read('batu/'+f));
 }
