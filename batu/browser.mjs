@@ -299,6 +299,36 @@ try{
  await p.locator('#twAids details').first().waitFor();
  assert((await p.locator('#tw-prompt').inputValue()).length>0);
  console.log('HB_SHELL learning sections, separate exam tabs, activity search, online writing and support OK');
+ for(const width of [350,820,1440]){
+   await p.setViewportSize({width,height:844});
+   for(const [h,s] of [['bidea','.wb-step'],['lanak/C2','.wb-covers'],['unitatea/aurkeztu','.wb-contrast'],['testua/B1','.wb-reading'],['idatzi/B1','#wb-text']]){
+    await at(h,s);await sized();
+   }
+ }
+ await at('home','.hero');await click('levels');await click('level',0);
+ await p.locator('#settings .level').filter({hasText:'A1'}).waitFor();
+ await at('unitatea/aurkeztu','[data-act=wbTrain]');await click('wbTrain');
+ await click('skip');await click('next');await p.locator('#typed').waitFor();
+ await at('bidea','.wb-step');
+ await p.locator('[data-act=wbRecall][data-val=aurkeztu]').waitFor();
+ await at('unitatea/aurkeztu','[data-act=wbTrain]');await click('wbTrain');
+ await p.locator('#typed').fill('naiz');await p.locator('#fill button').click();await click('next');
+ for(let i=0;i<4;i++){await click('pick');await click('next')}
+ await click('extend');await p.locator('#wb-text').fill('Ni Miren naiz. Gasteizen nago.');
+ await p.reload();assert((await p.locator('#wb-text').inputValue()).includes('Miren'));
+ await p.locator('#wb-look').click();await p.locator('#wb-done').click();
+ await p.locator('#wb-copy').click();assert((await p.locator('#tw-body').inputValue()).includes('Miren'));
+ console.log('HB_BIDEA level, priority after skip, partial resume, completion, writing, workshop and three widths OK');
+ for(const name of ['egiturak','aditzak','hitzak']){
+   await at(name,'#wb-data');
+   await p.locator('#wb-data .wb-entry,#wb-data .soft').first().waitFor({timeout:18000});
+   const n=await p.locator('#wb-total').allTextContents();
+   console.log('HB_MATERIAL',name,n.length?n[0]:'offline');
+   if(n.length){
+     await click('wbOpen');await p.locator('#wb-text').waitFor();
+     assert(await p.locator('#wb-model').isHidden());await sized();
+   }
+ }
  // Exercise private UI flows with a memory-only dataset in a clean local browser.
  // No credentials, real catalogue contents or external calls are used by this fixture.
  function syntheticContent(){

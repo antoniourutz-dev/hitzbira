@@ -18,7 +18,7 @@ const brand=(await read('batu/index.html')).match(/<a class="brand".*?<\/a>/)[0]
 let unified=0;
 for(const name of await fs.readdir('dist',{recursive:true})){
  if(!name.endsWith('.html'))continue;
- let html=updateHead(await read(join('dist',name)));
+ let html=updateHead(await read(join('dist',name))).replace(/(\/ikasi\/(?:model|plan)\.js)\?v=[^"]+/g,'$1?v=20261221-bidea');
  if(name==='aditzak/index.html')html=html.replace('<head>',"<head><script>if(new URLSearchParams(location.search).has('atala'))location.replace('/batu/#lab')</script>");
  if(html.includes('class="site-header"')&&html.includes('class="site-nav"')){
    html=html.replace(/<a class="site-brand"[^>]*>[\s\S]*?<\/a>/,brand)

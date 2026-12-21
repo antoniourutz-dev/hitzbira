@@ -80,10 +80,10 @@ const Batu = (() => {
  }
  // The first attempt is evidence. Revealing a solution or pressing Next never counts as success.
  function record(db,q,ok,day){
-   const old=db.reviews[q.id],stage=ok?Math.min(5,(old?.stage||0)+1):0;
+   const old=db.reviews[q.id],early=ok&&old?.stage>0&&old.due>day,stage=early?old.stage:ok?Math.min(5,(old?.stage||0)+1):0;
    if(!ok||old||q.next) {
      const card=q.remote?{remote:q.remote,idx:q.idx}:q;
-     db.reviews[q.id]={card,stage,errors:(old?.errors||0)+(ok?0:1),due:day+[0,1,3,7,14,30][stage],last:day};
+     db.reviews[q.id]={card,stage,errors:(old?.errors||0)+(ok?0:1),due:early?old.due:day+[0,1,3,7,14,30][stage],last:day};
    }
    const t=q.type||'grammar';
    const stats=db.stats[t]??={right:0,total:0};

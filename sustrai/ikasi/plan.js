@@ -50,7 +50,7 @@
   const goal=()=>M.goals[profile.prefs.goal];
   function context(){
     const history=Bidaia.load(store?.getItem(Bidaia.key));
-    history.level=profile.prefs.level;
+    history.level=M.storyLevel(profile.prefs.level);
     const story=Bidaia.route(history);
     const resume={};
     const keys=store?(cloud?.studyKeys?.()||[]):[];
@@ -187,7 +187,7 @@
       extras.map(k=>'<h3>'+entry(k)[1]+'</h3><p>'+achieved(k)+'</p>'+how(k)).join('')+'</details>':'';
   }
   function preferences(){
-    return `<p class="hb-small">${profile.prefs.level} · ${profile.prefs.minutes} min egunean · ${profile.prefs.target} egun astean · ${labels[profile.prefs.focus]}</p>`;
+    return `<div class="hb-bridge"><a href="/#bidea">Nire ibilbidea →</a><a href="/#lanak">Lan-koadernoak →</a></div><p class="hb-small">${profile.prefs.level} · ${profile.prefs.minutes} min egunean · ${profile.prefs.target} egun astean · ${labels[profile.prefs.focus]}</p>`;
   }
   let followUp='';
   async function checkReturns(){
@@ -222,7 +222,7 @@
       <form id="hbSettings">
       ${select('goal','Zertarako ari zara ikasten?',M.goals,p.goal)}
       <div class="hb-fields">
-      ${select('level','Oraingo maila',{B1:'B1 · Laguntzarekin',B2:'B2 · Tartekoa',C1:'C1 · Aurreratua'},p.level)}
+      ${select('level','Oraingo maila',Object.fromEntries(M.studyLevels.map(l=>[l,l])),p.level)}
       ${select('focus','Zer indartu nahi duzu?',labels,p.focus)}
       ${select('minutes','Denbora egunean',{5:'5 minutu',15:'15 minutu',30:'30 minutu'},p.minutes)}
       ${select('target','Astean zenbat egun?',{3:'3 egun',5:'5 egun',7:'7 egun'},p.target)}
@@ -235,7 +235,7 @@
       const f=Object.fromEntries(new FormData(e.target));
       profile.prefs=M.preferences({...f,target:+f.target,minutes:+f.minutes});
       if(!profile.configured)profile.since=today;
-      profile.configured=true;
+      profile.configured=true;profile.sixLevels=true;
       profile.session=null;
       changeLevel(profile.prefs.level);
       refresh(true);
@@ -243,6 +243,7 @@
     };
   }
   function changeLevel(level){
+    level=M.storyLevel(level);
     if(typeof window.hbSetStoryLevel==='function')window.hbSetStoryLevel(level);
     else if(writable){
       const data=Bidaia.load(store.getItem(Bidaia.key));
@@ -380,7 +381,7 @@
   function production(key){
     const [where,cue,model,check]=promptFor(today);
     const talk=key==='talk';
-    const extra={B1:'Hasi bi esaldi laburrekin.',B2:'Lotu ideiak eta erabili lokailu bat.',C1:'Egokitu erregistroa solaskideari eta eskaini beste aukera bat.'}[profile.prefs.level];
+    const extra={B1:'Hasi bi esaldi laburrekin.',B2:'Lotu ideiak eta erabili lokailu bat.',C1:'Egokitu erregistroa solaskideari eta eskaini beste aukera bat.'}[M.storyLevel(profile.prefs.level)];
     const framing=M.exam(profile.prefs)?'<p class="hb-small">'+profile.prefs.goal+' · Prestatzeko ariketa laburra. Ez da proba ofiziala.'+(talk?'':' Idatzi 12 hitz gutxienez.')+'</p>':'';
     show(where,`${framing}<p>${cue} ${extra}</p>
       ${talk ? `<p>Esan ozen erantzuna. ${Ahotsa.available?'Nahi baduzu, grabatu 45 segundo gehienez. Irten bezain laster ezabatuko da.':''}</p>
@@ -392,7 +393,7 @@
       ${primary('self:'+key,'Egin eta berrikusi dut')}</div>`,M.labels[M.skill(key)]+' · '+profile.prefs.level);
   }
   function mini(){
-    const level=M.levels.indexOf(profile.prefs.level);
+    const level=M.levels.indexOf(M.storyLevel(profile.prefs.level));
     const pool=Getaria.map(c=>c.levels[level]);
     const urgent=Bidaia.pending(snapshot.story,today).filter(k=>k.endsWith('-1')).map(k=>Number(k.split('-')[0]));
     const order=[...new Set([...urgent,...pool.map((_,n)=>(today+n)%pool.length)])];
@@ -485,7 +486,7 @@
     if(!writable)store=null;
     const history=Bidaia.load(store?.getItem(Bidaia.key));
     profile=M.load(store?.getItem(M.key),today,history.level);
-    if(!profile.configured && page==='home' && history.level!==profile.prefs.level)profile.prefs.level=history.level;
+    if(!profile.sixLevels && !profile.configured && page==='home' && history.level!==profile.prefs.level)profile.prefs.level=history.level;
     refresh();
     document.addEventListener('click',event=>{
       const b=event.target.closest('button[data-hb-action]');
@@ -519,7 +520,7 @@
     update:()=>void ready.then(()=>refresh()),
     level:l=>void ready.then(()=>{if(M.levels.includes(l)){profile.prefs.level=l;profile.session=null;refresh(true);}}),
     open:()=>void ready.then(planView),
-    reload:()=>void ready.then(()=>{bootState();window.hbSetStoryLevel?.(profile.prefs.level);}),
+    reload:()=>void ready.then(()=>{bootState();window.hbSetStoryLevel?.(M.storyLevel(profile.prefs.level));}),
     streak:()=>profile?M.streak(profile,today):0
   };
 })();

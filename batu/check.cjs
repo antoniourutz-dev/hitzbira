@@ -156,3 +156,32 @@ b.record(mem,q,true,81);assert.equal(mem.reviews[q.id].due,84);
 assert.notEqual(b.again(q).prompt,q.prompt);
 assert(b.match(b.again(q),q.answer));assert(!b.match(b.again(q),'laguna'));
 console.log('BATU_TESTS',slugs.size,'unique tasks; six levels and spaced retrieval ok');
+{
+ const {HBBidea:P,HBLanak:W}=vm.runInNewContext(['lanak','bidea'].map(n=>fs.readFileSync('batu/'+n+'.js','utf8')).join('\n')+'\n;({HBBidea,HBLanak})');
+ const M=require('../sustrai/ikasi/model.js');
+ assert.equal(W.ariketak.length,72);
+ for(const lv of d.levels){
+  const rows=g.track(lv);
+  assert.equal(rows.length,12);assert.equal(W.testuak[lv].length,5);
+  assert.equal(W.ulermena[lv].length,3);
+  assert.equal(M.load(JSON.stringify({prefs:{level:lv}})).prefs.level,lv);
+  assert(M.levels.includes(M.storyLevel(lv)));
+  for(const [i,[prompt,answer,x,why]] of W.ulermena[lv].entries())check(b.choice('ulertu.'+lv+'.'+i,prompt,answer,[x],why));
+  for(const r of rows){
+   const q=P.extra(b,r);check(q);assert(q.why&&q.prompt.includes('_____'));
+   assert.equal(g.questions(r).length+g.variants(r).length,5);
+  }
+  const q=P.extra(b,rows.at(-1)),ev=P.observe(null,q,false,80);
+  const first=(s,t)=>P.rank(rows,{[q.lesson]:s},t,{})[0].r.id;
+  assert.equal(first(ev,80),q.lesson);
+  const helped=P.observe(ev,q,true,80,true);
+  assert.equal(helped.stage,0);assert.equal(helped.help,1);
+  const now=P.observe(helped,q,true,80);
+  assert.equal(P.observe(now,q,true,80).due,81);
+  assert.equal(first(now,80),rows[0].id);assert.equal(first(now,81),q.lesson);
+  assert.equal(P.observe(now,q,true,81).due,84);
+  assert.equal(P.observe(now,{...q,self:true},false,81),now);
+  assert.equal(P.observe(now,q,false,81).stage,0);
+ }
+ console.log('HB_BIDEA six levels, 432 workbook tasks, 18 comprehension questions, delay and hint safeguards OK');
+}

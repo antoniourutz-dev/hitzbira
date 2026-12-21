@@ -3,6 +3,8 @@
 const HitzPlan = (() => {
   const key = 'sustrai-hitzbira-plana-v1';
   const levels = ['B1','B2','C1'];
+  const studyLevels=['A1','A2','B1','B2','C1','C2'];
+  const storyLevel=l=>l==='C2'?'C1':levels.includes(l)?l:'B1';
   const goals = {
     life: 'Eguneroko elkarrizketak', fluency: 'Zuzentasuna eta jarioa',
     HABE: 'HABE · C1', IVAP: 'IVAP · C1'
@@ -45,7 +47,7 @@ const HitzPlan = (() => {
   function preferences(input,defaultLevel='B2') {
     return {
       goal:typeof input?.goal==='string'&&has(goals,input.goal)?input.goal:'life',
-      level:levels.includes(input?.level)?input.level:levels.includes(defaultLevel)?defaultLevel:'B2',
+      level:studyLevels.includes(input?.level)?input.level:studyLevels.includes(defaultLevel)?defaultLevel:'B2',
       focus:['mix','reading','writing','speaking','grammar','vocabulary'].includes(input?.focus)?input.focus:'mix',
       minutes:[5,15,30].includes(input?.minutes)?input.minutes:15,
       target:[3,5,7].includes(input?.target)?input.target:5
@@ -54,7 +56,7 @@ const HitzPlan = (() => {
   function load(raw,today=day(),defaultLevel) {
     const source=parse(raw);
     const plan={
-      prefs: preferences(source?.prefs,defaultLevel), configured:source?.configured===true,
+      prefs: preferences(source?.prefs,defaultLevel), sixLevels:source?.sixLevels===true, configured:source?.configured===true,
       since: number(source?.since,0,today) ? source.since : today,
       log:{}, confidence:{}, scores:{}, session:null
     };
@@ -180,10 +182,11 @@ const HitzPlan = (() => {
     if(url&&key==='reading')return url;
     if(['reading','writing','speaking'].includes(key)&&exam(p))return (url||tasks[key][3])+(url?'&':'?')+'org='+p.goal;
     if(url)return url;
+    if(!levels.includes(p.level)&&['grammar','practice','mini'].includes(key))return '/#lanak/'+p.level;
     if(key==='grammar')return p.level==='B2'?'/gramatika/ibilbidea/':'/gramatika/?maila='+ (p.level==='C1'?'C1':'B2');
     if(key==='practice')return '/ariketak/?maila='+(p.level==='C1'?'C1':'B2');
     return tasks[key][3];
   }
-  return {key,levels,goals,labels,tasks,reasons,skill,parse,day,load,preferences,exam,recommendation,done,session,record,week,streak,href};
+  return {key,levels,studyLevels,storyLevel,goals,labels,tasks,reasons,skill,parse,day,load,preferences,exam,recommendation,done,session,record,week,streak,href};
 })();
 if(typeof module!=='undefined')module.exports=HitzPlan;
