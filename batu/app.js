@@ -238,15 +238,17 @@ function nextQ(){
  const answers=q.options?.length?q.options.map((a,j)=>btn('pick','<span>'+String.fromCharCode(65+j)+'</span><div>'+esc(/^[A-H][.)]\s/.test(a)?a.slice(2).trim():a)+'</div>','option',j)).join(''):
  q.hari&&q.self?'<form id="fill" class="h-open"><label for="typed">Zure erantzuna</label><textarea id="typed" required maxlength="600" rows="4" spellcheck="false"></textarea><button class="primary">Ikusi eredua'+I('arrow',17)+'</button></form>':
  '<form id="fill"><label for="typed">'+'Zure erantzuna'+'</label><input id="typed" required maxlength="600" autocomplete="off" spellcheck="false"><button class="primary">'+(q.self?'Ikusi eredua':opts.test?'Hurrengoa':'Egiaztatu')+I('arrow',17)+'</button></form>';
- const body='<div class="eyebrow">'+esc(q.name||title)+'</div>'+scene+controls+
+ const split=!!q.context&&q.context.length>100;
+ const body=(split?'<div class="hb-question"><div class="hb-prompt">':'')+'<div class="eyebrow">'+esc(q.name||title)+'</div>'+scene+controls+
+ (split?'</div><div class="hb-answer">':'')+
  (q.cue?'<p>'+I('time',15)+' '+esc(q.cue)+'</p>':'')+
  ((!opts.test&&q.help)||q.translation&&!opts.test?'<details><summary>'+'Pista bat'+'</summary><p>'+lines([q.help,q.translation].filter(Boolean).join('\n'))+'</p></details>':'')+
  '<h2 lang="eu" class="prompt">'+lines(q.prompt)+'</h2><div class="answers">'+answers+'</div><div id="response" aria-live="polite"></div>'+
- (opts.test?'':btn('skip','Oraindik ez dakit','plain skipq'));
+ (opts.test?'':btn('skip','Oraindik ez dakit','plain skipq'))+(split?'</div></div>':'');
  if(q.drive&&$('soundDock')?.dataset.track===q.drive){$('panelHead').innerHTML=header;$('panelBody').innerHTML=body}
  else frame((q.drive?'<div id="soundDock" data-track="'+esc(q.drive)+'">'+showAudio(q.drive)+'</div>':'')+'<div id="panelBody">'+body+'</div>','<div id="panelHead">'+header+'</div>');
  if(q.drive)bindLocal();
- const hint=root.querySelector('#panelBody > details:last-of-type');
+ const hint=root.querySelector('#panelBody > details:last-of-type,#panelBody .hb-answer > details:last-of-type');
  if(hint&&(q.help||q.translation))hint.ontoggle=()=>{if(hint.open&&session&&!session.locked)session.hinted=true};
  if($('fill'))$('fill').onsubmit=e=>{e.preventDefault();if(B.clean($('typed').value))answer($('typed').value)};
  tick();
@@ -260,7 +262,7 @@ function score(q,val){
  if(q.self)session.self++;else{
    if(ok)session.correct++;else session.errors.push(q);
    if(!session.opts.diagnostic&&!session.opts.repair){
-    const hinted=session.hinted||!!root.querySelector('#panelBody > details[open]:last-of-type')&&(q.help||q.translation);
+    const hinted=session.hinted||!!root.querySelector('#panelBody > details[open]:last-of-type,#panelBody .hb-answer > details[open]:last-of-type')&&(q.help||q.translation);
     path.observe(q,ok,!!hinted,!val,session);
     recovery.observe(q,val,ok,!!hinted,session);
     B.record(db,q,ok,today());grammar.record(q,ok);db.seen.push(q.id);save()
@@ -448,15 +450,15 @@ function produce(o){
  if(previous){o.first=previous;turn=1}
  const caps=o.min?' / '+o.min:'';
  const criteria=o.criteria?o.criteria:L()<2?['Nire mezua ulertzen da','Galderari erantzun diot','Besteari hitza eman diot']:['Egokitasuna · '+'Solaskideari egokitu natzaio','Koherentzia · '+'Ideiak lotu ditut','Zuzentasuna · '+'Aditzak eta kasuak berrikusi ditut'];
- frame(wrap('<div class="eyebrow">'+esc(o.tag||db.lv+' · '+(o.oral?'MINTZAMENA':'IDAZMENA'))+'</div>',clockHtml())+'<h1>'+esc(o.title)+'</h1><p>'+lines(o.lead)+'</p><div class="excerpt" id="stimulus">'+lines(o.text)+'</div><div class="rail">'+(o.local?'':listenBtn(o.text))+'</div>'+
+ frame('<div class="hb-compose"><div class="hb-prompt">'+wrap('<div class="eyebrow">'+esc(o.tag||db.lv+' · '+(o.oral?'MINTZAMENA':'IDAZMENA'))+'</div>',clockHtml())+'<h1>'+esc(o.title)+'</h1><p>'+lines(o.lead)+'</p><div class="excerpt" id="stimulus">'+lines(o.text)+'</div><div class="rail">'+(o.local?'':listenBtn(o.text))+'</div>'+
  (o.tracks?.length?'<section class="g-private-audio"><div class="rail">'+o.tracks.map(n=>btn('missionTrack',I('ear',16)+n+'. pista','soft tiny',n)).join('')+'</div><div id="missionPlayer" aria-live="polite"></div></section>':'')+
- '<div id="reply"></div><label for="draft">'+'Zure erantzuna'+'</label><textarea id="draft" rows="'+(o.oral?3:8)+'" maxlength="4000" placeholder="'+'Idatzi hemen…'+'">'+esc(saved)+'</textarea>'+
+ '</div><div class="hb-answer"><div id="reply"></div><label for="draft">'+'Zure erantzuna'+'</label><textarea id="draft" rows="'+(o.oral?3:8)+'" maxlength="4000" placeholder="'+'Idatzi hemen…'+'">'+esc(saved)+'</textarea>'+
  wrap('<small id="word"></small>',o.local?'':btn('copyDraft',I('book',15)+'Gorde kopia','plain tiny'))+'<div id="markers" class="meta"></div>'+
  '<div class="rail"><button class="soft" data-act="record" id="record">'+I('mic',17)+'Grabatu'+'</button>'+btn('before','Ozen esan dut','plain tiny')+'</div><div id="playback"></div><small>'+'Audioa pantaila honetan geratzen da. Deskargatu txanda aldatu aurretik.'+'</small>'+
  '<div class="rail" id="step">'+btn('compare',(o.reply?'Hurrengo txanda':'Alderatu erantzuna')+I('arrow',17),'primary')+'</div><section id="check" hidden>'+
  '<div class="response"><b>'+'Eredu bat'+'</b><p>'+lines(o.model)+'</p>'+(o.second?'<p>'+lines(o.second)+'</p>':'')+'<strong>'+lines(o.checks)+'</strong></div>'+
  '<p>'+'Autoebaluazioa. Markatu lortu duzuna.'+'</p>'+criteria.map(t=>'<label class="check"><input type="checkbox">'+esc(t)+'</label>').join('')+
- (o.extra?'<p>'+esc(o.extra)+'</p>':'')+'<div class="rail">'+btn('complete',(o.local?'Amaitu':'Amaitu eta gorde')+I('ok',16),'primary')+btn('redo','Nire bertsioa hobetu')+'</div></section>',back(o.back||'practice','Itzuli'));
+ (o.extra?'<p>'+esc(o.extra)+'</p>':'')+'<div class="rail">'+btn('complete',(o.local?'Amaitu':'Amaitu eta gorde')+I('ok',16),'primary')+btn('redo','Nire bertsioa hobetu')+'</div></section></div></div>',back(o.back||'practice','Itzuli'));
  const update=()=>{
    const value=$('draft').value,n=B.words(value).length;
    $('word').textContent=n+caps+' '+'hitz · gutxi gorabehera';

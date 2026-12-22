@@ -1,0 +1,130 @@
+/* Shared screen geometry. Use the containing block, not 100vw: desktop
+   scrollbars must have exactly the same effect on the header and the page. */
+@media screen {
+ :root,body[data-hb] {
+  --hb-limit:1480px;
+  --hb-inset:clamp(12px,calc(4vw - 1px),52px);
+  --hb-gutter:max(var(--hb-inset),calc((100% - var(--hb-limit)) / 2),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  --hb-page:calc(100% - 2 * var(--hb-gutter));
+  --hb-top-space:clamp(16px,2.1vw,32px);
+  --hb-gap:clamp(14px,1.55vw,24px);
+  --hb-reader:960px;
+ }
+ body header.site-header.hb-top {padding-inline:var(--hb-gutter);width:100%;max-width:none;margin-inline:0}
+ body #content,
+ body[data-hb] main:is(.home,.areas-main,.ad-page,.cx-main,.admin-layout,.space,.hb-desk,.studio-main),
+ body[data-hb]:not(.focus-mode) :is(.hb-work,main.layout) {
+  box-sizing:border-box;width:var(--hb-page);max-width:none;min-width:0;margin-inline:auto;padding-inline:0;
+ }
+ body #content,body[data-hb] main.hb-desk {margin-top:var(--hb-top-space)}
+ body[data-hb] main:is(.areas-main,.ad-page,.cx-main,.admin-layout,.space),
+ body[data-hb]:not(.focus-mode) .hb-work {padding-top:var(--hb-top-space)}
+ body[data-hb] .hb-work:not(:has(>:not([hidden]):not(:empty))) {display:none}
+ body[data-hb]:not(.focus-mode) main.layout {gap:var(--hb-gap)}
+ body[data-hb]:not(.focus-mode) .hb-work:has(>:not([hidden]):not(:empty)) + main.layout {padding-top:var(--hb-gap)}
+ body[data-hb] .layout>*,body[data-hb] .layout>.maincol>*,body[data-hb] main>.hb-context,
+ #content :is(.g-article,.h-band,.h-cards,.sk-grid,.twice,.hb-compose,.hb-question)>* {min-width:0}
+ #content .g-wrap {max-width:none}
+ #content>.focus {width:100%;max-width:var(--hb-reader);margin-inline:auto}
+ #content:has(>.focus)>a.back:first-child {margin-inline-start:max(0px,calc((100% - var(--hb-reader)) / 2))}
+ #content .focus :is(.excerpt,.response,.reply), #content .g-article p, #content>.paper>p {overflow-wrap:anywhere}
+ #content>.paper>p,#content .g-article p,body[data-hb] .hb-sheet>p {max-width:76ch}
+ body[data-hb] :is(.teusk-wrap,.mint-shell,.zinok-container){width:min(100%,var(--hb-reader));margin-inline:auto}
+ body[data-hb] :is(.hb-desk,.layout,.areas-main,.space,.cx-main,.ad-page) :is(textarea,select,iframe,audio,video,img),
+ #content :is(iframe,video,img,audio) {max-width:100%;min-width:0}
+ #content .option>div, #content .rail>*, #content .hb-compose>*, #content .hb-question>* {min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #content :is(.hb-prompt,.hb-answer) {min-width:0}
+ #content .hb-compose .hb-prompt>h1 {margin-block:10px 18px}
+ #content .hb-answer label[for=draft]{display:block;margin:10px 0 8px}
+ body[data-hb] .hb-top .sustrai-account-trigger {min-width:0}
+ body .hb-top .sustrai-account-menu {max-width:calc(100vw - 32px)}
+ /* The exam keeps its own timer, navigation and split panes. */
+ body:is([data-hb=ivap],[data-hb=habe]):not(.focus-mode) #app>:is(.session,.menu,.workspace) {
+  box-sizing:border-box;min-width:0;padding-inline:var(--hb-gutter);
+ }
+ body:is([data-hb=ivap],[data-hb=habe]) .workspace>*{min-width:0}
+ body:is([data-hb=ivap],[data-hb=habe]).focus-mode #app{max-width:calc(var(--hb-limit) + 48px);margin-inline:auto}
+}
+@media screen and (min-width:1031px) {
+ body header.hb-top :is(#tabs,#hbGlobalTabs){margin-inline:clamp(10px,calc((100% - 1010px) / 2),180px) auto}
+ body header.site-header.hb-top .brand {flex:none}
+ body .hb-top :is(#tabs,#hbGlobalTabs) a {min-height:44px}
+ body header.hb-top .hb-trigger {margin-inline:0}
+}
+@media screen and (min-width:1031px) and (max-width:1380px) {
+ body .hb-top :is(#tabs,#hbGlobalTabs){gap:clamp(12px,1.1vw,15px)}
+ body header.hb-top :is(#tabs,#hbGlobalTabs) a svg,body header.hb-top .sustrai-account-user {display:none}
+ body header.hb-top .sustrai-account-trigger {padding:4px}
+}
+@media screen and (min-width:1100px) {
+ /* Keep the source in view while writing, recording or answering. */
+ #content>.focus:has(.hb-compose,.hb-question){max-width:none}
+ #content :is(.hb-compose,.hb-question) {
+  display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+  align-items:start;gap:clamp(32px,3.8vw,64px)
+ }
+ #content .hb-question .prompt:first-child {margin-top:0!important}
+ #content .hb-question .excerpt {margin-top:12px}
+ #content .hb-prompt .excerpt {max-height:clamp(270px,54dvh,720px);font-size:clamp(20px,1.52vw,23px)}
+ #content .hb-answer #draft[rows="8"]{min-height:clamp(260px,38dvh,500px)}
+ #content .hb-answer #draft[rows="3"]{min-height:145px}
+ #content .g-article {grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:clamp(20px,2vw,34px)}
+ #content .grid.list {gap:var(--hb-gap)}
+ #content .twice {gap:var(--hb-gap)}
+ body[data-hb=workshop] .tw-grid {gap:clamp(22px,2.5vw,40px)}
+}
+@media screen and (min-width:1360px) {
+ #content .g-course, #content .h-cards, #content .wb-list:not(.wb-panel *), #content .g-shelves {grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ #content .hero {min-height:clamp(380px,26vw,438px)}
+ #content .hero .copy{max-width:670px}
+ #content .hero p{max-width:40ch}
+ body[data-hb] .layout .task-card,body[data-hb] .hb-sheet {overflow-wrap:anywhere}
+ body[data-hb] #twView .tw-shelf{gap:20px}
+ body[data-hb] :is(.hb-desk,.areas-main,.space,.ad-page,.cx-main)>.hb-banner {min-height:clamp(215px,16vw,270px)}
+}
+@media screen and (max-width:1030px) {
+ html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ body .hb-top :is(#tabs,#hbGlobalTabs){padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right))}
+ body #notice,body[data-hb]:not(.focus-mode) .hb-toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+ body[data-hb] .layout .catalog {min-width:0}
+}
+@media screen and (min-width:761px) and (max-width:1099px) {
+ body:is([data-hb=habe],[data-hb=ivap]):not(.focus-mode) #app>.session {gap:8px;flex-wrap:wrap}
+ body:is([data-hb=habe],[data-hb=ivap]) .pickexam {min-width:145px}
+ body:is([data-hb=habe],[data-hb=ivap]) .pickexam label,
+ body:is([data-hb=habe],[data-hb=ivap]) .timer-label {display:none}
+ body:is([data-hb=habe],[data-hb=ivap]):not(.focus-mode) #app>.workspace {grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:12px}
+}
+@media screen and (max-width:760px) {
+ body:is([data-hb=habe],[data-hb=ivap]):not(.focus-mode) #app>.workspace{padding-inline:0}
+ body[data-hb] :is(.layout,.hb-desk,.areas-main,.ad-page,.hb-context) :is(select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=file])){font-size:16px}
+ #content .rail :is(button,a),#content .row :is(button,a),body .hb-sheet button {white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ #content .row{flex-wrap:wrap}
+ #content .row>*,#content .grid>*,#content .paper>* {min-width:0}
+ #content .rail :is(.primary,.soft),body .hb-top :is(.hb-trigger,.hb-grammar,.sustrai-account-button),body .hb-top #settings :is(.g-entry,.level){min-height:42px}
+ #content .excerpt {max-height:max(210px,45dvh)}
+}
+@media screen and (max-width:375px) {
+ body header.site-header.hb-top{gap:4px}
+ body header.hb-top .hb-trigger,body header.hb-top .sustrai-account-button,body .hb-top #settings :is(.level,.g-entry){padding-inline:6px}
+ body header.hb-top .hb-grammar,body .hb-top #settings .g-entry {padding-inline:5px}
+ body .hb-top #settings{gap:4px}
+ body .hb-top a.brand {font-size:19px}
+ body .hb-top a.brand svg {width:20px;margin-right:2px}
+ body .hb-top :is(#tabs,#hbGlobalTabs) a{font-size:clamp(8px,2.55vw,9.5px);letter-spacing:-.04em}
+ #content .paper,#content .wb-panel,#content .sr-panel {padding:15px}
+ #content .quick,#content .resource{gap:10px;padding-inline:12px}
+ #content .resource strong,#content .quick strong {font-size:17px}
+}
+@media screen and (max-height:500px) and (orientation:landscape) {
+ body header.site-header.hb-top {--s-header-h:54px}
+ body #content {margin-top:12px}
+ body #content .excerpt {max-height:60dvh}
+ body #modal,body .hb-dialog{max-height:calc(100dvh - 20px);overflow-y:auto}
+ body[data-hb] .layout .catalog,body[data-hb] .layout :is(.help,.support){position:static;max-height:none}
+}
+@media screen and (max-height:500px) and (max-width:1030px) and (orientation:landscape) {
+ body header.hb-top :is(#tabs,#hbGlobalTabs) a{min-height:40px;flex-direction:row;gap:4px}
+ body header.hb-top :is(#tabs,#hbGlobalTabs) a svg{width:16px;height:16px}
+ body header.hb-top :is(#tabs,#hbGlobalTabs) b{left:auto;right:2px}
+}

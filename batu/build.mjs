@@ -22,7 +22,7 @@ for(const name of await fs.readdir('dist',{recursive:true})){
  if(name==='aditzak/index.html')html=html.replace('<head>',"<head><script>if(new URLSearchParams(location.search).has('atala'))location.replace('/batu/#lab')</script>");
  if(html.includes('class="site-header"')&&html.includes('class="site-nav"')){
    html=html.replace(/<a class="site-brand"[^>]*>[\s\S]*?<\/a>/,brand)
-     .replace('</head>','<link rel="stylesheet" href="/batu/shell.css?v=33">\n<script defer src="/batu/shell.js?v=33"></script>\n</head>')
+     .replace('</head>','<link rel="stylesheet" href="/batu/shell.css?v=33">\n<link rel="stylesheet" href="/batu/pantailak.css?v=1">\n<script defer src="/batu/shell.js?v=33"></script>\n</head>')
      .replace(/(<meta name="theme-color" content=")[^"]+/, '$1#fbfaf6');
    unified++;
  }

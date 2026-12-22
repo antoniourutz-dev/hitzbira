@@ -378,6 +378,7 @@ try{
      await click('compare');await click('complete');await p.locator('.sr-row').first().waitFor();
    }
  }
+ await (await import('./layout.mjs')).layoutChecks(p,origin);
  // Exercise private UI flows with a memory-only dataset in a clean local browser.
  // No credentials, real catalogue contents or external calls are used by this fixture.
  function syntheticContent(){
