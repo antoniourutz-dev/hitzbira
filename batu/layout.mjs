@@ -8,10 +8,10 @@ export async function layoutChecks(p,origin){
   ['#koadernoak','.sk-cover'],['#ariketak','.h-band'],['#ariketak/17','.h-item'],['#irakaslea/14.34b','#yrPanel'],
   ['#exam','.exams'],['#notes','.stat'],['#bidea','.wb-step'],['#lanak','.wb-covers'],
   ['#unitatea/aurkeztu','.wb-contrast'],['#sendotu/B1','.sr-row'],['#sendotu/aurkeztu','.sr-track'],
-  ['#talk','#draft'],['#lab','#sys'],['#listen','.feature'],['#path','.tile'],['#city','[data-act=cityLevel]'],
+  ['#testua/B1','.wb-reading'],['#idatzi/B1','#wb-text'],['#write','.hb-compose #draft'],['#talk','.hb-compose #record'],['#lab','#sys'],['#listen','.feature'],['#path','.tile'],['#city','[data-act=cityLevel]'],
   ...['irakurmena/','idazlanak/','ahozkoa/','idazlanak/tailerra/','gramatika/','gramatika/ibilbidea/',
    'ariketak/','baliabideak/','azterketak/','ivap/','habe/','mi-espacio/','jokoak/','jokoak/teusk/',
-   'jokoak/mintzakats/','jokoak/zinok/','jokoak/gurutzegramak/','aditzak/','irakurgaia.html'].map(path=>[path,'.hb-top'])
+   'jokoak/mintzakats/','jokoak/zinok/','jokoak/gurutzegramak/','aditzak/','irakurgaia.html','admin/','admin/gurutzegramak/'].map(path=>[path,'.hb-top'])
  ];
  const sizes=[[320,568],[390,844],[667,320],[844,390],[768,1024],[1024,768],[1031,800],[1251,790],[1366,768],[1440,900],[1920,1080],[2560,1440],[3440,1440]];
  const failures=[],measures=[],warnings=[];
@@ -20,10 +20,12 @@ export async function layoutChecks(p,origin){
   const issues=[],warn=[],doc=document.documentElement;
   const header=q('.hb-top'),main=q('main'),nav=header.querySelector('nav');
   const style=getComputedStyle(header),x=parseFloat(style.paddingLeft);
-  const target=doc.clientWidth-2*x;
+  // scrollbar-gutter:stable can reserve space even without a scrollbar.
+  const target=header.clientWidth-x-parseFloat(style.paddingRight);
   const exam=main.matches('.workspace');
-  if(doc.scrollWidth>innerWidth+1)issues.push('page+'+(doc.scrollWidth-innerWidth));
+  if(doc.scrollWidth>doc.clientWidth+1)issues.push('page+'+(doc.scrollWidth-doc.clientWidth));
   if(header.scrollWidth>header.clientWidth+1)issues.push('header+'+(header.scrollWidth-header.clientWidth));
+  if(target>1482)issues.push('limit');
   if(!exam&&(Math.abs(box(main).left-x)>2||Math.abs(box(main).width-target)>2))issues.push('main='+Math.round(box(main).width)+'/'+Math.round(target));
   if(exam&&innerWidth>760&&Math.abs(parseFloat(getComputedStyle(main).paddingLeft)-x)>2)issues.push('exam');
   for(const a of document.querySelectorAll('main>.g-wrap,.hb-work,main>.wb:not(.focus),main>.hero,main>.hb-banner')){
@@ -63,4 +65,5 @@ export async function layoutChecks(p,origin){
  for(let i=0;i<failures.length;i+=15)console.log('HB_GEOMETRY',JSON.stringify(failures.slice(i,i+15)));
  console.log('HB_LAYOUT',routes.length,'views',sizes.length,'sizes',failures.length,'failures',warnings.length,'inner warnings');
  assert.equal(failures.length,0,'Shell geometry failed');
+ assert.equal(warnings.length,0,'Panel overflow');
 }
