@@ -18,7 +18,7 @@ const server=createServer(async (req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
-const audioChecks=Promise.all([...new Set((await fs.readFile('batu/content.js','utf8')).match(/https:[^"]*?\.mp3/g))].map(async url=>{
+const audioChecks=Promise.all([...new Set((await Promise.all(['content','irratia'].map(n=>fs.readFile('batu/'+n+'.js','utf8')))).join('\n').match(/https:[^"\s]*?\.mp3/g))].map(async url=>{
  for(let attempt=0;attempt<2;attempt++)try{const r=await fetch(url,{headers:{Range:'bytes=0-2047'},signal:AbortSignal.timeout(12000)});const type=r.headers.get('content-type');await r.body?.cancel();return r.ok&&/audio|octet/.test(type)?true:[url.split('/').pop(),r.status,type]}catch(e){if(attempt)return [url.split('/').pop(),e.message]}
 }));
 const browser=await chromium.launch({executablePath:await bin.executablePath(),args:[...bin.args,'--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'],headless:true});
