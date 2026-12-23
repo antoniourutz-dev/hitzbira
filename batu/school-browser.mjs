@@ -11,6 +11,7 @@ export async function schoolChecks(p,origin){
    assert(info[1]>=info[2]-1,'HB overflow '+info.join(' '));
   }
  };
+ await p.click('#sustrai-auth-close');
  await open('audio/0','#track');await size();
  await p.click('#hbSubmit button');assert.equal(await p.locator('#hbScore h2').count(),0);
  await p.check('[name=q0][value="1"]');await p.reload();await p.locator('#track').waitFor();
