@@ -124,7 +124,7 @@ function createSakon(env,subjects,norm,fold,lab){
      v.items.map(w=>'<div class="sk-line">'+btn('sOne',label(w.name,good(w)?'✓':String(w.n).padStart(2,'0'))+'<small>'+(good(w)?'2/2':step(w,false)||step(w,true)?'1/2':'0/2')+'</small>'+I('play',15),'sk-row',w.id)+
        see(byUnit.get(w.unit),'§ '+w.unit,'back')+'<small>'+w.page+'. or. '+link('#ariketak/'+w.num+'-'+w.n,'Gehiago','back')+'</small></div>').join(''):
      [13,17].map(n=>'<h2>'+book(n).lv+'</h2><div class="sk-grid">'+volumes.filter(x=>x.lv===book(n).lv).map(x=>link('#koadernoak/'+x.num,'<small>'+x.num+'　 /　 '+total(x.items)+'</small><b>'+esc(x.title)+'</b><span>'+esc(x.theme)+'</span>'+I('arrow',16),'sk-card')).join('')+'</div>').join('');
-   show('<section class="g-wrap sk-map">'+heading+hero+hari.entry(v)+detail+'<p class="g-bib">Erreferentzia · Elkar, <i>Gramatika. Lan-koadernoa</i>, '+(v?v.num+'. koadernoa':'13–20')+'. Orrialdeek landutako gaiaren hasiera adierazten dute. HitzBiraren ariketa propioak dira. Zeregin irekiek eredua eta autoebaluazioa dituzte.</p></section>');
+   show('<section class="g-wrap sk-map">'+heading+(v?'':env.schoolBook.portal(db.lv))+hero+hari.entry(v)+detail+'<p class="g-bib">Erreferentzia · Elkar, <i>Gramatika. Lan-koadernoa</i>, '+(v?v.num+'. koadernoa':'13–20')+'. Orrialdeek landutako gaiaren hasiera adierazten dute. HitzBiraren ariketa propioak dira. Zeregin irekiek eredua eta autoebaluazioa dituzte.</p></section>');
  }
  function mission(num,oral){
    const v=book(num);

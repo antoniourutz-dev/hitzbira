@@ -93,7 +93,7 @@ async function student(b,req,origin){
  return reply({ok:true});
 }
 // The pre-existing email accounts retain their own sign-in and recovery flow.
-// This path is read-only and requires a separately enrolled, active student UUID.
+// This path requires a separately enrolled, active student UUID.
 async function legacySchool(b,req,origin){
  const deny=()=>response(403,{error:"denied"},origin);
  const token=req.headers.get('authorization')||'';
@@ -106,7 +106,7 @@ async function legacySchool(b,req,origin){
  const [profile]=await admin('/rest/v1/sr_app_profiles?'+params({select:'active',user_id:'eq.'+user.id}));
  if(!profile?.active)return deny();
  if(b.action==='schoolPlacement')return response(200,{schoolStudent:true,level:assignment.level,cohort:assignment.cohort,assignedAt:assignment.assigned_at},origin);
- if(!['schoolCatalog','schoolOpen','schoolGrade'].includes(b.action))return deny();
+ if(!['schoolCatalog','schoolOpen','schoolGrade','schoolLive'].includes(b.action))return deny();
  return response(200,await school.run(b,{user_id:user.id},false),origin);
 }
 Deno.serve(async req=>{

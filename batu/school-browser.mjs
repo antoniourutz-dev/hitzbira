@@ -33,12 +33,36 @@ export async function schoolChecks(p,origin){
  await open('proba/irr0','#track');await p.locator('.hb-source a[href*="eitb"]').waitFor();await size();
  await open('bitartekotza/C2','a[href="#bitartekotza/17"]');
  console.log('HB_EXAMS A1–C2 filters, reading to mediation, radio and editorial tests OK');
+ await open('liburua/3','.lib-chapter');await size();
+ await open('fitxa/ed-b2_datiboa_eta_nori_komunztadura','.g-article');await size();
+ await open('sorta/A1-0','[data-act=sortaRun]');await size();
+ await p.locator('[data-act=sortaRun]').first().click();await p.locator('.option').first().click();await p.locator('#response .response').waitFor();
+ await open('sorta/A1-0','[data-act=sortaRun]');await p.locator('[data-act=sortaRun]').last().click();
+ await p.fill('#typed','Miren');await p.locator('#fill button').click();await p.locator('#response .response').waitFor();
+ assert.equal(await p.locator('#response .miss').count(),0);
+ await open('sorta/C2-17','.lib-tabs');await size();
+ await open('berbetan','#lvPick');await size();assert.equal(await p.locator('#lvStart').innerText(),'Saioa hasi');
+ console.log('HB_LIBURU numeric index, editorial page, workbook choice, production and layouts OK');
  // Everything after this point runs with a local, in-memory school.
  function fixture(){
   const profile={id:'mock',active:true,school:true,admin:true,cohort:'Astelehena',level:'A2',assignedAt:'new'};
   const list=[],bank=[];
-  window.hbMock={list,bank};
-  window.SustraiCloud={ready:Promise.resolve(),canSaveStories:()=>true,storage:sessionStorage,flush(){},profile:()=>profile,user:()=>({id:'mock'}),client:()=>({}),internal:()=>true,isAdmin:()=>true,
+  window.hbMock={list,bank,frames:0};
+  window.WebSocket=class FakeWS{
+   static OPEN=1;
+   constructor(){this.readyState=1;this.bufferedAmount=0;setTimeout(()=>this.onopen?.(),25)}
+   send(value){
+    const body=JSON.parse(value);
+    const emit=o=>this.onmessage?.({data:JSON.stringify(o)});
+    if(body.setup)emit({setupComplete:{}});
+    if(body.realtimeInput?.audio&&++window.hbMock.frames===1){
+     emit({serverContent:{inputTranscription:{text:'Kaixo'}}});
+     emit({serverContent:{outputTranscription:{text:'Zer moduz?'},modelTurn:{parts:[{inlineData:{mimeType:'audio/pcm;rate=24000',data:'AAABAA=='}}]},turnComplete:true}});
+    }
+   }
+   close(){window.hbMock.ended=true}
+  };
+  window.SustraiCloud={ready:Promise.resolve(),headers:async h=>h,canSaveStories:()=>true,storage:sessionStorage,flush(){},profile:()=>profile,user:()=>({id:'mock'}),client:()=>({}),internal:()=>true,isAdmin:()=>true,
    student:async(action,b)=>{
     if(action==='schoolList')return {data:{list}};
     if(action==='schoolBank')return {data:{list:bank}};
@@ -76,5 +100,11 @@ export async function schoolChecks(p,origin){
  assert.equal(await p.inputValue('[name=published]'),'no');
  await p.goto(origin+'/#home');await p.locator('.hero').waitFor();
  assert((await p.locator('#settings .level').innerText()).includes('A2'));
+ await p.route('**/api/elkarrizketa',r=>r.fulfill({json:r.request().method()==='GET'?{ready:true}:{token:'synthetic',setup:{model:'mock'}}}));
+ await open('berbetan','#lvPick');await p.click('#lvStart');
+ await p.locator('#lvText').getByText('Zer moduz?').waitFor({timeout:8000});
+ await p.click('#lvMute');await p.click('#lvEnd');await p.waitForFunction(()=>window.hbMock.ended);
+ assert.equal(await p.locator('#lvMute').isVisible(),false);
+ console.log('HB_LIVE synthetic microphone, PCM streaming, caption, playback, mute and end OK');
  console.log('HB_SCHOOL_UI mock create, group, level, password, report, editor and placement OK');
 }

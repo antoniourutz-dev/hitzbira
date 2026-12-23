@@ -91,6 +91,10 @@ export function schoolAPI({admin,params,BASE,SERVICE,ANON}){
  async function run(b,u,manager){
   const ok={ok:true},bad={error:'invalid'},deny={error:'denied'};
   const a=b.action;
+  if(a==='schoolLive'){
+   const allowed=await admin('/rest/v1/rpc/hb_take_live_slot','POST',{p_user:u.user_id});
+   return allowed===true?{allowed:true}:{limited:true};
+  }
   if(a==='schoolCatalog'||(manager&&a==='schoolBank')){
    const list=await get(tests,{select:'id,title,level,kind,published,updated_at,revision',order:'updated_at.desc',...(a==='schoolCatalog'?{published:'eq.true'}:{})});
    return {list};

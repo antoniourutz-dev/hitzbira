@@ -192,7 +192,7 @@ function createHBBidea({recovery,B,D,g,db,store,cloud,canSave,today,finish,link,
   show('<section class="wb">'+back('bidea','Nire ibilbidea')+'<h1>Lan-koadernoak</h1><nav aria-label="Koadernoa aukeratu" class="wb-covers">'+
    D.levels.map((v,i)=>'<a href="#lanak/'+v+'" '+(v===lv?'aria-current="page"':'')+'><span>'+nums(i+1)+'　/　'+v+'</span><strong>'+esc(cover(v)[0])+'</strong><small>'+g.track(v).filter(r=>skill(r).complete).length+' / 12</small></a>').join('')+'</nav>'+
    '<div class="wb-banner"><div>'+label(lv+' · '+count+' / 12 unitate')+'<h2>'+esc(title)+'</h2><p>Irakurri egoera. Landu unitateak eta idatzi zure bertsioa.</p></div>'+
-   rail(link('#testua/'+lv,'Ireki testua'+I('arrow',16),'primary'),btn('wbPrint','Inprimatu koadernoa','soft',lv))+'</div>'+
+   rail(link('#testua/'+lv,'Ireki testua'+I('arrow',16),'primary'),link('#sorta/'+lv,'Ariketa-koadernoa','soft'),btn('wbPrint','Inprimatu koadernoa','soft',lv))+'</div>'+
    '<div class="wb-list">'+rows.map((r,i)=>card('#unitatea/'+r.id,nums(i+1),r.title,(skill(r).complete?'✓ Eginda · ':'')+msg(skill(r)))).join('')+'</div>'+
    '<h2>Sakondu</h2><div class="wb-list">'+more.map(b=>card('#ariketak/'+b.num,b.num,b.theme,b.list.length+' ariketa · '+b.extra.length+' berridazketa')).join('')+
    card('#lib/'+lv,lv,'Gramatika','Adibideak, fitxak eta salbuespenak')+card('#hitzak','H','Hitzak testuan','Hiztegia eta erabilera')+card('#aditzak','N','Aditzak testuan','Esanahia, kasua eta laguntzailea')+
