@@ -53,7 +53,7 @@
 
   async function loadServer() {
     await window.SustraiCloud.flush();
-    const [a, b] = await Promise.all([
+    const [a, b] = window.SustraiCloud.internal?.() ? await Promise.all([window.SustraiCloud.student('load'),window.SustraiCloud.student('results')]) : await Promise.all([
       client.from('sr_app_state').select('storage_key,value_text,updated_at').eq('user_id', profile.id).order('updated_at', { ascending: false }).limit(1500),
       client.from('sr_app_reading_results').select('id,client_attempt_key,score,max_score,correct,total,created_at,elapsed_seconds,response_summary,sr_exams(slug,title)').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(500)
     ]);

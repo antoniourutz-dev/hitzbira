@@ -293,7 +293,7 @@
     event.preventDefault();
     const name = $('displayName').value.trim();
     say('Gordetzen…');
-    const { data, error } = await client.rpc('sr_update_my_name', { p_name: name });
+    const { data, error } = window.SustraiCloud.internal?.()?await window.SustraiCloud.student('name',{name}):await client.rpc('sr_update_my_name', { p_name: name });
     if (error) { say(error.message === 'name_too_short' ? 'Izenak gutxienez 2 karaktere izan behar ditu.' : 'Ezin izan da gorde.'); return; }
     profile = data;
     window.SustraiCloud.setProfile?.(data);
@@ -305,7 +305,7 @@
   function wireAccount() {
     $('signedIn').hidden = false;
     $('displayName').value = profile.name || '';
-    $('identity').textContent = profile.email || '';
+    $('identity').textContent = (profile.email || '').replace(/@hitzbira[.]app$/i,'');
     $('profileForm').onsubmit = saveProfile;
     $('import').onclick = async () => { await window.SustraiCloud.importGuestData(); await load(); };
     $('export').onclick = exportData;
@@ -313,7 +313,7 @@
       if (!confirm('Hodeiko lan eta irakurmen-emaitza GUZTIAK ezabatuko dira. Gailu honetako gonbidatu-datuak ez. Jarraitu?')) return;
       if (!confirm('Ezin da desegin. Benetan ezabatu?')) return;
       say('Ezabatzen…');
-      const { error } = await client.rpc('sr_delete_my_work');
+      const { error } = window.SustraiCloud.internal?.()?await window.SustraiCloud.student('erase'):await client.rpc('sr_delete_my_work');
       if (error) { say('Ezin izan dira ezabatu.'); return; }
       location.reload();
     };

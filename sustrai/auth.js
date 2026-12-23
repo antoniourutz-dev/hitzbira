@@ -3,6 +3,17 @@
  'use strict';
  const API_URL = "https://awdajwrzxceqazmaorxc.supabase.co";
  const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF3ZGFqd3J6eGNlcWF6bWFvcnhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2MDcyMjUsImV4cCI6MjA4OTE4MzIyNX0.OjjmvIiGf020pF2Frie2wCPiVCAPO-uWWdzoN4nkwCQ";
+ const domain='@hitzbira.app';
+ function identity(value){
+   const input=value.trim().toLowerCase();
+   if(input.includes('@')&&!input.endsWith(domain))return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)?input:null;
+   const name=input.endsWith(domain)?input.slice(0,-domain.length):input;
+   return /^[a-z0-9][a-z0-9._-]{2,23}$/.test(name)?name+domain:null;
+ }
+ const internal=()=>state.user?.email?.toLowerCase().endsWith(domain);
+ async function student(action,fields={}){
+   return state.client.functions.invoke('hb-student-session',{body:{...fields,action}});
+ }
  const KEY_PREFIX = 'sustrai-';
  const state = {user:null,profile:null,client:null,cloud:new Map(),dirty:new Set(),deleted:new Set(),busy:false,notice:'',ready:false};
  const isWorkKey = key => typeof key==='string' && key.startsWith(KEY_PREFIX) && key.length<=180;
@@ -32,7 +43,7 @@
  let flushTimer=null;
  function schedule(){if(flushTimer!==null)return;flushTimer=setTimeout(()=>{flushTimer=null;flush()},700)}
  async function flush(){
-   if(!state.client || !state.user || state.busy || (!state.dirty.size&&!state.deleted.size)) return;
+   if(!state.client || !state.user || !cloudLoaded || state.busy || (!state.dirty.size&&!state.deleted.size)) return;
    state.busy=true;
    const uid=state.user.id;
    const keys=[...state.dirty];state.dirty.clear();
@@ -42,12 +53,12 @@
      if(keys.length){
        const rows=keys.filter(k=>state.cloud.has(k)).map(k=>({user_id:uid,storage_key:k,value_text:state.cloud.get(k),updated_at:new Date().toISOString()}));
        if(rows.length){
-         const {error}=await state.client.from('sr_app_state').upsert(rows,{onConflict:'user_id,storage_key'});
+         const {error}=internal()?await student('save',{rows}):await state.client.from('sr_app_state').upsert(rows,{onConflict:'user_id,storage_key'});
          if(error)throw error;
        }
      }
      if(removed.length){
-       const {error}=await state.client.from('sr_app_state').delete().eq('user_id',uid).in('storage_key',removed);
+       const {error}=internal()?await student('remove',{keys:removed}):await state.client.from('sr_app_state').delete().eq('user_id',uid).in('storage_key',removed);
        if(error)throw error;
      }
      notify('Gordeta hodeian');
@@ -61,7 +72,7 @@
  }
  let cloudLoaded=false;
  async function reloadCloud(){
-   const {data,error}=await state.client.from('sr_app_state').select('storage_key,value_text').eq('user_id',state.user.id).limit(2000);
+   const {data,error}=internal()?await student('load'):await state.client.from('sr_app_state').select('storage_key,value_text').eq('user_id',state.user.id).limit(2000);
    if(error)throw error;
    state.cloud.clear();
    for(const row of data||[])if(isWorkKey(row.storage_key))state.cloud.set(row.storage_key,row.value_text);
@@ -79,7 +90,7 @@
      if(error)throw error;
      if(data?.session?.user){
        state.user=data.session.user;
-       const joined=await state.client.rpc('sr_register_me');
+       const joined=internal()?await student('profile'):await state.client.rpc('sr_register_me');
        if(joined.error)throw joined.error;
        state.profile=joined.data;
        if(!state.profile?.active){notify('Kontua desaktibatuta dago.');return}
@@ -112,8 +123,8 @@
       <h2 id="sustrai-auth-title">Saioa hasi</h2>
       <p id="sustrai-auth-help">Gonbidatu gisa ere jarrai dezakezu. Kontuarekin zure lanak hodeian gordetzen dira, Nire espazioan ikusgai, eta administratzaileak jarraipena egin dezake.</p>
       <form id="sustrai-auth-form">
-        <label for="sustrai-auth-email">Helbide elektronikoa</label>
-        <input id="sustrai-auth-email" name="email" type="email" autocomplete="email" required maxlength="254">
+        <label for="sustrai-auth-email">Erabiltzaile-izena</label>
+        <input id="sustrai-auth-email" name="email" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="sustrai-auth-help" placeholder="ane23" required maxlength="254">
         <label for="sustrai-auth-pass">Pasahitza</label>
         <input id="sustrai-auth-pass" name="password" type="password" autocomplete="current-password" required>
         <button type="submit" id="sustrai-auth-submit">Sartu</button>
@@ -121,7 +132,7 @@
       <p id="sustrai-auth-message" role="status" aria-live="polite"></p>
       <div class="sustrai-auth-links">
         <button type="button" data-auth-mode="login">Saioa hasi</button>
-        <button type="button" data-auth-mode="signup">Kontua sortu</button>
+        <button type="button" data-auth-mode="info">Nola lortu kontua?</button>
         <button type="button" data-auth-mode="reset">Pasahitza berreskuratu</button>
       </div>
     </section>`;
@@ -134,9 +145,14 @@
  }
  let dialogMode='login',focusBefore=null;
  function setDialogMode(mode){
+   if(mode==='info'){
+     document.getElementById('sustrai-auth-message').textContent='Eskatu erabiltzaile-izena eta pasahitza administratzaileari. Ondoren, idatzi biak hemen.';
+     return;
+   }
+   if(mode==='signup'&&!state.profile?.admin)return;
    dialogMode=mode;const $=id=>document.getElementById(id);
    $('sustrai-auth-message').textContent='';
-   $('sustrai-auth-title').textContent=({login:'Saioa hasi',signup:'Kontua sortu',reset:'Pasahitza berreskuratu',recover:'Pasahitz berria'})[mode];
+   $('sustrai-auth-title').textContent=({login:'Saioa hasi',signup:'Ikaslearen kontua sortu',reset:'Pasahitza berreskuratu',recover:'Pasahitz berria'})[mode];
    $('sustrai-auth-submit').textContent=({login:'Sartu',signup:'Erregistratu',reset:'Bidali berreskurapen-esteka',recover:'Gorde pasahitz berria'})[mode];
    const pass=$('sustrai-auth-pass');
    pass.required=mode!=='reset';pass.hidden=mode==='reset';
@@ -146,6 +162,19 @@
    const email=$('sustrai-auth-email');email.required=mode!=='recover';
    email.parentElement.querySelector('label[for="sustrai-auth-email"]').hidden=mode==='recover';
    email.hidden=mode==='recover';
+   email.disabled=email.hidden;
+   if(mode==='signup')email.value='';
+   document.querySelectorAll('#sustrai-auth-modal [data-auth-mode]').forEach(btn=>btn.hidden=mode==='signup'||mode==='recover');
+   pass.disabled=pass.hidden;
+   pass.value='';
+   $('sustrai-auth-help').textContent=({
+     login:'Idatzi zure erabiltzaile-izena. Lehendik posta elektronikoarekin sartzen bazinen, helbide osoa ere erabil dezakezu.',
+     signup:'Aukeratu ikaslearen erabiltzaile-izena (3–24 karaktere) eta gutxienez 8 karaktereko pasahitza. Ez duzu posta elektronikorik behar.',
+     reset:'Erabiltzaile-izenarekin sartzen bazara, eskatu laguntza administratzaileari. Posta elektronikoarekin sartzen bazara, idatzi helbide osoa.',
+     recover:'Idatzi gutxienez 8 karaktereko pasahitz berria.'
+   })[mode];
+   if(mode==='reset')email.previousElementSibling.textContent='Erabiltzaile-izena edo posta elektronikoa';
+   else email.previousElementSibling.textContent='Erabiltzaile-izena';
    pass.autocomplete=mode==='login'?'current-password':'new-password';
  }
  function openDialog(mode='login'){
@@ -158,37 +187,45 @@
  }
  function closeDialog(){
    const modal=document.getElementById('sustrai-auth-modal');if(modal)modal.hidden=true;
+   if(modal)modal.querySelector('#sustrai-auth-pass').value='';
    document.body.classList.remove('sustrai-auth-open');
    focusBefore?.focus?.();
  }
  async function submitDialog(event){
    event.preventDefault();const form=event.currentTarget,submit=form.querySelector('[type="submit"]');
-   const email=form.elements.email.value.trim().toLowerCase(),password=form.elements.password.value;
+   const email=identity(form.elements.email.value),password=form.elements.password.value;
    const out=document.getElementById('sustrai-auth-message');
+   if(dialogMode!=='recover'&&!email){out.textContent='Erabili 3–24 karaktere. Hasi letra edo zenbaki batekin eta erabili a-z, 0-9, puntua, marratxoa edo azpimarra.';return}
+   if(dialogMode==='reset'&&email.endsWith(domain)){out.textContent='Jarri harremanetan administratzailearekin pasahitza aldatzeko.';return}
    if(!state.client){out.textContent='Ezin da autentifikazio-zerbitzua ireki.';return}
    submit.disabled=true;out.textContent='';
    try{
      let result;
      if(dialogMode==='login')result=await state.client.auth.signInWithPassword({email,password});
      else if(dialogMode==='signup'){
-       if(email.endsWith('@sustrai.app')){out.textContent='Sustrai kontuak administratzaileak sortzen ditu. Eskatu kontua edo hasi saioa.';return}
-       result=await state.client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+'/'}});
+       if(!email.endsWith(domain)||!state.profile?.admin){out.textContent='Idatzi erabiltzaile-izena bakarrik.';return}
+       const username=email.split('@')[0];
+       if(new TextEncoder().encode(password).length>72){out.textContent='Pasahitza luzeegia da.';return}
+       result=await student('provision',{username,password});
+       form.elements.password.value='';
+       if(result.error||!result.data?.ok){out.textContent='Ezin da kontua sortu. Egiaztatu izena erabilgarri dagoela eta pasahitza egokia dela.';return}
+       form.elements.email.value='';
+       out.textContent='Kontua sortuta. Erabiltzaile-izena: '+username;
+       return;
      }
      else if(dialogMode==='reset')result=await state.client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});
      else result=await state.client.auth.updateUser({password});
     if(result.error)throw result.error;
-    if(dialogMode==='login'){location.reload();return}
+    if(dialogMode==='login'){form.elements.password.value='';location.reload();return}
     if(dialogMode==='recover'){out.textContent='Pasahitza aldatuta.';setTimeout(()=>location.assign('/'),500);return}
-    out.textContent=dialogMode==='signup'
-       ? 'Kontsultatu posta elektronikoa eta baieztatu kontua; ondoren, hasi saioa.'
-       : 'Kontua badago, berreskurapen-esteka bidaliko da posta elektronikora.';
+    out.textContent='Kontua badago, berreskurapen-esteka bidaliko da posta elektronikora.';
     form.elements.password.value='';
    }catch(err){out.textContent=friendlyAuthError(err)}
    finally{submit.disabled=false}
  }
  function friendlyAuthError(err){
    const msg=String(err?.message||err||'').toLowerCase();
-   if(msg.includes('invalid login')||msg.includes('invalid credentials'))return 'Helbidea edo pasahitza ez da zuzena.';
+   if(msg.includes('invalid login')||msg.includes('invalid credentials'))return 'Erabiltzaile-izena edo pasahitza ez da zuzena.';
    if(msg.includes('email not confirmed')||msg.includes('email_confirmation'))return 'Baieztatu lehenik posta elektronikoa.';
    if(msg.includes('user already registered'))return 'Helbide honekin kontua badago. Hasi saioa edo berreskuratu pasahitza.';
    if(msg.includes('password')&&msg.includes('least'))return 'Pasahitzak gutxienez 8 karaktere izan behar ditu.';
@@ -222,13 +259,15 @@
      trigger.append(avatar,name);
      const menu=document.createElement('div');menu.id='sustrai-account-menu';menu.className='sustrai-account-menu';menu.hidden=true;
      menu.append(menuItem('a','Nire espazioa',a=>{a.href='/mi-espacio/'}));
+     if(state.profile.admin)menu.append(menuItem('button','Ikaslearen kontua sortu',b=>{b.onclick=()=>{closeAccountMenu();openDialog('signup')}}));
+     if(internal())menu.append(menuItem('button','Pasahitza aldatu',b=>{b.onclick=()=>{closeAccountMenu();openDialog('recover')}}));
      if(state.profile.admin)menu.append(menuItem('a','Kudeaketa',a=>{a.href='/admin/'}));
      menu.append(menuItem('button','Inportatu gonbidatu-lanak',b=>{b.onclick=()=>{closeAccountMenu();importGuestData()}}));
      menu.append(menuItem('button','Irten',b=>{b.onclick=async()=>{closeAccountMenu();await flush();await state.client.auth.signOut();location.assign('/')}}));
      trigger.onclick=()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));if(open)menu.querySelector('.sustrai-account-item')?.focus()};
      el.append(trigger,menu);
    } else {
-     const login=document.createElement('button');login.type='button';login.className='sustrai-account-button';login.textContent='Sartu';login.setAttribute('aria-label','Sartu edo erregistratu');login.onclick=()=>openDialog();el.append(login);
+     const login=document.createElement('button');login.type='button';login.className='sustrai-account-button';login.textContent='Sartu';login.setAttribute('aria-label','Saioa hasi');login.onclick=()=>openDialog();el.append(login);
    }
  }
  window.SustraiCloud={
@@ -237,7 +276,7 @@
      try{return Array.from({length:raw.length},(_,i)=>raw.key(i)).filter(isWorkKey);}catch{return [];}
    },
    canSaveStories:()=>!state.user || (cloudLoaded && !!state.profile?.active),
-   storage,headers,client:()=>state.client,profile:()=>state.profile,user:()=>state.user,
+   storage,headers,internal,student,client:()=>state.client,profile:()=>state.profile,user:()=>state.user,
    isAdmin:()=>!!state.profile?.admin,flush,importGuestData,openLogin:openDialog,
    setProfile:(next)=>{if(next)state.profile=next},
    refreshAccount:renderAccount,
