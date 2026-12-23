@@ -32,6 +32,13 @@ for(const p of pages.filter(p=>p.passage)){
  for(const q of xs)assert(g.books.some(r=>r.id===q.lesson),q.id);
 }
 assert.equal(g.folio.pointer.size,916);
+const linked=[...g.books,...g.folio.rows].filter(r=>g.folio.footer(r).includes('eg-elkar'));
+assert(linked.length>=185);
+for(const r of g.books){
+ const ix=g.track(r.level).indexOf(r);
+ const next=g.track(r.level)[ix+1];
+ if(next)assert(g.folio.footer(r).includes(next.title),r.id);
+}
 for(const r of g.folio.rows){
  const html=g.folio.deepen(r);
  assert(!html.includes('undefined')&&html.length>200,r.id);

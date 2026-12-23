@@ -135,7 +135,7 @@ function createGramategia(env,subjects,norm){
    '<h2>Kontuz honekin</h2><p>'+esc(r.note)+'</p>'+btn('mFix','Zuzendu beste esaldi bat','soft tiny',k)+
    '<h2>Nori ari zatzaizkio?</h2><p class="meta">'+esc(f[1])+' · Taldeko bi eredu, egoeraren arabera.</p><div id="mReg">'+reg(r)+'</div>'+
    '<div class="m-rail">'+btn('gOwn',I('edit',16)+'Nire esaldia','primary',r.id)+(m?link('#bizi/'+m,'Esaldi bizia','soft'):'')+link('#erronka','Azterketak','back')+'</div>'+
-   (next?'<div class="m-foot">'+goto(next,'Hurrengoa · '+next.title)+'</div>':link(path('denak',l),'Beste gai bat '+I('arrow',16),'back'));
+   (next?'<div class="m-foot">'+goto(next,'Beste erronka bat · '+next.title)+'</div>':link(path('denak',l),'Beste gai bat '+I('arrow',16),'back'));
  }
  let chosen=HBEgoerak[0];
  function exam(id){

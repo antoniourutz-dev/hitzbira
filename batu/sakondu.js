@@ -78,11 +78,11 @@ function createSakon(env,subjects,norm,fold,lab){
    const parent=lab.rows.find(p=>p.unit===r.parent),others=all.filter(w=>w.unit===r.unit),steps=flag(r);
    const sib=rows.filter(x=>x.parent===r.parent),i=sib.indexOf(r),next=sib[i+1]||rows[(r.idx+1)%rows.length];
    return '<div class="sk-view"><div class="sk-kicker">'+link('#sakon/'+r.subject,'§ '+r.unit+'　·　Azpiatalak','back')+'<span>'+ (done(r)?'Biak eginda':steps?'1 / 2 eginda':'0 / 2 eginda')+'</span></div>'+
-     '<p class="sk-rule">'+esc(r.desc)+'</p><div class="sk-paper">'+mini(r,0)+mini(r,1)+'</div>'+
+     '<h3>Entzun bi ereduak</h3><div class="sk-paper">'+mini(r,0)+mini(r,1)+'</div>'+
      '<div class="rail">'+btn('sStart',I('play',17)+(steps&&!done(r)?'Jarraitu':'Probatu biak'),'primary',r.unit)+btn('sBuild',I('repeat',17)+'Ordenatu','soft',r.unit)+btn('sWrite',I('edit',16)+'Nire esaldia','soft',r.unit)+'</div>'+
      '<div id="skBuild"></div><p class="meta">Lehenik, aukeratu testuinguruari dagokion forma. Gero, osatu bigarren eredua buruz. Idazlanak zure kabuz berrikusiko dituzu.</p>'+
      (others.length?'<h3>Lan-koadernoan probatu</h3>'+others.map(w=>btn('sOne',label(w.name,book(w.num).lv+' · '+w.num)+I('arrow',16),'sk-row',w.id)).join(''):'')+
-     '<div class="sk-tail">'+see(parent,'Atal nagusia · '+parent.title,'sk-inline')+see(next,'Hurrengoa · '+next.title,'sk-inline')+'</div></div>'
+     '<div class="sk-tail">'+see(parent,'Atal nagusia · '+parent.title,'sk-inline')+see(next,'Beste azpiatal bat · '+next.title,'sk-inline')+'</div></div>'
  }
  let filter={sub:0,lv:'',q:'',limit:30,mode:'all'};
  function index(arg){

@@ -48,7 +48,7 @@ function createHBGrammar(env){
  const track=lv=>books.filter(r=>r.level===lv);
  const queue=lv=>{const a=track(lv),recent=byId(progress.last[lv]);return recent&&recent.level===lv&&!recent.kind&&!done(recent)?recent:a.find(r=>!done(r))||a[0]};
  const bookUrl=id=>'#fitxa/'+encodeURIComponent(id);
- const nextBook=r=>{const others=track(r.level);return others.slice(r.pos+1).concat(others.slice(0,r.pos)).find(x=>!done(x))||others[r.pos+1]};
+ const nextBook=r=>track(r.level)[r.pos+1];
  const book=HBLiburua({env,subjects,notes,books,all:()=>catalog,byId,done,row:(r,n)=>row(r,n),own});
  env.schoolBook=book;
  const folio=HBIndex(env,{books,lab,sakon,queue,track});

@@ -57,7 +57,12 @@ export async function schoolChecks(p,origin){
  await p.locator('.eg-end nav a[href="#fitxa/artikulua"]').click();await p.locator('.eg-side .eg-selected[href="#fitxa/artikulua"]').waitFor();
  await open('aurkibidea/6','.eg-sections');await size();
  console.log('HB_EGO page lookup, chapter, course, notebook and sequence OK');
- await open('bilatu/q=partitivo','#orSearch');
+ await open('fitxa/sakon-4.1.2.8','.eg-elkar');
+ await p.click('.eg-elkar summary');await size();
+ await p.locator('.eg-elkar a[href^="#orria/k13-"]').first().click();await p.locator('#orForm').waitFor();
+ await open('aurkibidea','.eg-jump');
+ await p.fill('.eg-jump input','partitivo');await p.click('.eg-jump button');
+ await p.locator('#orSearch').waitFor();
  await p.locator('#orHits a[href="#fitxa/partitiboa"]').waitFor();await size();
  await p.click('#orHits a[href="#fitxa/partitiboa"]');
  assert.match(await p.locator('.or-explain').innerText(),/15. araua/);
