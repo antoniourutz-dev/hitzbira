@@ -21,7 +21,7 @@ const refs=[...g.sakon.hari.rows,...g.sakon.hari.rewrites];
 for(const t of refs)assert(ids.has(t.id),t.id);
 for(const lv of ctx.D.levels){
  assert.equal(pages.filter(p=>p.lv===lv&&p.unit).length,12);
- assert.equal(pages.filter(p=>p.lv===lv&&!p.unit&&!p.vol&&!p.ego).length,4);
+ assert.equal(pages.filter(p=>p.lv===lv&&!p.unit&&!p.vol&&!p.ego&&!p.argitu).length,4);
 }
 for(const t of g.book.lessonSets)assert(ctx.HBAzaldu[t.id]);
 for(const id of Object.keys(ctx.HBAzaldu))assert(g.books.find(b=>b.id===id),id);
@@ -45,7 +45,34 @@ for(const r of g.folio.rows){
  assert(g.folio.pointer.get(r.id).make().some(q=>q.lesson===r.id),r.id);
 }
 for(const r of g.books){assert(g.folio.reason(r).length>260,r.id)}
-assert.equal(ids.size,refs.length+72*6+144+36+916*2+72);
+const ar=g.folio.argitu;
+assert.equal(ar.byId.size,916);
+assert.equal(ar.examples.size,916);
+const frames=new Set(),mapped=new Set();
+for(const lv of ctx.D.levels){
+ const list=ar.pages.filter(t=>t.lv===lv);
+ assert(list.length>1);
+ for(const [j,p] of list.entries()){
+  assert.equal(p.next,list[j+1]?.id||'itzuli-'+lv);
+  assert(engine.pages.has(p.next));
+  const qs=p.make();assert(qs.length>=8&&qs.length<=9);
+  assert(qs.some(q=>q.options)&&qs.some(q=>q.literal)&&qs.at(-1).self);
+  for(const [i,q] of qs.entries()){
+   const r=g.folio.rows.find(t=>t.id===q.lesson),x=ar.examples.get(q.lesson);
+   assert.equal(r.level,lv);
+   assert.equal(ar.target(r),'#orria/'+p.id+'@'+i);
+   assert.equal(q.answer,x.a);assert(!mapped.has(r.id));mapped.add(r.id);
+   assert(!frames.has(x.prompt),x.prompt);frames.add(x.prompt);
+   assert(x.reason.length>15&&x.ref.includes('Euskaltzaindia')&&x.prompt.includes('_____'),r.id);
+   assert(q.why.includes(x.reason)&&!x.model.match(/[\[\]~\u00ad]/),q.id);
+   assert(!ctx.B.match(q,x.b),r.id);
+   assert(g.folio.deepen(r).includes('data-argitu='),r.id);
+  }
+ }
+}
+assert.equal(mapped.size,916);
+console.log('HB_ARGITU',ar.pages.length,'sheets',frames.size,'unique contexts and topic links OK');
+assert.equal(ids.size,refs.length+72*6+144+36+916*2+72+916);
 assert.equal(Object.keys(ctx.HBAzaldu).length,72);
 const entries=engine.entries();
 assert(!entries.some(t=>!t.title||!t.url||t.url.includes('undefined')));

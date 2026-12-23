@@ -64,23 +64,44 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
   });
  }
  for(const page of g.folio.sets)add(page);
+ for(const page of g.folio.argitu.pages)add(page);
  for(const series of HBBerrikuspena)add(hbReviewSheet(B,series));
  const strip=s=>String(s??'').replace(/\*/g,'').replace(/\s+/gu,' ').trim();
  const cut=(s,n=135)=>strip(s).length>n?strip(s).slice(0,n).replace(/\s+\S*$/,'')+'…':strip(s);
  const menu=lv=>'<nav class="rail" aria-label="Mailak">'+levels.map(l=>link('#orriak/'+l,l,l===lv?'primary tiny':'soft tiny')).join('')+'</nav>';
  const status=p=>{
   const x=read(p),n=Object.keys(x.checked).length,a=Object.values(x.values).filter(v=>String(v).trim()).length;
-  return n===p.count?(Object.values(x.checked).some(s=>s==='miss'||s==='again')?'Berrikusi':'Zuzenduta'):a?a+' / '+p.count+' beteta':p.count+' ariketa';
+  return n===p.count?(Object.values(x.checked).some(s=>s==='miss'||s==='again')?'Berrikusi':Object.values(x.checked).includes('model')?'Alderatu':'Zuzenduta'):a?a+' / '+p.count+' beteta':p.count+' ariketa';
  };
  function card(p){
   return link(at(p),'<small>'+esc((p.range||p.lv)+' · '+status(p))+'</small><strong>'+esc(p.range?cut(p.note,72):p.title)+'</strong><span>'+esc(p.range?p.title:cut(p.note,100))+'</span>','or-card');
  }
+ function guide(all,lv){
+  const list=all.filter(p=>p.argitu);
+  if(!list.length)return '';
+  const inProgress=[],errors=[],empty=[],models=[],completed=[];
+  for(const p of list){
+   const state=read(p),s=Object.values(state.checked);
+   if(s.some(v=>v==='miss'||v==='again'))errors.push(p);
+   else if(s.includes('model'))models.push(p);
+   else if(s.length===p.count)completed.push(p);
+   else if(Object.keys(state.values).some(k=>B.clean(state.values[k])))inProgress.push(p);
+   else empty.push(p);
+  }
+  const next=errors[0]||models[0]||inProgress[0]||empty[0];
+  const action=errors.length?'Hutsak berrikusi':models.length?'Ereduarekin alderatu':inProgress.length?'Jarraitu':completed.length?'Hurrengo orria':'Hasi lehen orrian';
+  return '<section class="ar-cover"><div><div class="eyebrow">'+lv+' · GRAMATIKA</div><h2>Ulertu eta erabili</h2>'+
+   '<p>Aukeratu, osatu eta azaldu azken erantzuna. Zuzendu dena batera.</p>'+
+   '<div class="ar-meter"><progress value="'+completed.length+'" max="'+list.length+'" aria-label="Landutako orriak"></progress><small>'+completed.length+' / '+list.length+' orri · '+list.reduce((n,p)=>n+p.count,0)+' ariketa</small></div></div>'+
+   (next?link(at(next),action+' · '+next.number+' →','primary'):link('#orria/itzuli-'+lv,'Amaierako erronka →','primary'))+
+   '<details class="ar-list"><summary>Koadernoaren aurkibidea</summary><div class="or-cards">'+list.map(card).join('')+'</div></details></section>';
+ }
  function index(arg){
   const lv=levels.includes(arg)?arg:db.lv,all=[...pages.values()].filter(p=>p.lv===lv);
-  const started=all.filter(p=>{const x=read(p);return Object.keys(x.values).length&&Object.keys(x.checked).length<p.count});
-  show('<section class="g-wrap or-main">'+back('practice','Landu')+'<div class="eyebrow">LAN-KOADERNOAK　/　'+lv+'</div><h1>Ariketa-orriak</h1><p>Bete orri osoa eta zuzendu batera. Hutsak berriro egin ditzakezu, asmatutakoak aldatu gabe.</p>'+menu(lv)+
+  const started=all.filter(p=>!p.argitu).filter(p=>{const x=read(p);return Object.keys(x.values).length&&Object.keys(x.checked).length<p.count});
+  show('<section class="g-wrap or-main">'+back('practice','Landu')+'<div class="eyebrow">LAN-KOADERNOAK　/　'+lv+'</div><h1>Ariketa-orriak</h1><p>Bete orri osoa eta zuzendu batera. Hutsak berriro egin ditzakezu, asmatutakoak aldatu gabe.</p>'+menu(lv)+guide(all,lv)+
    (started.length?'<div class="rail"><b>Jarraitu</b>'+started.map(p=>link(at(p),esc(p.range||p.title),'soft tiny')).join('')+'</div>':'')+
-   '<h2>Testuinguruan landu</h2><div class="or-cards">'+all.filter(p=>!p.vol&&!p.unit&&!p.ego).map(card).join('')+'</div>'+
+   '<h2>Testuinguruan landu</h2><div class="or-cards">'+all.filter(p=>!p.vol&&!p.unit&&!p.ego&&!p.argitu).map(card).join('')+'</div>'+
    '<h2>Euskal Gramatika Osoa · '+lv+'</h2>'+g.folio.groups.map(([title],i)=>{
     const pages=all.filter(p=>p.ego===i+1);
     return pages.length?'<details class="or-chapter eg-work"><summary>0'+(i+1)+' · '+esc(title)+' <small> · '+pages.length+' orri · '+pages.reduce((n,p)=>n+p.count,0)+' ariketa</small></summary><div class="or-cards">'+pages.map(card).join('')+'</div></details>':'';
@@ -90,7 +111,9 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
  }
  const order=(q,s)=>Array.from(q.id+'|'+s).reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,2166136261);
  function sheet(arg){
-  const p=pages.get(arg);if(!p)return index();
+  const [pageId,offset]=String(arg||'').split('@');
+  const p=pages.get(pageId);if(!p)return index();
+  const focusIndex=p.argitu&&/^\d+$/.test(offset)&&Number(offset)<p.count?Number(offset):-1;
   const xs=p.make(),x=read(p),k=key(p);
   const retry=i=>['miss','again'].includes(x.checked[i]);
   const pending=()=>xs.map((q,i)=>i).filter(i=>!x.checked[i]&&B.clean(x.values[i]||''));
@@ -109,7 +132,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
    const explanation=detail&&!ok?detail+'\n'+q.why:q.why;
    const verdict={right:'Ongi',miss:'Berrikusi',model:'Alderatu ereduarekin',seen:'Alderatuta',again:'Berriro landu'};
    return (xs[i-1]?.heading===q.heading?'':'<h2 class="or-block">'+esc(q.heading)+'</h2>')+
-    '<fieldset class="or-line '+(s?'or-'+s:'')+'" id="'+id+'" tabindex="-1"><legend><b>'+String(i+1).padStart(2,'0')+'</b> '+esc(q.label||q.prompt)+'</legend>'+
+    '<fieldset class="or-line '+(s?'or-'+s:'')+(i===focusIndex?' ar-target':'')+'" id="'+id+'" tabindex="-1"><legend><b>'+String(i+1).padStart(2,'0')+'</b> '+esc(q.label||q.prompt)+'</legend>'+
     (q.label?'<p>'+esc(q.prompt)+'</p>':'')+(!p.passage&&q.context?'<small>'+esc(q.context)+'</small>':'')+control+
     (!s&&q.help?'<details data-hint="'+i+'"><summary>Pista ikusi</summary><p>'+esc(q.help)+'</p></details>':'')+
     (s?'<div class="or-note"><strong>'+verdict[s]+'</strong>'+(s==='miss'?'<p>Erantzuna · '+esc(q.answer)+'</p>':'')+
@@ -120,15 +143,15 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
    const scores=Object.values(x.checked),miss=xs.filter((q,i)=>retry(i)).length,hits=scores.filter(s=>s==='right').length,
     total=hits+scores.filter(s=>s==='miss').length,n=scores.length;
    const pageNav=p.vol?'<nav class="rail" aria-label="Koadernoko orriak">'+p.siblings.map((id,i)=>link('#orria/'+id,''+(i+1),id===p.id?'primary tiny':'soft tiny')).join('')+'</nav>':'';
-   const next=p.next?link('#orria/'+p.next,'Hurrengo orria →','soft'):p.unit?link('#idatzi/'+p.unit,'Idatzi zure adibidea','soft'):link('#orriak/'+p.lv,'Beste gai bat','soft');
+   const next=p.argitu&&(miss||scores.includes('model'))?'':p.next?link('#orria/'+p.next,p.next.startsWith('itzuli-')?'Amaierako erronka →':'Hurrengo orria →','soft'):p.unit?link('#idatzi/'+p.unit,'Idatzi zure adibidea','soft'):link('#orriak/'+p.lv,'Beste gai bat','soft');
    const summary='<section id="orSummary" class="or-sum" tabindex="-1" aria-live="polite">'+(n?'<strong>'+(total?hits+' / '+total+' zuzen · ':'')+n+' / '+xs.length+' berrikusita</strong>'+
     (scores.includes('model')?'<span>Irakurri ereduak eta alderatu zure erantzunak.</span>':'')+
     (miss?btn('orRetry','Hutsak berriro egin · '+miss,'soft tiny'):''):'')+(n===xs.length?next:'')+'</section>';
    show('<section class="g-wrap or-main or-sheet">'+back('orriak/'+p.lv,'Ariketa-orriak')+
-    '<div class="eyebrow">'+p.lv+'　/　'+(p.vol?p.vol+'. KOADERNOA · '+p.number+'. ORRIA':'LAN-KOADERNOA')+'</div><h1>'+esc(p.title)+'</h1><p>'+esc(p.note)+'</p>'+
+    '<div class="eyebrow">'+p.lv+'　/　'+(p.argitu?'ULERTU ETA ERABILI · '+p.number+'. ORRIA':p.vol?p.vol+'. KOADERNOA · '+p.number+'. ORRIA':'LAN-KOADERNOA')+'</div><h1>'+esc(p.title)+'</h1><p>'+esc(p.note)+'</p>'+
     (p.passage?'<article class="or-explain or-passage"><div class="eyebrow">IRAKURRI</div><p>'+esc(p.passage)+'</p><small>'+esc(p.source)+'</small></article>':'')+
     (p.vol?'<p class="meta">Elkar · Gramatika. Lan-koadernoa '+p.vol+' · '+p.range+' · HitzBiraren ariketa propioak</p>'+pageNav:'')+
-    '<div class="rail">'+(p.ego?link('#aurkibidea/'+p.ego,'Kapituluaren aurkibidea','soft tiny'):p.passage?link('#orriak/'+p.lv,'Beste ariketak','soft tiny'):p.unit?link('#fitxa/'+p.unit,'Azalpena eta adibideak','soft tiny'):p.vol?link('#ariketak/'+p.vol,'Banaka landu','soft tiny'):link('#sorta/'+p.lv,'Ereduak ikusi','soft tiny'))+
+    '<div class="rail">'+(p.argitu?link('#aurkibidea','Gramatikaren aurkibidea','soft tiny'):p.ego?link('#aurkibidea/'+p.ego,'Kapituluaren aurkibidea','soft tiny'):p.passage?link('#orriak/'+p.lv,'Beste ariketak','soft tiny'):p.unit?link('#fitxa/'+p.unit,'Azalpena eta adibideak','soft tiny'):p.vol?link('#ariketak/'+p.vol,'Banaka landu','soft tiny'):link('#sorta/'+p.lv,'Ereduak ikusi','soft tiny'))+
     btn('orPrint','Inprimatu','plain tiny')+(n?btn('orReset','Berriro hasi','plain tiny'):'')+'</div>'+
     (xs.some(q=>q.self||q.modelOnly)?'<p class="meta">Idazketa librean, alderatu zure erantzuna ereduarekin. Beste formulazio egoki batzuk ere egon daitezke. Alderatzeko utzitakoak ez dira notan sartzen.</p>':'')+summary+
     '<form id="orForm" autocomplete="off">'+xs.map(display).join('')+'<div class="or-foot"><div><b id="orCount"></b><small id="orSave"></small></div>'+
@@ -184,7 +207,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
    refresh();
    if(focus){const el=root.querySelector('#'+focus);el?.focus({preventScroll:true});el?.scrollIntoView({block:'center'})}
   }
-  render();
+  render(focusIndex<0?'':'or'+focusIndex);
  }
  const types={fitxa:'Gramatika',orria:'Ariketa-orriak',audio:'Entzumena',text:'Irakurmena',med:'Bitartekotza',lab:'Beste baliabideak'};
  const fold=s=>String(s||'').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();

@@ -387,6 +387,7 @@ function HBIndex(env,g){
    sets.push(p);for(const r of items)pointer.set(r.id,p);
   }
  }
+ const argitu=HBArgitu(env,rows,concept,groups,anchor);
  const progress=db.gram;
  function current(lv){
   const pos=progress.bookmark;
@@ -466,16 +467,15 @@ function HBIndex(env,g){
  }
  function deepen(r){
   const f=family(r),lesson=lessonFor(r),base=r.kind===5?g.lab.rows.find(t=>t.unit===r.parent):r;
-  const pair=r.kind===5?r.a.match(/\[([^~\]]+)~([^\]]+)\]/):null;
-  const ask=base?g.lab.question(base):null,correct=pair?.[1]||ask?.answer,other=pair?.[2]||base?.other;
   const reading=lesson&&Object.hasOwn(HBAzaldu,lesson.id)?HBAzaldu[lesson.id]:null;
-  return '<div class="eg-depth"><div class="eyebrow">'+esc(concept(r)||titles.get(f))+'</div>'+
-   (reading?'<h2>'+esc(reading[0])+'</h2><p>'+esc(reading[1])+'</p><p>'+esc(reading[4])+'</p>'+link(vis(lesson),'Ikasgaia irakurri · '+esc(lesson.title),'back'):
-    '<h2>'+esc(HBAtalak.families.find(t=>t[0]===f)[1])+'</h2><p>'+esc(framing[f])+'</p>'+(r.kind===5?'<p>'+esc(base.note)+'</p>':''))+
-   '<h3>'+esc(correct)+' ala '+esc(other)+'?</h3>'+
-   (r.kind===5?'<p>'+esc(r.desc)+'</p><p class="eg-quote">'+esc(base.sample)+'</p><p>'+esc(base.why)+'</p>':
-    '<p class="eg-quote">'+esc(r.sample)+'</p><p>'+esc(r.desc)+'</p><p class="eg-quote">'+esc(r.pair)+'</p><p>'+esc(r.tip)+'</p>')+
-   '<div class="rail">'+link('#orria/'+pointer.get(r.id).id,'Landu koadernoan →','primary')+'</div></div>';
+  const deeper='<details class="eg-more ar-more"><summary>Sakondu · '+esc(HBAtalak.families.find(t=>t[0]===f)[1])+'</summary>'+
+    '<p>'+esc(framing[f])+'</p>'+
+    (r.kind===5?'<h3>'+esc(base.title)+'</h3><p class="eg-quote">'+esc(base.sample)+'</p><p>'+esc(base.why)+'</p><p>'+esc(base.note)+'</p>'+link(vis(base),'Atal nagusia · '+anchor(base),'back'):'')+
+    (reading?'<h3>'+esc(reading[0])+'</h3><p>'+esc(reading[1])+'</p><p>'+esc(reading[4])+'</p>'+link(vis(lesson),'Ikasgaia irakurri · '+esc(lesson.title),'back'):'')+'</details>';
+  const loc=argitu.byId.get(r.id);
+  return '<div class="eg-depth">'+argitu.panel(r)+deeper+
+   '<div class="rail">'+link(argitu.target(r),'Landu koadernoan →','primary')+
+   '<small>'+esc(r.level+' · '+loc.page.number+'. orria · '+(loc.index+1)+'. ariketa')+'</small></div></div>';
  }
  function reason(r){
   const c=HBKontrasteak.get(r.id),a=r.exercise.match(/\[([^\]]+)\]/)[1];
@@ -495,7 +495,7 @@ function HBIndex(env,g){
  function footer(r){
   if(![0,4,5].includes(r.kind))return '';
   const pool=r.kind?rows:g.track(r.level),j=pool.indexOf(r),next=pool[j+1],prev=pool[j-1],p=pointer.get(r.id);
-  return '<section class="eg-end">'+elkar(r)+source(r)+'<div class="rail">'+link('#orria/'+(p?p.id:'u-'+r.id),'Ariketak batera','primary')+link('#aurkibidea/'+family(r),'§ '+family(r)+' · Aurkibidea','soft')+'</div><nav>'+
+  return '<section class="eg-end">'+elkar(r)+source(r)+'<div class="rail">'+link('#orria/'+(p?p.id:'u-'+r.id),p?'Aukeratu eta osatu':'Ariketak batera','primary')+link('#aurkibidea/'+family(r),'§ '+family(r)+' · Aurkibidea','soft')+'</div><nav>'+
    (prev?link(vis(prev),'← '+esc(prev.title),'back'):'')+
    (next?link(vis(next),esc(next.title)+' →','back'):link('#orriak/'+r.level,'Mailako koadernoa →','back'))+'</nav></section>';
  }
@@ -504,5 +504,5 @@ function HBIndex(env,g){
   const list=r.kind?rows.filter(t=>r.parent?t.unit===r.parent||t.parent===r.parent:family(t)===family(r)&&t.kind===4):g.track(r.level);
   return '<details class="eg-side" open><summary>'+(r.kind?'§ '+family(r):r.level)+' · Aurkibidea</summary>'+list.map(t=>line(t,t.id===r.id)).join('')+'</details>';
  }
- return {index,home,sets,pointer,remember,footer,contents,reason,deepen,source,current,groups,rows,chapters,jump,line};
+ return {argitu,index,home,sets,pointer,remember,footer,contents,reason,deepen,source,current,groups,rows,chapters,jump,line};
 }

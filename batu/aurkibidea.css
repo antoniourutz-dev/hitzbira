@@ -78,3 +78,39 @@
  .eg-end nav{display:grid}
  .eg-cite a{white-space:normal;text-align:left}
 }
+
+/* Follow one example from the lesson to its numbered worksheet. */
+.ar-cover{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px 28px;align-items:center;margin:24px 0;padding:clamp(18px,2.4vw,36px);background:#eff6ed;border:1px solid #c9dfcf;border-radius:20px}
+.ar-cover>*{min-width:0}
+#content .ar-cover h2{margin:8px 0;font:650 clamp(25px,2.2vw,34px)/1.16 var(--serif);letter-spacing:-.03em}
+#content .ar-cover p{margin:6px 0 12px}
+.ar-meter{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.ar-meter progress{width:min(190px,100%);height:9px;accent-color:#096554}
+.ar-list{grid-column:1/-1;border-top:1px solid #c9dfcf;padding-top:12px}
+.ar-learn summary,.ar-list summary{cursor:pointer;color:#115e50;font-weight:650;line-height:1.55;padding-block:6px}
+.ar-list[open]>summary{margin-bottom:15px}
+#content .ar-learn mark{border-radius:4px;padding:.05em .13em;background:#fae3aa;color:#4e360c}
+#content .ar-learn .eg-quote{margin:16px 0 10px}
+.ar-contrast{padding:10px 0 6px;border-top:1px solid var(--eg-rule)}
+#content .ar-contrast h3{font-size:15px;font-weight:650;color:#38645a;margin:6px 0}
+#content .ar-contrast p{margin:7px 0}
+#content .ar-contrast p:first-of-type{font:550 20px/1.53 var(--serif)}
+.ar-try{padding:clamp(14px,2vw,24px);background:#f7f5ec;border:1px solid #ebe4cf;border-radius:16px;margin-top:12px}
+#content .ar-try h3{font:560 clamp(18px,1.5vw,22px)/1.55 var(--serif);margin-bottom:16px}
+#content .ar-try button{white-space:normal;overflow-wrap:anywhere;max-width:100%;height:auto;min-height:44px;border:1px solid #c1d9ca;background:#fff;color:#164b42;text-align:left;line-height:1.45}
+#content .ar-try button[aria-pressed=true]{background:#075e50;color:white;border-color:#075e50}
+.ar-feedback:not(:empty){margin-top:14px;line-height:1.65;color:#125541}
+.ar-feedback.ar-miss{color:#873c17}
+.ar-key{margin-top:10px}
+#content .ar-key[open] p{margin:8px 0}
+.ar-more summary{overflow-wrap:anywhere}
+#content .ar-target{border:2px solid #157664;border-radius:15px;padding-inline:14px;background:#f1faf3;scroll-margin-block:120px}
+#content .ar-target legend{max-width:100%}
+#content .ar-cover .primary{white-space:normal;overflow-wrap:anywhere;text-align:center;min-height:44px;height:auto}
+@media(max-width:740px){
+ .ar-cover{grid-template-columns:minmax(0,1fr);gap:12px}
+ .ar-cover .primary{width:100%}
+ #content .ar-try button{flex:1 1 124px;justify-content:center;text-align:center}
+ #content .ar-learn h2{font-size:22px;line-height:1.25}
+}
+@media print{.ar-target{background:white!important;border:0!important}}
