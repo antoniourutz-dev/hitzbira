@@ -92,7 +92,7 @@ window.HBSchool=async function(root,cloud){
   clearURL();dirty=false;
   const audio=t.kind==='audio';
   q('#hbEditor').innerHTML='<form class="card" data-op="Save" data-kind="'+t.kind+'" data-id="'+esc(t.id)+'" data-rev="'+esc(t.revision)+'"><h3>'+(audio?'Entzumena':'Irakurmena')+'</h3><div class="pair">'+field('Izenburua','<input name="title" minlength="2" maxlength="120" required value="'+esc(t.title)+'">')+levelField(t.level)+'</div>'+
-   (audio?field('MP3 fitxategia · 25 MB gehienez','<input type="file" accept=".mp3,audio/mpeg" name="file">')+field('Edo audioaren HTTPS helbidea','<input type="url" name="source" placeholder="https://…" value="'+esc(t.source?.startsWith('https:')?t.source:'')+'">')+'<audio controls preload="none" data-path="'+esc(t.source?.endsWith('.mp3')&&!t.source.includes('/')?t.source:'')+'" '+(t.url?'src="'+esc(t.url)+'"':'')+'></audio>':
+   (audio?(id?'':'<p>'+control('sample','Kargatu audio-adibidea')+' <small>A2 · Gorkaren mezua · Ahots sintetikoa · 19 s</small></p>')+field('MP3 fitxategia · 25 MB gehienez','<input type="file" accept=".mp3,audio/mpeg" name="file">')+field('Edo audioaren HTTPS helbidea','<input type="url" name="source" placeholder="https://…" value="'+esc(t.source?.startsWith('https:')?t.source:'')+'">')+'<audio controls preload="none" data-path="'+esc(t.source?.endsWith('.mp3')&&!t.source.includes('/')?t.source:'')+'" '+(t.url?'src="'+esc(t.url)+'"':'')+'></audio>':
    field('Irakurgaia','<textarea name="source" maxlength="20000" required rows="10">'+esc(t.source)+'</textarea>'))+
    '<div id="hbItems">'+t.questions.map(question).join('')+'</div>'+control('plus','+ Galdera gehitu')+'<div class="hb-tools">'+field('Egoera','<select name="published"><option value="no">Zirriborroa</option><option value="yes" '+(t.published?'selected':'')+'>Argitaratuta</option></select>')+submit('Gorde proba')+control('cancel','Utzi')+'</div><p role="status" class="feedback"></p></form>';
   renumber();q('#hbEditor').scrollIntoView({block:'start'});
@@ -150,6 +150,27 @@ window.HBSchool=async function(root,cloud){
   const b=e.target.closest('button[data-do],button[data-user]');if(!b||busy)return;
   const action=b.dataset.do;
   try{
+   if(action==='sample'){
+    if(!canLeave())return;
+    busy=true;
+    const form=b.closest('form'),res=await fetch('/admin/gorka.b64');
+    if(!res.ok)throw Error('Ezin izan da adibidea kargatu.');
+    const bytes=Uint8Array.from(atob(await res.text()),c=>c.charCodeAt(0));
+    const data=new DataTransfer();
+    data.items.add(new File([bytes],'gorka-a2.mp3',{type:'audio/mpeg'}));
+    form.elements.file.files=data.files;
+    form.elements.source.value='';
+    form.elements.file.dispatchEvent(new Event('input',{bubbles:true}));
+    form.elements.title.value='Gorkaren mezua';
+    form.elements.level.value='A2';
+    form.elements.published.value='no';
+    q('#hbItems').innerHTML=[
+     ['Zergatik ez da gaur zinemara joango?','Lanean dagoelako','Sarrerarik ez duelako','Goiz jaiki behar duelako',0,'Lanean dago eta berandu iritsiko da etxera.'],
+     ['Noiz elkartu nahi du?','Gaur seietan','Bihar zazpietan','Bihar seietan',2,'Gaurko arazoa azaldu ondoren, biharko plana proposatzen du.'],
+     ['Non itxarongo dio Aneri?','Zinema barruan','Aneren etxe aurrean','Geltokian',1,'«Zure etxe aurrean» esatean, Aneren etxeaz ari da.']
+    ].map(([prompt,a,b,c,answer,why])=>question({prompt,options:[a,b,c],answer,why})).join('');
+    renumber();say('Adibidea prest. Entzun, moldatu eta gorde zirriborro gisa.');return;
+   }
    if(action==='plus'||action==='remove'){
     const count=q('#hbItems').children.length;
     if(action==='plus'&&count<20)q('#hbItems').insertAdjacentHTML('beforeend',question());

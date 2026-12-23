@@ -25,6 +25,14 @@ export async function schoolChecks(p,origin){
  await p.fill('#draft','Mezu bat bidali dut.');await p.click('[data-act=compare]');await p.locator('#check').waitFor();
  await open('bitartekotza/5','.hb-prep button');await p.click('.hb-prep button');await p.click('[data-act=before]');await p.click('[data-act=compare]');await p.locator('#check').waitFor();
  console.log('HB_EXAMS draft, choices, grade, review, reading and both mediation modes OK');
+ await open('irakurri/A1','a[href="#proba/zubi0"]');await p.click('a[href="#proba/zubi0"]');
+ await p.locator('#hbPaper').waitFor();
+ for(const [i,n] of [1,2,0].entries())await p.check('[name=q'+i+'][value="'+n+'"]');
+ await p.click('#hbSubmit button');await p.click('a[href="#bitartekotza/7"]');await p.locator('.hb-prep button').waitFor();
+ await open('proba/ir10','.hb-passage');assert.equal(await p.locator('#hbPaper fieldset').count(),6);
+ await open('proba/irr0','#track');await p.locator('.hb-source a[href*="eitb"]').waitFor();await size();
+ await open('bitartekotza/C2','a[href="#bitartekotza/17"]');
+ console.log('HB_EXAMS A1–C2 filters, reading to mediation, radio and editorial tests OK');
  // Everything after this point runs with a local, in-memory school.
  function fixture(){
   const profile={id:'mock',active:true,school:true,admin:true,cohort:'Astelehena',level:'A2',assignedAt:'new'};
@@ -62,6 +70,10 @@ export async function schoolChecks(p,origin){
  }
  await p.click('#hbEditor [type=submit]');await p.locator('#hbBank article').waitFor();
  await p.click('[data-do=audio]');await p.locator('#hbEditor audio').waitFor();await size();
+ await p.click('[data-do=sample]');
+ await p.locator('#hbItems fieldset').nth(2).waitFor();
+ assert(await p.locator('input[type=file]').evaluate(el=>el.files[0]?.size>50000));
+ assert.equal(await p.inputValue('[name=published]'),'no');
  await p.goto(origin+'/#home');await p.locator('.hero').waitFor();
  assert((await p.locator('#settings .level').innerText()).includes('A2'));
  console.log('HB_SCHOOL_UI mock create, group, level, password, report, editor and placement OK');

@@ -620,11 +620,15 @@ async function remote(code){
  }catch{frame('<p>'+'Ezin izan da fitxa ireki saio honetan.'+'</p>'+back('course','Irratia'))}
 }
 function listening(){
+ const lv=mediaLevel==='all'?db.lv:mediaLevel;
+ const radio=HBIrratia.filter(t=>mediaLevel==='all'||t.level===lv).sort((a,b)=>(b.level===lv)-(a.level===lv));
+ const item=D.media.findIndex(m=>m[0]===lv);
  const cards=D.media.map(([level,title],i)=>({level,title,i})).filter(t=>mediaLevel==='all'||mediaLevel===t.level)
    .sort((a,b)=>(b.level===db.lv)-(a.level===db.lv)).map(({level,title,i})=>resource('#audio/'+i,'ear',title,level+' · '+HBEntzun[i].length+' galdera')).join('');
  show(uiTitle('Entzumena','ULERMEN-PROBAK')+
- '<section class="feature"><div class="photo p3"></div><div><div class="eyebrow">HEO · EOI</div><h2>Entzun eta aukeratu</h2><p>Audio bat, hiru aukera galderako. Amaieran ikusiko dituzu emaitza eta erantzunen azalpenak.</p>'+link('#audio/'+Math.max(0,D.media.findIndex(m=>m[0]===db.lv)),I('play',15)+'Hasi proba','primary')+'</div></section>'+
+ '<section class="feature"><div class="photo p3"></div><div><div class="eyebrow">ENTZUMENA · '+lv+'</div><h2>Entzun eta aukeratu</h2><p>Audio bat, hiru aukera galderako. Amaieran ikusiko dituzu emaitza eta erantzunen azalpenak.</p>'+link(item<0?'#proba/'+radio[0].id:'#audio/'+item,I('play',15)+'Hasi proba','primary')+'</div></section>'+
  '<div class="rail">'+['all',...D.levels].map(m=>btn('audioFilter',m==='all'?'Denak':m,mediaLevel===m?'primary tiny':'soft tiny',m)).join('')+'</div><div id="hbPublished"></div>'+
+ '<h2>Irratia · EITB</h2><p>Elkarrizketa bera hainbat mailatan landu dezakezu. Galderen zailtasuna eta entzun beharreko tartea aldatu egiten dira.</p><div class="grid list">'+radio.map(t=>resource('#proba/'+t.id,'ear',t.title,t.level+' · '+t.questions.length+' galdera · '+(t.end?mmss(Math.floor(t.end)):'Saio osoa'))).join('')+'</div>'+
  (cards?'<h2>HEO · EOI</h2><p>EAEko hizkuntza-eskola ofizialen ereduetako audioak. A, B eta C aukerako galderak HitzBirak prestatu ditu.</p><div class="grid list">'+cards+'</div>':'<p>HEOko audio-ereduak A2tik C1era daude.</p>')+
  '<h2>Gehiago landu</h2><div class="grid list">'+resource('#irakurri','book','Irakurmena','A / B / C')+resource('#bitartekotza','mic','Bitartekotza','HEO · EOI')+resource('#voice','play','Arrain-saltzaileak kalez kale','Getaria · Lekukotza')+'</div>'+btn('archive','Irrati-artxiboa'+I('arrow',15),'plain'));
  probak.catalog('audio',mediaLevel);
@@ -768,7 +772,7 @@ function route(){
  const [route,arg]=location.hash.slice(1).split('/');
  if(['case','exam'].includes(route)&&Object.hasOwn(D.exams,arg))examOrg=arg;
  if(route==='case')return [1,2].includes(db.circuits[examOrg]?.part)?startCase():exam();
- const routes={home,practice,irakurri:probak.reading,proba:()=>probak.open(arg),bitartekotza:()=>probak.mediation(arg),sendotu:()=>recovery.page(arg),akatsak:()=>recovery.bank(arg),bidea:path.dashboard,lanak:()=>path.book(arg),unitatea:()=>path.unit(arg),testua:()=>path.reading(arg),idatzi:()=>path.compose(arg),egiturak:()=>path.catalogue('egiturak'),aditzak:()=>path.catalogue('aditzak'),hitzak:()=>path.catalogue('hitzak'),city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib:()=>grammar.lib(arg),sakon:()=>grammar.sakon.index(arg),koadernoak:()=>grammar.sakon.workshops(arg),ariketak:()=>grammar.sakon.hari.page(arg),irakaslea:()=>HBReview({s:grammar.sakon,show,esc,link,back},arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
+ const routes={home,practice,irakurri:()=>probak.reading(arg),proba:()=>probak.open(arg),bitartekotza:()=>probak.mediation(arg),sendotu:()=>recovery.page(arg),akatsak:()=>recovery.bank(arg),bidea:path.dashboard,lanak:()=>path.book(arg),unitatea:()=>path.unit(arg),testua:()=>path.reading(arg),idatzi:()=>path.compose(arg),egiturak:()=>path.catalogue('egiturak'),aditzak:()=>path.catalogue('aditzak'),hitzak:()=>path.catalogue('hitzak'),city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib:()=>grammar.lib(arg),sakon:()=>grammar.sakon.index(arg),koadernoak:()=>grammar.sakon.workshops(arg),ariketak:()=>grammar.sakon.hari.page(arg),irakaslea:()=>HBReview({s:grammar.sakon,show,esc,link,back},arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
   story:()=>startStory(/^[0-5]$/.test(arg)?+arg:chapterIndex()),
   remote:()=>/^[\w-]{1,60}$/.test(arg)?remote(arg):course(),audio:()=>probak.audio(/^(?:[0-9]|1[0-2])$/.test(arg)?+arg:0)};
  return (Object.hasOwn(routes,route)?routes[route]:home)();
