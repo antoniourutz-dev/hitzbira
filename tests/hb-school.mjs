@@ -41,3 +41,55 @@ assert.equal((await service.run({action:'schoolGrade',id,revision:id,answers:[0,
 assert.equal((await service.run({action:'schoolReset',id},u,true)).error,'denied');
 assert(!calls.some(([,method])=>method));
 console.log('HB_SCHOOL admin boundaries, privacy, correction,',tests.flat().length,'items,',tasks.length,'mediation tasks OK');
+
+// Exercise the account lifecycle against an isolated Auth and PostgREST double.
+const owner={user_id:'22222222-4444-4444-4444-123456789012'};
+const old='32222222-4444-4444-4444-123456789012',classroom=new Map([[old,{user_id:old,legacy:true}]]);
+let member,passChanged=false,linkRequested=false;
+const originalFetch=globalThis.fetch;
+globalThis.fetch=async (url,options)=>{
+ const body=JSON.parse(options.body);
+ if(url.endsWith('/auth/v1/admin/users')){
+  assert.equal(body.email,'ikasle@hitzbira.app');assert.equal(body.user_metadata.role,'student');
+  return Response.json({id});
+ }
+ assert(url.includes('/recover?redirect_to='));
+ assert.equal(body.email,'student@example.org');linkRequested=true;
+ return Response.json({});
+};
+try{
+ const api=schoolAPI({BASE:'https://mock',params:o=>new URLSearchParams(o).toString(),admin:async(path,method,body)=>{
+  const url=new URL(path,'https://mock'),target=url.searchParams.get('user_id')?.slice(3);
+  if(path.includes('hb_school_roster')){
+   if(method==='POST')classroom.set(body.user_id,{...classroom.get(body.user_id),...body});
+   return [classroom.get(target)];
+  }
+  if(path.includes('hb_registered_accounts')){
+   if(method==='POST')member={...body,enabled:true};
+   return [member];
+  }
+  if(path.includes('sr_app_profiles'))return [{user_id:old,active:true}];
+  if(path.includes('/auth/v1/admin/users/'+old)){
+   assert.equal(method,undefined);return {id:old,role:'authenticated',email:'student@example.org',email_confirmed_at:'confirmed'};
+  }
+  assert.equal(path,'/auth/v1/admin/users/'+id);
+  if(method==='PUT'){assert.deepEqual(Object.keys(body),['password']);passChanged=true}
+  return {id,email:member.email,role:'hitzbira_isolated',app_metadata:{hitzbira_pilot:true},email_confirmed_at:'confirmed'};
+ }});
+ const create={action:'schoolCreate',username:'ikasle',password:'Example Only',level:'B1',cohort:'A',manager:true};
+ assert.equal((await api.run(create,owner,true)).id,id);
+ assert.equal(classroom.get(id).level,'B1');assert(!classroom.get(id).manager);
+ for(const key of [id,old]){
+  assert((await api.run({action:'schoolAssign',id:key,level:'C1',cohort:'B'},owner,true)).ok);
+  assert.equal(classroom.get(key).cohort,'B');assert.equal(classroom.get(key).level,'C1');
+ }
+ assert(classroom.get(old).legacy);
+ const reset={...create,action:'schoolReset',id};
+ assert.equal((await api.run({...reset,id:old},owner,true)).error,'denied');
+ assert.equal((await api.run({...reset,username:'other'},owner,true)).error,'denied');
+ assert(!passChanged);
+ assert((await api.run(reset,owner,true)).ok);assert(passChanged&&classroom.get(id).reset_at);
+ assert.equal(classroom.get(id).cohort,'B');
+ assert((await api.run({action:'schoolRecovery',id:old},owner,true)).ok);assert(linkRequested);
+}finally{globalThis.fetch=originalFetch}
+console.log('HB_SCHOOL simulated enrollment, placement and both recovery methods OK');

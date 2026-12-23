@@ -4,7 +4,7 @@ window.HBSchool=async function(root,cloud){
  const date=t=>t?new Date(typeof t==='number'?t*86400000:t).toLocaleDateString('eu-ES'):'—';
  const levels=['A1','A2','B1','B2','C1','C2'];
  const options=(xs,v)=>xs.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('');
- const messages={invalid:'Egiaztatu eremuak eta hiru aukerak. Aukerak desberdinak izan behar dira.',changed:'Beste aldaketa bat dago. Ireki proba berriro.',unavailable:'Izena ezin da erabili. Probatu beste bat.',partial:'Kontua sortu da, baina esleipena osatu gabe dago. Eguneratu zerrenda.',missing:'Proba ez dago eskuragarri.'};
+ const messages={recovery:'Ezin izan da esteka bidali. Itxaron pixka bat eta saiatu berriro.',invalid:'Egiaztatu eremuak eta hiru aukerak. Aukerak desberdinak izan behar dira.',changed:'Beste aldaketa bat dago. Ireki proba berriro.',unavailable:'Izena ezin da erabili. Probatu beste bat.',partial:'Kontua sortu da, baina esleipena osatu gabe dago. Eguneratu zerrenda.',missing:'Proba ez dago eskuragarri.'};
  const api=async(action,body={})=>{
   const {data,error}=await cloud.student('school'+action,body);
   if(error||!data||data.error)throw Error(messages[data?.error]||'Ezin izan da eskaera osatu. Egiaztatu saioa eta saiatu berriro.');
@@ -55,7 +55,8 @@ window.HBSchool=async function(root,cloud){
   }
   area.innerHTML='<section class="card"><p class="eyebrow">IKASLEAREN FITXA</p><h2>'+esc(p.name)+' <small>@'+esc(p.username)+'</small></h2>'+
    (p.active?'<form data-op="Assign">'+assignment+'<p>Esleitutako maila hurrengo sarreran aplikatuko da. Ikasleak beste maila bat ere landu dezake.</p>'+submit('Gorde esleipena')+'</form>'+
-    '<details><summary>Pasahitza berrezarri</summary><form data-op="Reset"><p>Aurreko pasahitzak ez du balioko. Eman berria zuzenean ikasleari.</p><div class="pair">'+password()+'</div>'+submit('Aldatu pasahitza')+'</form></details>':'<p>Kontua ez dago aktibo.</p>')+
+    (p.legacy?'<details><summary>Pasahitza berreskuratu</summary><form data-op="Recovery"><p>Kontu honek posta pertsonala erabiltzen du. Ikasleak esteka jasoko du pasahitz berria ezartzeko.</p>'+submit('Bidali esteka')+'</form></details>':
+    '<details><summary>Pasahitza berrezarri</summary><form data-op="Reset"><p>Aurreko pasahitzak ez du balioko. Eman berria zuzenean ikasleari.</p><div class="pair">'+password()+'</div>'+submit('Aldatu pasahitza')+'</form></details>'):'<p>Kontua ez dago aktibo.</p>')+
    '</section><div id="hbReport" aria-live="polite"></div>';
   if(!p.active)return;
   const el=q('#hbReport');el.innerHTML='<p>Bilakaera kargatzen…</p>';
@@ -66,6 +67,7 @@ window.HBSchool=async function(root,cloud){
   const error=m=>'<article><b>'+esc(m.prompt||'Ariketa')+'</b><p>'+(m.picked?'Hautatutakoa · '+esc(m.picked)+'<br>':'')+(m.answer?'Zuzenketa · '+esc(m.answer):'')+'</p><p>'+esc(m.why)+'</p></article>';
   const panel=(t,html)=>'<section class="card"><h3>'+t+'</h3>'+(html||'<p>Oraindik ez dago daturik.</p>')+'</section>';
   el.innerHTML=panel('Bilakaera · '+date(d.updated),(d.stats||[]).map(s=>row(skill[s.skill]||s.skill,s.right+' / '+s.total+' zuzen')+'<progress max="'+Math.max(1,s.total)+'" value="'+s.right+'" aria-label="'+esc(s.skill)+'"></progress>').join(''))+
+   (d.units?panel('Lan-koadernoa',row('Amaitutako unitateak',d.units.done+' / '+d.units.started+' hasita')+d.units.weak.map(x=>row(x.id,x.miss+' huts · '+x.tries+' saio')).join('')):'')+
    panel('Azken ulermen-probak',(d.tests||[]).map(t=>'<details><summary>'+date(t.day)+' · '+esc(t.title)+' · '+t.right+'/'+t.total+'</summary>'+(t.mistakes.map(error).join('')||'Dena zuzen')+'</details>').join('')+(d.readings||[]).map(r=>row(date(r.created_at)+' · Irakurmena',r.correct+'/'+r.total)).join(''))+
    panel('Berreskuratze-ibilbideak',d.repairs.map(r=>'<details><summary>'+esc(r.id)+' · '+r.errors+' huts · '+(r.completed?'Berreskuratuta':r.steps+'/6')+'</summary><p>'+esc(reasons[r.reason]||'Kontrastea')+' · '+r.support+' laguntza edo erantzun gabe</p><a href="/#sendotu/'+encodeURIComponent(r.id)+'">Ikusi ariketa zure saioan</a></details>').join(''))+
    panel('Berrikusteko fitxak',(d.errors||[]).map(m=>'<details><summary>'+m.errors+' huts · '+esc(m.prompt||'Ariketa')+' · '+(m.stage?'Berrikusita':'Zain')+'</summary>'+error(m)+'</details>').join(''))+
@@ -133,13 +135,14 @@ window.HBSchool=async function(root,cloud){
   if(v.password&&(v.password!==v.repeat||v.password.trim().length<8||new TextEncoder().encode(v.password).length>72)){
    say('Pasahitzek berdinak izan behar dute (8 karaktere gutxienez eta 72 byte gehienez).',true);return;
   }
+  if(op==='Recovery'&&!confirm(who().name+' · Bidali berreskuratze-esteka?'))return;
   if(op==='Reset'&&!confirm('@'+who().username+' · Pasahitza aldatu?'))return;
   button.disabled=busy=true;say('Gordetzen…');if(err)err.textContent='Gordetzen…';
   try{
    const data=op==='Save'?await collect(form,v):{id:selected,username:(v.username||who()?.username||'').trim().toLowerCase(),level:v.level,cohort:v.cohort,password:v.password};
    const result=await api(op,data);
    await reload(mode,op==='Create'?result.id:mode==='students'?selected:null);
-   say(({Reset:'Pasahitza aldatuta.',Assign:'Esleipena gordeta.',Create:'Ikaslea sortuta.',Save:'Proba gordeta.'})[op]);
+   say(({Recovery:'Berreskuratze-esteka eskatuta.',Reset:'Pasahitza aldatuta.',Assign:'Esleipena gordeta.',Create:'Ikaslea sortuta.',Save:'Proba gordeta.'})[op]);
   }catch(ex){say(ex.message,true);if(err)err.textContent=ex.message}
   finally{busy=button.disabled=false;if(v.password){form.elements.password.value='';form.elements.repeat.value=''}}
  };

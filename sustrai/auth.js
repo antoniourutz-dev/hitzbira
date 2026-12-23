@@ -12,7 +12,7 @@
  }
  const internal=()=>state.user?.email?.toLowerCase().endsWith(domain);
  async function student(action,fields={}){
-   return state.client.functions.invoke('hb-student-session',{body:{...fields,action}});
+   return state.client.functions.invoke('hb-student-session',{body:{...fields,action,legacy:action.startsWith('school')&&!internal()}});
  }
  const KEY_PREFIX = 'sustrai-';
  const state = {user:null,profile:null,client:null,cloud:new Map(),dirty:new Set(),deleted:new Set(),busy:false,notice:'',ready:false};
@@ -86,6 +86,7 @@
    try {
      if(!window.supabase?.createClient){notify('Sarrera ez dago erabilgarri. Gonbidatu modua erabil daiteke.');return}
      state.client=window.supabase.createClient(API_URL,API_KEY,{auth:{storageKey:'sb-sustrai-c1-auth',autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+     state.client.auth.onAuthStateChange((event) => {if(event==='PASSWORD_RECOVERY')openDialog('recover');if(event==='SIGNED_OUT'&&state.user)setTimeout(()=>location.reload(),0)});
      const {data,error}=await state.client.auth.getSession();
      if(error)throw error;
      if(data?.session?.user){
@@ -94,10 +95,13 @@
        if(joined.error)throw joined.error;
        state.profile=joined.data;
        if(!state.profile?.active){notify('Kontua desaktibatuta dago.');return}
+       if(!internal()&&!state.profile.admin){
+         const {data:assignment}=await student('schoolPlacement').catch(()=>({}));
+         if(assignment?.schoolStudent)Object.assign(state.profile,assignment);
+       }
        await reloadCloud();
        cloudLoaded=true;
      }
-     state.client.auth.onAuthStateChange((event) => {if(event==='PASSWORD_RECOVERY')openDialog('recover');if(event==='SIGNED_OUT'&&state.user)setTimeout(()=>location.reload(),0)});
    } catch(err){
      if(state.user)notify('Ezin izan dira zure datuak kargatu. Ez da ezer lokalean ordezkatu.');
      else notify('Gonbidatu modua martxan.');
@@ -279,7 +283,7 @@
    canSaveStories:()=>!state.user || (cloudLoaded && !!state.profile?.active),
    storage,headers,internal,student,client:()=>state.client,profile:()=>state.profile,user:()=>state.user,
    isAdmin:()=>!!state.profile?.admin,flush,importGuestData,openLogin:openDialog,
-   setProfile:(next)=>{if(next)state.profile=next},
+   setProfile:(next)=>{if(next)state.profile={...state.profile,...next}},
    refreshAccount:renderAccount,
    ready:null
  };

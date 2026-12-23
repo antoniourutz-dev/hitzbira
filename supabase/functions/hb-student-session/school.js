@@ -40,6 +40,11 @@ export function report(rows){
     prompt:line(v.card?.prompt||v.card?.name||v.card?.remote),answer:line(v.card?.answer),why:line(v.card?.why,450),errors:number(v.errors),stage:number(v.stage),day:number(v.last)
    }));
   }
+  if(row.storage_key==='sustrai-ibilbidea-v1'){
+   const skills=Object.entries(x.skills||{}).filter(([,v])=>v?.tries);
+   data.units={started:skills.length,done:skills.filter(([,v])=>v.complete).length,
+    weak:skills.filter(([,v])=>v.miss&&!v.stage).sort((a,b)=>b[1].miss-a[1].miss).slice(0,8).map(([id,v])=>({id:line(id,60),miss:number(v.miss),tries:number(v.tries)}))};
+  }
   if(row.storage_key==='sustrai-probak-v1'&&Array.isArray(x))data.tests=x.slice(0,12).map(v=>({
    title:line(v?.title,120),day:number(v?.day),right:number(v?.right),total:number(v?.total),
    mistakes:(Array.isArray(v?.mistakes)?v.mistakes:[]).slice(0,20).map(m=>({prompt:line(m?.prompt),picked:line(m?.picked),answer:line(m?.answer),why:line(m?.why,450)}))
@@ -52,7 +57,7 @@ export function report(rows){
  }
  return {...data,repairs:repairs.sort((a,b)=>b.day-a.day).slice(0,50)};
 }
-export function schoolAPI({admin,params,BASE,SERVICE}){
+export function schoolAPI({admin,params,BASE,SERVICE,ANON}){
  const roster='/rest/v1/hb_school_roster?',accounts='/rest/v1/hb_registered_accounts?',tests='/rest/v1/hb_school_tests?',profiles='/rest/v1/sr_app_profiles?';
  const get=(path,filters)=>admin(path+params(filters));
  const upsert=(path,body)=>admin(path+'on_conflict=user_id','POST',body,'resolution=merge-duplicates,return=minimal');
@@ -106,8 +111,9 @@ export function schoolAPI({admin,params,BASE,SERVICE}){
   }
   if(!manager)return deny;
   if(a==='schoolList'){
-   const [users,people,names]=await Promise.all([all(accounts,'user_id,username,enabled'),all(roster,'user_id,cohort,manager,level,assigned_at,reset_at'),all(profiles,'user_id,display_name,active')]);
+   const [users,people,names]=await Promise.all([all(accounts,'user_id,username,enabled'),all(roster,'user_id,cohort,manager,level,assigned_at,reset_at,legacy'),all(profiles,'user_id,display_name,active')]);
    const byId=new Map(people.map(v=>[v.user_id,v])),nameMap=new Map(names.map(v=>[v.user_id,v]));
+   for(const v of people)if(v.legacy&&nameMap.has(v.user_id))users.push({user_id:v.user_id,username:'posta-'+v.user_id.slice(0,6),enabled:true});
    return {list:users.filter(v=>!byId.get(v.user_id)?.manager).map(v=>({
     id:v.user_id,username:v.username,name:nameMap.get(v.user_id)?.display_name||v.username,
     active:v.enabled&&nameMap.get(v.user_id)?.active!==false,...byId.get(v.user_id)
@@ -149,7 +155,19 @@ export function schoolAPI({admin,params,BASE,SERVICE}){
    }catch{return {error:'partial'}}
    return {id};
   }
-  if(!await enrolled(b.id))return deny;
+  if(!uuid(b.id))return deny;
+  const target=await role(b.id);
+  if(target.manager||b.id===u.user_id)return deny;
+  if(target.legacy){
+   if(!(await one(profiles,b.id))?.active||!['schoolAssign','schoolRecovery','schoolReport'].includes(a))return deny;
+   if(a==='schoolRecovery'){
+    const auth=await admin('/auth/v1/admin/users/'+b.id);
+    if(auth.id!==b.id||auth.role!=='authenticated'||!auth.email_confirmed_at||auth.deleted_at||!auth.email||auth.email.endsWith('@hitzbira.app'))return deny;
+    const r=await fetch(BASE+'/auth/v1/recover?redirect_to='+encodeURIComponent('https://hitzbira.vercel.app/'),{
+     method:'POST',headers:{apikey:ANON,'Content-Type':'application/json'},body:JSON.stringify({email:auth.email})});
+    return r.ok?ok:{error:'recovery'};
+   }
+  }else if(!await enrolled(b.id))return deny;
   if(a==='schoolAssign'){
    const fields=assignment(b);if(!fields)return bad;
    await upsert(roster,{user_id:b.id,...fields});return ok;
@@ -163,7 +181,7 @@ export function schoolAPI({admin,params,BASE,SERVICE}){
    return ok;
   }
   if(a==='schoolReport'){
-   const rows=await get('/rest/v1/sr_app_state?',{user_id:'eq.'+b.id,select:'storage_key,value_text,updated_at',storage_key:'in.(sustrai-batu-v1,sustrai-probak-v1,sustrai-sendotu-v1-A1,sustrai-sendotu-v1-A2,sustrai-sendotu-v1-B1,sustrai-sendotu-v1-B2,sustrai-sendotu-v1-C1,sustrai-sendotu-v1-C2)'});
+   const rows=await get('/rest/v1/sr_app_state?',{user_id:'eq.'+b.id,select:'storage_key,value_text,updated_at',storage_key:'in.(sustrai-batu-v1,sustrai-ibilbidea-v1,sustrai-probak-v1,sustrai-sendotu-v1-A1,sustrai-sendotu-v1-A2,sustrai-sendotu-v1-B1,sustrai-sendotu-v1-B2,sustrai-sendotu-v1-C1,sustrai-sendotu-v1-C2)'});
    const readings=await get('/rest/v1/sr_app_reading_results?',{user_id:'eq.'+b.id,select:'correct,total,created_at',order:'created_at.desc',limit:12});
    return {...report(rows),readings};
   }

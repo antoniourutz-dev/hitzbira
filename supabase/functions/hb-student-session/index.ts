@@ -29,7 +29,7 @@ async function userFor(req){
  return account?.enabled===true&&account.email===u.email&&account.username===u.email.split("@")[0]?account:null;
 }
 
-const school=schoolAPI({admin,params,BASE,SERVICE});
+const school=schoolAPI({admin,params,BASE,SERVICE,ANON});
 
 // Keep account provisioning under the existing HitzBira administrator.
 async function provision(b,req,origin){
@@ -92,6 +92,23 @@ async function student(b,req,origin){
  }else return response(400,{error:"Eskaera baliogabea."},origin);
  return reply({ok:true});
 }
+// The pre-existing email accounts retain their own sign-in and recovery flow.
+// This path is read-only and requires a separately enrolled, active student UUID.
+async function legacySchool(b,req,origin){
+ const deny=()=>response(403,{error:"denied"},origin);
+ const token=req.headers.get('authorization')||'';
+ const r=await fetch(BASE+'/auth/v1/user',{headers:{apikey:ANON,Authorization:token}});
+ if(!r.ok)return deny();
+ const user=await r.json();
+ if(user.role!=='authenticated'||!user.id||!user.email_confirmed_at||user.is_anonymous)return deny();
+ const assignment=await school.role(user.id);
+ if(!assignment.legacy)return b.action==='schoolPlacement'?response(200,{},origin):deny();
+ const [profile]=await admin('/rest/v1/sr_app_profiles?'+params({select:'active',user_id:'eq.'+user.id}));
+ if(!profile?.active)return deny();
+ if(b.action==='schoolPlacement')return response(200,{schoolStudent:true,level:assignment.level,cohort:assignment.cohort,assignedAt:assignment.assigned_at},origin);
+ if(!['schoolCatalog','schoolOpen','schoolGrade'].includes(b.action))return deny();
+ return response(200,await school.run(b,{user_id:user.id},false),origin);
+}
 Deno.serve(async req=>{
  const origin=req.headers.get("origin")||"";
  if(origin&&!allowedOrigin(origin))return response(403,{error:"Jatorria ez dago baimenduta."},"");
@@ -105,6 +122,7 @@ Deno.serve(async req=>{
   let parts=[],size=0;for(;;){const r=await reader.read();if(r.done)break;size+=r.value.byteLength;if(size>4000000){await reader.cancel();return response(413,{error:"Eskaera handiegia."},origin)}parts.push(r.value)}
   const buf=new Uint8Array(size);let pos=0;for(const part of parts){buf.set(part,pos);pos+=part.byteLength}const b=JSON.parse(new TextDecoder().decode(buf));
   if(!b||typeof b!=="object")return response(400,{error:"Eskaera baliogabea."},origin);
+  if(b.legacy===true)return await legacySchool(b,req,origin);
   if(b.action==="provision")return await provision(b,req,origin);
   return await student(b,req,origin);
  }catch{return response(503,{error:"Ezin izan da eskaera burutu."},origin)}

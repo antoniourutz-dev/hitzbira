@@ -1,5 +1,6 @@
 'use strict';
 function HBProbak({D,root,db,store,cloud,canSave,parse,esc,lines,back,link,btn,resource,show,uiTitle,finish,today,produce,startClock,say,go}){
+ const enrolled=()=>cloud.internal?.()||cloud.profile?.()?.schoolStudent;
  const historyKey='sustrai-probak-v1';
  const records=()=>parse(store.getItem(historyKey),[]);
  const external=async(action,body={})=>{
@@ -18,7 +19,7 @@ function HBProbak({D,root,db,store,cloud,canSave,parse,esc,lines,back,link,btn,r
   return resource(url,t.kind==='audio'?'ear':'book',esc(t.title),esc(t.level)+(t.questions?' · '+t.questions.length+' galdera':'')+(last?' · '+last.right+'/'+last.total:' · A / B / C'));
  }
  async function catalog(kind,filter='all'){
-  const target=root.querySelector('#hbPublished');if(!target||!cloud.internal?.()||!cloud.profile()?.active)return;
+  const target=root.querySelector('#hbPublished');if(!target||!enrolled()||!cloud.profile()?.active)return;
   target.textContent='Ikastetxeko probak kargatzen…';
   try{
    const {list}=await external('Catalog');
@@ -39,7 +40,7 @@ function HBProbak({D,root,db,store,cloud,canSave,parse,esc,lines,back,link,btn,r
   show('<section id="hbLoad" class="paper">Proba kargatzen…</section>');
   const loading=root.querySelector('#hbLoad');
   try{
-   if(!cloud.internal?.())throw Error('Hasi saioa ikastetxeko kontuarekin.');
+   if(!enrolled())throw Error('Hasi saioa ikastetxeko kontuarekin.');
    const t=await external('Open',{id});
    if(loading.isConnected)run(t,'#proba/'+id);
   }catch(e){loading.innerHTML='<p>'+esc(e.message)+'</p>'+back('practice','Landu')}
