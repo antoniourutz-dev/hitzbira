@@ -1,0 +1,78 @@
+/* Reading, discovery and the workbook use the common page width. */
+.or-main,.or-entry,.or-explain{--or-edge:#d6e1d9;--or-muted:#516960;--or-ink:#133f37;--or-accent:#08645b;color:var(--or-ink);overflow-wrap:anywhere}
+.or-entry,.or-foot,.or-sum,.or-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.or-entry{margin:8px 0 20px}
+#content .or-entry a.or-find{display:flex;align-items:center;gap:12px;flex:1 1 270px;background:#fffefa;border:1px solid #cddbd1;min-height:50px;border-radius:16px;padding:12px 19px;text-decoration:none;color:var(--or-muted);font-weight:550;line-height:1.35}
+.or-entry a.or-find svg{flex:none}
+.or-tools,.or-foot{justify-content:space-between;margin:24px 0 12px}
+#orSearch,.or-cards,.or-pair{display:grid;gap:clamp(12px,1.3vw,20px)}
+#orSearch{grid-template-columns:2fr 1fr 1.25fr auto;align-items:end;margin:24px 0 14px}
+#orSearch label{display:grid;gap:7px;min-width:0;color:var(--or-muted);font-weight:700;font-size:14px}
+#orSearch :is(input,select),#orForm textarea{width:100%;max-width:100%;min-width:0;border:1px solid #aebfb4;background:#fffefa;border-radius:12px;padding:12px;font:inherit;font-size:16px;line-height:1.45;color:var(--or-ink)}
+#orSearch :is(input,select,button){min-height:50px}
+.or-main :is(input,select,a,button,summary,textarea):focus-visible,.or-entry a:focus-visible{outline:3px solid #197768;outline-offset:3px}
+.or-cards{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin:18px 0 28px}
+.or-main small,.or-explain small{display:block;color:var(--or-muted);font-size:14px;line-height:1.55}
+#content .or-card{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;min-width:0;gap:8px;background:#fffefa;padding:clamp(16px,1.7vw,25px);border:1px solid var(--or-edge);border-radius:18px;line-height:1.45;color:var(--or-ink)}
+#content .or-card:hover,#content a.or-find:hover{background:#f1f8f2;border-color:var(--or-accent)}
+.or-card strong{font-size:clamp(18px,1.3vw,21px);line-height:1.25;letter-spacing:-.02em}
+.or-card span{color:var(--or-muted);font-size:15px}
+.or-card small{font-weight:740;color:var(--or-accent);font-variant-numeric:tabular-nums}
+.or-chapter{background:#fffefa;border-radius:16px;border:1px solid var(--or-edge);margin:10px 0;padding:0 18px}
+.or-main summary,.or-explain summary{cursor:pointer;color:var(--or-accent);font-weight:680;line-height:1.45}
+.or-chapter summary{padding:18px 0;font-size:18px}.or-chapter summary small{display:inline}
+.or-explain{margin:24px 0;background:#f0f6f1;border-radius:18px;padding:clamp(16px,2vw,28px)}
+#content .or-explain h2{margin-top:8px}
+.or-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#content .or-pair p{border-left:3px solid var(--or-accent);padding:12px 16px;background:#fffefa;margin:0;font-weight:650;border-radius:0 10px 10px 0}
+.or-explain .rail{margin-top:16px}
+#content .or-sheet{max-width:1080px;margin-inline:auto;min-width:0}
+.or-sheet>.rail{margin:14px 0}
+.or-sum:empty{display:none}
+.or-sum{background:#e2f1e8;border-radius:14px;padding:18px 22px;margin:18px 0;scroll-margin-top:125px}
+#content .or-block{margin:36px 0 0;padding:16px clamp(14px,2vw,30px);color:white;background:#12564b;border-radius:18px 18px 0 0;font-size:clamp(18px,1.5vw,23px)}
+#orForm{min-width:0}
+#orForm fieldset{margin:0;padding:clamp(16px,2vw,28px);border:1px solid var(--or-edge);border-top:0;min-width:0;background:#fffefa;scroll-margin:120px 0}
+#orForm fieldset:has(+h2),#orForm fieldset:last-of-type{border-radius:0 0 18px 18px}
+#orForm legend{float:left;display:flex;gap:14px;align-items:baseline;line-height:1.55;padding:0;width:100%;font-size:clamp(17px,1.4vw,20px);font-weight:680;letter-spacing:-.012em;white-space:pre-wrap;overflow-wrap:anywhere}
+#orForm legend+*{clear:both}
+#orForm legend b{color:#267267;font-variant-numeric:tabular-nums;font-size:15px}
+#orForm p{white-space:pre-line;font-size:17px;line-height:1.6;margin:0;padding-top:9px}
+#orForm small{padding-top:6px}
+.or-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:9px;padding-top:14px}
+.or-opts label{display:flex;align-items:baseline;gap:10px;padding:12px 14px;font-size:16px;line-height:1.45;font-weight:500;cursor:pointer;background:white;color:var(--or-ink);border:1px solid var(--or-edge);border-radius:12px}
+.or-opts label:has(input:checked){box-shadow:inset 0 0 0 1px var(--or-accent);border-color:var(--or-accent);background:#eaf6ef}
+#orForm .or-opts input{appearance:auto;width:17px;height:17px;flex:none;margin:0;min-height:0;transform:translateY(3px);accent-color:var(--or-accent)}
+#orForm textarea{resize:vertical;min-height:52px;margin-top:12px}
+#orForm details{margin-top:12px}#orForm details summary{font-size:14px}
+.or-note{padding:16px 18px;background:#f0f5f2;margin-top:14px;border-radius:12px}
+#orForm .or-note p{font-size:16px}
+#orForm .or-note .rail{margin:10px 0 0}
+.or-miss .or-note,.or-again .or-note{background:#fff0df;color:#733915}
+.or-right .or-note{background:#e6f4eb;color:#095647}
+.or-foot{position:sticky;bottom:12px;z-index:3;gap:8px;background:#fffefa;border:1px solid var(--or-edge);padding:12px 18px;border-radius:18px;box-shadow:0 5px 25px #122e231a}
+.or-foot button:disabled{opacity:.52;cursor:default}
+.or-print{display:none}
+@media(max-width:850px){
+ #orSearch{grid-template-columns:1fr 1fr}#orSearch label:first-child{grid-column:span 2}
+ #orSearch button{justify-self:start;min-height:40px}
+ .or-foot{bottom:calc(80px + env(safe-area-inset-bottom,0px));padding:10px 12px}
+ .or-sheet{padding-bottom:32px}
+}
+@media(max-width:580px){
+ .or-entry a{width:100%}.or-entry{gap:8px}
+ #orSearch,.or-pair{grid-template-columns:minmax(0,1fr)}
+ #orSearch label:first-child{grid-column:auto}
+ .or-foot>*{flex:1 1 auto}.or-foot small{font-size:12px}
+ #orForm .or-opts label{padding:10px 12px}
+}
+@media print{
+ body:has(.or-sheet) :is(header,.rail,.back,#notice,.or-foot,.or-sum,details,.skip,button,textarea,nav){display:none!important}
+ body:has(.or-sheet),#content:has(.or-sheet){padding:0!important;margin:0!important;width:100%!important;background:white}
+ #orForm .or-block{background:none;color:black;border-bottom:1px solid #aaa;break-after:avoid;margin:10px 0;padding:6px}
+ #orForm fieldset{break-inside:avoid;padding:12px 4px;border:0;border-bottom:1px solid #ccc}
+ #orForm legend,#orForm p,.or-opts label{font-size:11pt}
+ .or-opts{display:flex;flex-wrap:wrap}.or-opts label{padding:5px;border:none}
+ .or-print{display:block;min-height:36px;border-bottom:1px dotted #566;white-space:pre-wrap}
+ .or-print:empty{min-height:57px}
+}

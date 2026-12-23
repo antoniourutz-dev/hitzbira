@@ -43,6 +43,32 @@ export async function schoolChecks(p,origin){
  await open('sorta/C2-17','.lib-tabs');await size();
  await open('berbetan','#lvPick');await size();assert.equal(await p.locator('#lvStart').innerText(),'Saioa hasi');
  console.log('HB_LIBURU numeric index, editorial page, workbook choice, production and layouts OK');
+ await open('bilatu/q=partitivo','#orSearch');
+ await p.locator('#orHits a[href="#fitxa/partitiboa"]').waitFor();await size();
+ await p.click('#orHits a[href="#fitxa/partitiboa"]');
+ assert.match(await p.locator('.or-explain').innerText(),/15. araua/);
+ await p.click('.or-explain a[href="#orria/u-partitiboa"]');await p.locator('#orForm').waitFor();
+ assert.equal(await p.locator('#orForm fieldset').count(),6);
+ await open('bilatu/q=19.12','#orHits a.or-card');
+ assert.match(await p.locator('#orHits a.or-card').first().getAttribute('href'),/#orria\/k19-/);
+ await p.locator('#orHits a.or-card').first().click();await p.locator('#orForm').waitFor();await size();
+ await open('orriak/C1','.or-chapter');await size();
+ await open('orria/A1','#orGrade');await size();
+ assert.equal(await p.locator('#orForm fieldset').count(),12);
+ await p.check('#or0 input[value="Miren"]');await p.check('#or1 input[value="Miren"]');
+ await p.reload();await p.locator('#orGrade').waitFor();assert(await p.isChecked('#or0 input[value="Miren"]'));
+ const attempts=()=>p.evaluate(()=>JSON.parse(window.SustraiCloud.storage.getItem('sustrai-batu-v1')).stats.grammar.total);
+ const before=await attempts();await p.click('#orGrade');
+ await p.locator('#or0.or-right').waitFor();await p.locator('#or1.or-miss').waitFor();
+ assert.equal(await attempts(),before+2);assert(await p.isDisabled('#orGrade'));
+ await p.reload();await p.locator('#or0.or-right').waitFor();assert.equal(await attempts(),before+2);
+ await p.click('[data-act=orRetry]');await p.check('#or1 input[value="Mirenek"]');
+ await p.click('#orGrade');await p.locator('#or1.or-right').waitFor();
+ assert.equal(await attempts(),before+3);assert.equal(await p.locator('#orForm .or-right').count(),2);
+ await open('orria/k14b-1','#orForm textarea');await p.locator('#orForm textarea').first().fill('Neure bertsioa.');
+ await p.click('#orGrade');await p.locator('[data-seen]').first().click();
+ await p.locator('.or-seen').first().waitFor();assert.equal(await attempts(),before+3);
+ console.log('HB_ORRIA search, source, book number, drafts, correction, retry and self review OK');
  // Everything after this point runs with a local, in-memory school.
  function fixture(){
   const profile={id:'mock',active:true,school:true,admin:true,cohort:'Astelehena',level:'A2',assignedAt:'new'};

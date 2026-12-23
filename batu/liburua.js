@@ -53,7 +53,7 @@ function HBLiburua({env,subjects,notes,books,all,byId,done,row,own}){
  }
  const shelves=lv=>'<nav class="lib-toc" aria-label="Ariketa-koadernoak">'+D.levels.map(l=>link('#sorta/'+l,'<b>'+l+'</b><span>'+esc(group(l)[0].title)+'<small>'+group(l).reduce((sum,t)=>sum+count(t,'pick')+count(t,'fill'),0)+' / 24</small></span>','lib-line'+(l===lv?' current':''))).join('')+'</nav>';
  function portal(lv){
-  return '<section class="lib-index"><div><strong>Ariketa-koadernoak · A1 – C2</strong>'+link('#sorta/'+lv,'Ireki '+lv,'back')+'</div>'+shelves(lv)+'</section>';
+  return '<section class="lib-index"><div><strong>Ariketa-koadernoak · A1 – C2</strong>'+link('#orriak/'+lv,'Ariketa-orriak','primary tiny')+link('#sorta/'+lv,'Ireki '+lv,'back')+'</div>'+shelves(lv)+'</section>';
  }
  function workbook(arg){
   const [level,idx]=String(arg||'').split('-'),lv=D.levels.includes(level)?level:db.lv;
@@ -63,6 +63,7 @@ function HBLiburua({env,subjects,notes,books,all,byId,done,row,own}){
   const outstanding=set.flatMap(a=>[...make(a,false),...make(a,true)]).filter(q=>db.reviews[q.id]?.stage===0);
   show('<section class="g-wrap lib-layout"><div class="lib-side">'+back('koadernoak','Koaderno guztiak')+'<div class="lib-index"><strong>Maila aukeratu</strong>'+shelves(lv)+'</div></div>'+
    '<div class="lib-main"><div class="eyebrow">ARIKETA-KOADERNOA　/　'+lv+'</div><h1>'+esc(t.title)+'</h1><nav class="lib-tabs" aria-label="Unitateak">'+set.map((a,i)=>link(pageLink(a),'<small>0'+(i+1)+' · '+countLabel(a)+'</small><strong>'+esc(a.title)+'</strong>','lib-tab'+(a===t?' current':''))).join('')+'</nav>'+
+   '<div class="lib-band"><strong>12 ariketa · 3 gai</strong><div class="rail">'+link('#orria/'+lv,'Orri osoa egin','primary')+link('#orria/'+lv+'-idatzi','Aukerarik gabe','soft')+link('#orriak/'+lv,'Orri guztiak','back')+'</div></div>'+
    '<article class="paper"><div class="eyebrow">01　/　BEHATU</div><blockquote>'+esc(t.model)+'</blockquote><p>'+esc(t.rule)+'</p><div class="rail">'+link('#fitxa/'+t.id,'Azalpena · § '+t.lesson.unit,'back')+link('#liburua/'+t.subject,subjects[t.subject],'back')+'</div></article>'+
    '<div class="lib-practice">'+[['pick','02 · Aukeratu','Ikusi formak eta arrazoitu aukera.'],['fill','03 · Osatu','Berridatzi eredua, aukerarik gabe.']].map(([mode,name,help])=>'<article><h3>'+name+'</h3><p>'+help+'</p><progress value="'+count(t,mode)+'" max="4"></progress>'+btn('sortaRun','Hasi · '+count(t,mode)+' / 4','primary',t.n+':'+mode)+'</article>').join('')+'</div>'+
    (outstanding.length?'<div class="lib-band">'+btn('sortaFix','Berrikusi hutsak · '+outstanding.length,'soft',lv)+'</div>':'')+

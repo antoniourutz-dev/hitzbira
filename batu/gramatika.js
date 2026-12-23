@@ -93,10 +93,11 @@ function createHBGrammar(env){
  const levelsRow=(v,all)=>'<div class="g-levels">'+(all?btn('gLv','Denak',!v?'on':'','all'):'')+levels.map(l=>'<button aria-pressed="'+(l===v)+'" class="'+(l===v?'on':'')+'" data-act="gLv" data-val="'+l+'">'+l+'</button>').join('')+'</div>';
  function lib(arg){
   const cur=++screen;refCache.clear();
+  if(arg?.startsWith('q=')){state.q=(new URLSearchParams(arg).get('q')||'').slice(0,100);state.sub=0;state.letter='';state.searchLv='';state.limit=18}
   if(levels.includes(arg)){state.lastUser=db.lv;state.lv=arg;state.tab='path';state.q=''}
   if(arg==='gordeta'){state.tab='marks';state.sub=0;state.q='';state.letter='';state.searchLv='';state.limit=18}
   if(db.lv!==state.lastUser&&!arg){state.lv=db.lv;state.lastUser=db.lv}
-  show('<section class="g-wrap"><div class="g-top"><div><div class="eyebrow">HITZBIRA　 /　 A1 – C2</div><h1>Gramatika</h1><div class="rail">'+link('#bidea','Nire ibilbidea','back')+link('#lanak/'+state.lv,'Lan-koadernoa','soft tiny')+'</div></div><div class="g-search">'+I('search',21)+'<input type="search" id="finder" value="'+esc(state.q)+'" aria-label="Bilatu gramatikan" placeholder="Bilatu hitza, egitura edo adibidea…" autocomplete="off" spellcheck="false"><kbd>/</kbd></div></div><div id="gNav">'+nav()+'</div><div id="gResult"></div><div class="g-source">'+btn('gSources',I('practice',16)+'Iturriak eta irizpideak','plain tiny')+link('#lab','Aditzak eta deklinabidea'+I('arrow',16),'back')+'</div></section>');
+  show('<section class="g-wrap"><div class="g-top"><div><div class="eyebrow">HITZBIRA　 /　 A1 – C2</div><h1>Gramatika</h1><div class="rail">'+link('#bidea','Nire ibilbidea','back')+link('#lanak/'+state.lv,'Lan-koadernoa','soft tiny')+'</div></div><div class="g-search">'+I('search',21)+'<input type="search" id="finder" value="'+esc(state.q)+'" aria-label="Bilatu gramatikan" placeholder="Bilatu hitza, egitura edo adibidea…" autocomplete="off" spellcheck="false"><kbd>/</kbd></div></div><div class="rail">'+link('#orriak/'+state.lv,'Ariketa-orriak','primary tiny')+link('#bilatu','Material guztietan bilatu','back')+'</div><div id="gNav">'+nav()+'</div><div id="gResult"></div><div class="g-source">'+btn('gSources',I('practice',16)+'Iturriak eta irizpideak','plain tiny')+link('#lab','Aditzak eta deklinabidea'+I('arrow',16),'back')+'</div></section>');
   $('finder').oninput=()=>{state.q=$('finder').value.trim();state.searchLv='';state.limit=18;showList()};
   showList();
   if(!loaded)live().then(()=>{if(screen===cur&&$('gResult')&&(state.tab!=='path'||state.q))showList()});
@@ -261,7 +262,7 @@ function createHBGrammar(env){
  function guidePage(r){
   const q=questions(r)[0];
   return '<p class="g-intro">'+esc(r.desc)+'</p><div class="g-couplet"><div class="g-pair"><b>A</b><p>'+mark(r.a)+'</p></div><div class="g-pair"><b>B</b><p>'+mark(r.b)+'</p></div></div><div class="rail">'+listenBtn(plain(r.a+' '+r.b))+'</div>'+
-    '<h2>Zer aldatu da?</h2><p>'+esc(r.note)+'</p>'+contrast(r)+
+    '<h2>Zer aldatu da?</h2><p>'+esc(r.note)+'</p>'+hbAzalpena(r,esc,link)+contrast(r)+
     '<div class="g-drill"><div class="eyebrow">HUTSUNEA BETE</div><h3>'+esc(q.prompt)+'</h3><div class="g-actions">'+q.options.map(v=>btn('gAnswer',esc(v),'soft',v)).join('')+'</div><div id="gFeed" role="status"></div></div>'+
     '<h2>Zure txanda</h2><p>'+esc(r.task)+'</p>'+taskButtons(r)+'<p class="meta">«Landu» sakatuta, hautatu erantzuna eta berreraiki adibidea oroimenez.</p>';
  }
@@ -380,5 +381,5 @@ function createHBGrammar(env){
   gSources:()=>popup('Iturriak eta irizpideak','<p><b>Ilari Zubiri eta Entzi Zubiri.</b> <i>Euskal Gramatika Osoa</i>. IkasBook, 3. argitalpena, 2012. Fitxetan § ikurrak atal zenbakia adierazten du. Orrialdeak liburuarenak dira.</p><p>Elkar, <i>Gramatika. Lan-koadernoa</i>, 13–16 (B2) eta 17–20 (C1). Erreferentziek gaia aurkitzen laguntzen dute. Lantegietako testuak eta ariketak HitzBirarenak dira.</p><p>HitzBirak sortu ditu ikasgaiak eta mailen araberako ibilbideak. Mailak ikasteko orientabideak dira. Ez dira azterketa bateko eduki ofizialen zerrenda.</p><p>Hizkera bat baino gehiago egokia denean, erreparatu testuinguruari. Eredu jakin bat gogoratzeko ariketetan, adibideko forma zehatza eskatzen da.</p><p>Sustraiko artikuluek erabilera, adibideak eta azalpen osagarriak biltzen dituzte. Zalantza arauemaileetarako, ikusi Euskaltzaindiaren indarreko arauak.</p><div class="rail">'+link('https://www.euskaltzaindia.eus/','Euskaltzaindia')+link('https://www.habe.euskadi.eus/helduen-euskalduntzearen-oinarrizko-curriculuma-heoc/webhabe00-edukiak/eu/','HABE · HEOC')+'</div>')
  };
  document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&$('finder')&&!e.target.matches('input,textarea,select')&&!document.querySelector('dialog[open]')){e.preventDefault();$('finder').focus()}});
- return {lib,page,lab,sakon,book,locate,actions,record,questions,variants,track,books,queue,own};
+ return {catalogue:()=>catalog,live,lib,page,lab,sakon,book,locate,actions,record,questions,variants,track,books,queue,own};
 }

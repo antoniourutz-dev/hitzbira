@@ -143,5 +143,5 @@ function HBProbak({D,root,db,store,cloud,canSave,parse,esc,lines,back,link,btn,r
   };
   start();
  }
- return {reading,audio,open,catalog,mediation,notebook};
+ return {texts,mediations,reading,audio,open,catalog,mediation,notebook};
 }

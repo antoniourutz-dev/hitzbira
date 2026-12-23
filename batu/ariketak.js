@@ -83,12 +83,12 @@ function createHari(env,volumes,mission,byUnit){
    const a=v?book(v.num).list:rows;
    const errors=a.filter(t=>result(t)===-1).length;
    return '<div class="h-door"><div><small>ARIKETAZ ARIKETA　·　'+done(a)+' / '+a.length+'</small><h2>'+(v?esc(v.theme):'Zer landu nahi duzu?')+'</h2>'+
-    '<p>'+(v?'Bilatu ariketa zenbakiz edo gaiz.':'Zortzi koaderno, ariketak banan-banan eta bosteko saioak.')+(errors?'　'+errors+' berrikusteko.':'')+'</p></div>'+
-    link(v?route(v.num):'#ariketak','Ariketak ikusi'+I('arrow',18),'primary')+'</div>';
+    '<p>'+(v?'Bilatu ariketa zenbakiz edo gaiz.':'Zortzi koaderno. Egin orri osoak, bosteko saioak edo ariketa bakarra.')+(errors?'　'+errors+' berrikusteko.':'')+'</p></div>'+
+    link(v?'#orria/k'+v.num+'-1':'#orriak/'+db.lv,'Ariketa-orriak','soft')+link(v?route(v.num):'#ariketak','Ariketak ikusi'+I('arrow',18),'primary')+'</div>';
  }
  function overview(){
    const pair=b=>link(route(b.num),'<span><small>'+b.lv+'　·　'+b.num+'. koadernoa</small><strong>'+esc(b.title)+'</strong><span>'+done(b.list)+' / '+b.list.length+' landuta'+(b.extra.length?' · '+b.extra.length+' berridazketa':'')+'</span></span>'+I('arrow',19),'h-pair');
-   show('<section class="g-wrap h-map">'+back('koadernoak','Lan-koadernoak')+'<div class="h-title"><div class="eyebrow">B2　/　C1　·　HITZBIRA</div><h1>Ariketaz ariketa</h1><p>Gai bakoitza bi mailatan. Hautatu koadernoa eta sortu zeure saioa.</p></div>'+
+   show('<section class="g-wrap h-map">'+back('koadernoak','Lan-koadernoak')+'<div class="h-title"><div class="eyebrow">B2　/　C1　·　HITZBIRA</div><h1>Ariketaz ariketa</h1><p>Gai bakoitza bi mailatan. Hautatu koadernoa eta sortu zeure saioa.</p><div class="rail">'+link('#orriak/B2','B2 · Ariketa-orriak','primary')+link('#orriak/C1','C1 · Ariketa-orriak','soft')+'</div></div>'+
     books.slice(0,4).map((b,i)=>'<div class="h-band"><h2><small>0'+(i+1)+'</small>'+esc(b.theme)+'</h2>'+pair(b)+pair(books[i+4])+'</div>').join('')+
     '<p class="g-bib">Elkar · <i>Gramatika. Lan-koadernoa</i>, 13–20. Zenbakiek jatorrizko koadernoetako kokapena adierazten dute. Hemen aurkituko dituzun testuak, jarduerak eta azalpenak HitzBirak sortu ditu. Zeregin irekiak ereduekin alderatzen dira, notarik jarri gabe.</p></section>')
  }
@@ -97,7 +97,7 @@ function createHari(env,volumes,mission,byUnit){
    const el=document.getElementById('hList');if(!el)return;
    const xs=filtered(b),n=xs.length;
    el.innerHTML='<div class="h-tools"><span aria-live="polite">'+n+' ariketa · '+done(xs)+' landuta</span>'+
-     (n?btn('hStart',I('play',16)+'Hasi saioa · '+Math.min(5,n),'primary',b.key):'')+btn('hClear','Garbitu','plain tiny',b.key)+'</div>'+
+     (n?link('#orria/'+hbPageId(book(b.num),xs[0]),xs[0].ref+' · Ireki orri osoa','primary'):'')+(n?btn('hStart',I('play',16)+'Hasi saioa · '+Math.min(5,n),'primary',b.key):'')+btn('hClear','Garbitu','plain tiny',b.key)+'</div>'+
      (n?'<div class="h-cards">'+xs.map(t=>link(route(t.ref),'<span class="h-num">'+String(t.n).padStart(2,'0')+'</span><span class="h-info"><small>'+esc(t.topic)+'</small><b>'+esc(t.title)+'</b><span>'+(t.rewrite?'Berridatzi':modeNames[t.type])+'　·　'+status(t)+'</span></span>'+I(passed(t)?'ok':result(t)===-1?'repeat':'arrow',18),'h-item '+(passed(t)?'h-ok':result(t)===-1?'h-due':''))).join('')+'</div>':'<p>Ez dago emaitzarik. Saiatu beste hitz batekin edo garbitu iragazkiak.</p>')
  }
  function challenge(b){
@@ -121,7 +121,7 @@ function createHari(env,volumes,mission,byUnit){
    if(g==='ahoz'||g==='idatziz')return dialogue(b,g==='ahoz');
    if(g&&b.topics[+g-1])filters.set(b.key,{...initial(),group:g});
    const f=filter(b.key),other=b.num<17?b.num+4:b.num-4;
-   show('<section class="g-wrap h-map">'+back('ariketak','Koaderno guztiak')+'<div class="h-sheet"><div><div class="eyebrow">'+b.lv+'　·　'+b.num+'. KOADERNOA</div><h1>'+(b.rewrite?'Berridatzi':esc(b.theme))+'</h1><p>'+esc(b.title)+'</p><div class="rail">'+link(route(other),book(other).lv+' mailan '+I('arrow',16),'soft tiny')+link('#koadernoak/'+b.num,'Lantegira','soft tiny')+'</div></div>'+
+   show('<section class="g-wrap h-map">'+back('ariketak','Koaderno guztiak')+'<div class="h-sheet"><div><div class="eyebrow">'+b.lv+'　·　'+b.num+'. KOADERNOA</div><h1>'+(b.rewrite?'Berridatzi':esc(b.theme))+'</h1><p>'+esc(b.title)+'</p><div class="rail">'+link('#orria/'+hbPageId(book(b.num),b.list[0]),'Orri osoa egin','primary tiny')+link(route(other),book(other).lv+' mailan '+I('arrow',16),'soft tiny')+link('#koadernoak/'+b.num,'Lantegira','soft tiny')+'</div></div>'+
     '<div class="h-count"><strong>'+done(b.list)+' <small>/ '+b.list.length+'</small></strong><progress value="'+done(b.list)+'" max="'+b.list.length+'" aria-label="Landutako ariketak"></progress><span>'+b.list.filter(t=>result(t)===-1).length+' berrikusteko</span></div></div>'+
     (b.extra.length?'<div class="rail h-switch">'+link(route(b.num),'Ariketak · '+done(b.main||b.list)+' / '+(b.main||b.list).length,b.rewrite?'soft':'primary')+link(route(b.num+'-berri'),'Berridatzi · '+done(b.extra)+' / '+b.extra.length,b.rewrite?'primary':'soft')+'</div>':'')+
     (b.rewrite?'<p class="h-help">Idatzi esaldi osoa eredua ikusi aurretik. Alderatu esanahia, eskatu zaizun egitura eta aditzaren komunztadura. Erantzun bat baino gehiago egon daiteke.</p>':challenge(b))+'<div class="h-filter"><label>Bilatu<input type="search" data-hari="q" id="hSearch" placeholder="Hitza edo zenbakia" value="'+esc(f.q)+'"></label>'+
