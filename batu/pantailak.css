@@ -1,6 +1,7 @@
 /* Shared screen geometry. Use the containing block, not 100vw: desktop
    scrollbars must have exactly the same effect on the header and the page. */
 @media screen {
+ body[data-hb="studio"] {margin:0}
  :root,body[data-hb] {
   --hb-limit:1480px;
   --hb-inset:clamp(12px,calc(4vw - 1px),52px);

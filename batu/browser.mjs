@@ -379,6 +379,25 @@ try{
    }
  }
  await (await import('./layout.mjs')).layoutChecks(p,origin);
+ // Simulate Auth locally. The test must never submit a password to a live project.
+ await p.route('**/auth/v1/**',r=>r.abort());
+ await p.goto(origin+'/#home');await p.locator('.hero').waitFor();
+ await p.evaluate(async()=>{
+  await window.SustraiCloud.ready;
+  window.__hbAttempts=[];
+  window.SustraiCloud.client().auth.signInWithPassword=async({email})=>{
+   window.__hbAttempts.push(email);return {error:{message:'invalid credentials'}};
+  };
+ });
+ await p.setViewportSize({width:350,height:700});
+ await p.locator('.sustrai-account-button').first().click();
+ for(const username of [' Ane23 ','ane23@hitzbira.app','old@example.org','bad name']){
+  await p.fill('#sustrai-auth-email',username);
+  await p.fill('#sustrai-auth-pass','test-only');
+  await p.click('#sustrai-auth-submit');
+ }
+ assert.deepEqual(await p.evaluate(()=>window.__hbAttempts),['ane23@hitzbira.app','ane23@hitzbira.app','old@example.org']);
+ console.log('HB_LOGIN short username, full identifier, legacy email and invalid name OK');
  // Exercise private UI flows with a memory-only dataset in a clean local browser.
  // No credentials, real catalogue contents or external calls are used by this fixture.
  function syntheticContent(){
