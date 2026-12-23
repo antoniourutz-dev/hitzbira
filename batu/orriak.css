@@ -12,6 +12,7 @@
 #orSearch :is(input,select,button){min-height:50px}
 .or-main :is(input,select,a,button,summary,textarea):focus-visible,.or-entry a:focus-visible{outline:3px solid #197768;outline-offset:3px}
 .or-cards{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin:18px 0 28px}
+#content .or-passage p{font-size:clamp(18px,1.52vw,22px);line-height:1.75;margin-block:12px}
 .or-main small,.or-explain small{display:block;color:var(--or-muted);font-size:14px;line-height:1.55}
 #content .or-card{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;min-width:0;gap:8px;background:#fffefa;padding:clamp(16px,1.7vw,25px);border:1px solid var(--or-edge);border-radius:18px;line-height:1.45;color:var(--or-ink)}
 #content .or-card:hover,#content a.or-find:hover{background:#f1f8f2;border-color:var(--or-accent)}

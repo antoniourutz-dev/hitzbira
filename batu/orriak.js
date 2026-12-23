@@ -28,12 +28,23 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
    const next=g.track(lv)[i+1];
    add({id:'u-'+r.id,lv,title:r.title,note:'§ '+r.unit+' · '+r.desc,count:6,unit:r.id,next:next?'u-'+next.id:'',tags:[r.tags,r.a,r.b,...(HBAzaldu[r.id]||[])],
     make:()=>{
-     const [a,b]=g.questions(r),variants=g.variants(r);
+     const [a,b]=g.questions(r),variants=g.variants(r),contrast=HBKontrasteak.get(r.id);
+     if(contrast)a.specific=r.wrong.map((v,i)=>[v,contrast[i?'b':'a']]);
      return [{...a,heading:'Aukeratu forma'}, {...HBBidea.extra(B,r),heading:'Aukeratu forma'},
        ...variants.map(q=>({...q,heading:q.context,context:''})),
        {...b,heading:'Osatu eredua',prompt:b.prompt.split('\n').slice(1).join('\n'),help:r.a.replaceAll('*',''),context:'Gogoratu fitxako lehen adibidea. Behar baduzu, begiratu eredua eta itxi berriro.'}];
     }});
   });
+ }
+ for(const [lv,title,passage,source,rows] of HBOrriTestuak){
+  add({id:'egoera-'+lv,title,lv,count:rows.length,passage,source,note:'Testua irakurri, bost erantzun eman eta idatzi zeure bertsioa.',next:lv,
+   tags:[passage,source,...rows.flatMap(([id,question])=>[id,question])],
+   make:()=>rows.map(([lesson,prompt,answer,a,b,explain],i)=>{
+    const id='egoera.'+lv+'.'+i,self=i===rows.length-1,heading=i<4?'Ulertu eta aukeratu':self?'Idatzi zeure hitzekin':'Osatu hutsunea';
+    const meta={name:title,type:'grammar',lesson,heading,context:passage};
+    if(a)return B.choice(id,prompt,answer,[a,b],explain,meta);
+    return {...meta,id,prompt,answer,self,why:(self?'Eredu bat · '+answer+'\\n':'')+explain};
+   })});
  }
  for(const b of hari.books){
   const sets=new Map();
@@ -67,7 +78,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
   const started=all.filter(p=>{const x=read(p);return Object.keys(x.values).length&&Object.keys(x.checked).length<p.count});
   show('<section class="g-wrap or-main">'+back('practice','Landu')+'<div class="eyebrow">LAN-KOADERNOAK　/　'+lv+'</div><h1>Ariketa-orriak</h1><p>Bete orri osoa eta zuzendu batera. Hutsak berriro egin ditzakezu, asmatutakoak aldatu gabe.</p>'+menu(lv)+
    (started.length?'<div class="rail"><b>Jarraitu</b>'+started.map(p=>link(at(p),esc(p.range||p.title),'soft tiny')).join('')+'</div>':'')+
-   '<h2>Hiru gai orri batean</h2><div class="or-cards">'+all.filter(p=>!p.vol&&!p.unit).map(card).join('')+'</div>'+
+   '<h2>Testuinguruan landu</h2><div class="or-cards">'+all.filter(p=>!p.vol&&!p.unit).map(card).join('')+'</div>'+
    hari.books.filter(b=>b.lv===lv).map(b=>'<details class="or-chapter"><summary>'+b.num+'. '+esc(b.title)+' <small> · '+(b.list.length+b.extra.length)+' ariketa</small></summary><div class="or-cards">'+all.filter(p=>p.vol===b.num).map(card).join('')+'</div></details>').join('')+
    '<h2>Gaika · 12 unitate</h2><div class="or-cards">'+all.filter(p=>p.unit).map(card).join('')+'</div><div class="rail">'+link('#bilatu','Gai bat bilatu')+link('#lanak/'+lv,'Lan-koadernoa')+'</div></section>');
  }
@@ -93,7 +104,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
    const verdict={right:'Ongi',miss:'Berrikusi',model:'Alderatu ereduarekin',seen:'Alderatuta',again:'Berriro landu'};
    return (xs[i-1]?.heading===q.heading?'':'<h2 class="or-block">'+esc(q.heading)+'</h2>')+
     '<fieldset class="or-line '+(s?'or-'+s:'')+'" id="'+id+'" tabindex="-1"><legend><b>'+String(i+1).padStart(2,'0')+'</b> '+esc(q.label||q.prompt)+'</legend>'+
-    (q.label?'<p>'+esc(q.prompt)+'</p>':'')+(q.context?'<small>'+esc(q.context)+'</small>':'')+control+
+    (q.label?'<p>'+esc(q.prompt)+'</p>':'')+(!p.passage&&q.context?'<small>'+esc(q.context)+'</small>':'')+control+
     (!s&&q.help?'<details data-hint="'+i+'"><summary>Pista ikusi</summary><p>'+esc(q.help)+'</p></details>':'')+
     (s?'<div class="or-note"><strong>'+verdict[s]+'</strong>'+(s==='miss'?'<p>Erantzuna · '+esc(q.answer)+'</p>':'')+
      '<p>'+esc(explanation)+'</p><div class="rail">'+(manual?'<button type="button" class="soft tiny" data-seen="'+i+'">Alderatu dut</button><button type="button" class="soft tiny" data-again="'+i+'">Berriro landu</button>':'')+
@@ -109,12 +120,13 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
     (miss?btn('orRetry','Hutsak berriro egin · '+miss,'soft tiny'):''):'')+(n===xs.length?next:'')+'</section>';
    show('<section class="g-wrap or-main or-sheet">'+back('orriak/'+p.lv,'Ariketa-orriak')+
     '<div class="eyebrow">'+p.lv+'　/　'+(p.vol?p.vol+'. KOADERNOA · '+p.number+'. ORRIA':'LAN-KOADERNOA')+'</div><h1>'+esc(p.title)+'</h1><p>'+esc(p.note)+'</p>'+
+    (p.passage?'<article class="or-explain or-passage"><div class="eyebrow">IRAKURRI</div><p>'+esc(p.passage)+'</p><small>'+esc(p.source)+'</small></article>':'')+
     (p.vol?'<p class="meta">Elkar · Gramatika. Lan-koadernoa '+p.vol+' · '+p.range+' · HitzBiraren ariketa propioak</p>'+pageNav:'')+
-    '<div class="rail">'+(p.unit?link('#fitxa/'+p.unit,'Azalpena eta adibideak','soft tiny'):p.vol?link('#ariketak/'+p.vol,'Banaka landu','soft tiny'):link('#sorta/'+p.lv,'Ereduak ikusi','soft tiny'))+
+    '<div class="rail">'+(p.passage?link('#orriak/'+p.lv,'Beste ariketak','soft tiny'):p.unit?link('#fitxa/'+p.unit,'Azalpena eta adibideak','soft tiny'):p.vol?link('#ariketak/'+p.vol,'Banaka landu','soft tiny'):link('#sorta/'+p.lv,'Ereduak ikusi','soft tiny'))+
     btn('orPrint','Inprimatu','plain tiny')+(n?btn('orReset','Berriro hasi','plain tiny'):'')+'</div>'+
     (xs.some(q=>q.self||q.modelOnly)?'<p class="meta">Idazketa librean, alderatu zure erantzuna ereduarekin. Beste formulazio egoki batzuk ere egon daitezke. Alderatzeko utzitakoak ez dira notan sartzen.</p>':'')+summary+
     '<form id="orForm" autocomplete="off">'+xs.map(display).join('')+'<div class="or-foot"><div><b id="orCount"></b><small id="orSave"></small></div>'+
-    (n===xs.length?next:'<button type="submit" class="primary" id="orGrade">Zuzendu orria</button>')+'</div></form></section>');
+    (n===xs.length?(miss?btn('orRetry','Hutsak berriro egin · '+miss,'soft tiny'):next):'<button type="submit" class="primary" id="orGrade">Zuzendu orria</button>')+'</div></form></section>');
    const form=root.querySelector('#orForm');
    const refresh=()=>{
     const filled=Object.values(x.values).filter(v=>B.clean(v)).length;
@@ -155,7 +167,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
     }
     if(a==='orRetry'){
      const first=xs.findIndex((q,i)=>retry(i));
-     xs.forEach((q,i)=>{if(retry(i)){delete x.checked[i];delete x.values[i];delete x.help[i]}});
+     xs.forEach((q,i)=>{if(retry(i)){delete x.checked[i];if(!q.self&&!q.modelOnly)delete x.values[i];delete x.help[i]}});
      persist();render('or'+first);return;
     }
     const i=b.dataset.seen??b.dataset.again;if(i==null)return;

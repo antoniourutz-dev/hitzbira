@@ -68,6 +68,13 @@ export async function schoolChecks(p,origin){
  await open('orria/k14b-1','#orForm textarea');await p.locator('#orForm textarea').first().fill('Neure bertsioa.');
  await p.click('#orGrade');await p.locator('[data-seen]').first().click();
  await p.locator('.or-seen').first().waitFor();assert.equal(await attempts(),before+3);
+ await open('orria/egoera-A2','.or-passage');await size();
+ for(const [i,s] of ['joaten','ditugu','tomaterik','ditugu'].entries())await p.check('#or'+i+' input[value="'+s+'"]');
+ await p.fill('#or4 textarea','ogirik');await p.fill('#or5 textarea','Ez dut ogirik aurkitu.');
+ await p.click('#orGrade');await p.locator('#or5.or-model').waitFor();
+ assert.equal(await p.locator('.or-right').count(),5);
+ assert.equal(await attempts(),before+8);assert.match(await p.locator('#orSummary').innerText(),/5 \/ 5/);
+ console.log('HB_ORRIA 6 contextual pages, mixed input and transfer OK');
  console.log('HB_ORRIA search, source, book number, drafts, correction, retry and self review OK');
  // Everything after this point runs with a local, in-memory school.
  function fixture(){
