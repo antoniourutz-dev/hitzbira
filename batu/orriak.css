@@ -27,7 +27,7 @@
 .or-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 #content .or-pair p{border-left:3px solid var(--or-accent);padding:12px 16px;background:#fffefa;margin:0;font-weight:650;border-radius:0 10px 10px 0}
 .or-explain .rail{margin-top:16px}
-#content .or-sheet{max-width:1080px;margin-inline:auto;min-width:0}
+#content .or-sheet{max-width:none;margin-inline:auto;min-width:0}
 .or-sheet>.rail{margin:14px 0}
 .or-sum:empty{display:none}
 .or-sum{background:#e2f1e8;border-radius:14px;padding:18px 22px;margin:18px 0;scroll-margin-top:125px}

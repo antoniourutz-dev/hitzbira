@@ -64,6 +64,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
   });
  }
  for(const page of g.folio.sets)add(page);
+ for(const series of HBBerrikuspena)add(hbReviewSheet(B,series));
  const strip=s=>String(s??'').replace(/\*/g,'').replace(/\s+/gu,' ').trim();
  const cut=(s,n=135)=>strip(s).length>n?strip(s).slice(0,n).replace(/\s+\S*$/,'')+'…':strip(s);
  const menu=lv=>'<nav class="rail" aria-label="Mailak">'+levels.map(l=>link('#orriak/'+l,l,l===lv?'primary tiny':'soft tiny')).join('')+'</nav>';
