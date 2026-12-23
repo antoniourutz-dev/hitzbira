@@ -182,7 +182,7 @@ try{
  await at('koadernoak/20','.sk-line');await click('sMission');await p.locator('#draft').waitFor();await sized();
  await at('koadernoak/17','.sk-line');await click('sSpeak');await p.locator('#record').waitFor();await sized();
 
- await at('koadernoak','.h-door');await p.locator('.h-door a').click();
+ await at('koadernoak','.h-door');await p.locator('.h-door a[href="#ariketak"]').click();
  await p.locator('.h-band').first().waitFor();assert.equal(await p.locator('.h-pair').count(),8);
  await at('ariketak/13','.h-item');await p.locator('#hSearch').fill('13.1');
  assert.equal(await p.locator('.h-item').count(),1);await p.locator('.h-item').click();

@@ -97,7 +97,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
     (!s&&q.help?'<details data-hint="'+i+'"><summary>Pista ikusi</summary><p>'+esc(q.help)+'</p></details>':'')+
     (s?'<div class="or-note"><strong>'+verdict[s]+'</strong>'+(s==='miss'?'<p>Erantzuna · '+esc(q.answer)+'</p>':'')+
      '<p>'+esc(explanation)+'</p><div class="rail">'+(manual?'<button type="button" class="soft tiny" data-seen="'+i+'">Alderatu dut</button><button type="button" class="soft tiny" data-again="'+i+'">Berriro landu</button>':'')+
-     (ref?link('#fitxa/'+ref,'Azalpena','back'):'')+(s==='miss'&&p.unit?link('#sendotu/'+p.unit,'Pausoz pauso','back'):'')+'</div></div>':'')+'</fieldset>';
+     (ref?link('#fitxa/'+ref,'Azalpena','back'):'')+(s==='miss'&&q.lesson&&g.books.some(r=>r.id===q.lesson)?link('#sendotu/'+q.lesson,'Pausoz pauso','back'):'')+'</div></div>':'')+'</fieldset>';
   };
   function render(focus){
    const scores=Object.values(x.checked),miss=xs.filter((q,i)=>retry(i)).length,hits=scores.filter(s=>s==='right').length,
@@ -184,7 +184,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
   probak.texts.forEach(t=>add('#proba/'+t.id,t.level,'text',t.title,t.questions.length+' galdera · A / B / C',t.source));
   D.media.forEach(([lv,t],i)=>add('#audio/'+i,lv,'audio',t,'A / B / C · Entzun eta erantzun'));
   HBIrratia.forEach(t=>add('#proba/'+t.id,t.level,'audio',t.title,'Euskadi Irratia · '+t.questions.length+' galdera'));
-  probak.mediations.forEach((t,i)=>add('#bitartekotza/'+i,t.level,'med',t.title,'HEO · '+(t.oral?'Ahozkoa':'Idatzizkoa')+' · '+t.lead,'EOI',t.source));
+  probak.mediations.forEach((t,i)=>add('#bitartekotza/'+i,t.level,'med',t.title,'HEO · '+(t.oral?'Ahozkoa':'Idatzizkoa')+' · '+t.lead,'EOI',t.text));
   for(const [url,t,info] of [['#berbetan','Mintzamena','Gemini Live · Elkarrizketa'],['/idazlanak/tailerra/','Idazlan Tailerra','Idazmena · Plangintza, zuzenketa eta berridazketa'],['/baliabideak/','Aditzen taulak','Aditzak · jokabidea eta adizkiak · conjugaciones'],['#lab','Hizkuntza-laborategia','Aditzak eta deklinabidea'],['#bidea','Nire ibilbidea','Akatsak, errepasoa eta maila'],['#exam','Azterketak','HABE, IVAP, EGA, HEO eta EOI']])add(url,'','lab',t,info);
   return rows;
  }
