@@ -21,7 +21,7 @@ const refs=[...g.sakon.hari.rows,...g.sakon.hari.rewrites];
 for(const t of refs)assert(ids.has(t.id),t.id);
 for(const lv of ctx.D.levels){
  assert.equal(pages.filter(p=>p.lv===lv&&p.unit).length,12);
- assert.equal(pages.filter(p=>p.lv===lv&&!p.unit&&!p.vol).length,3);
+ assert.equal(pages.filter(p=>p.lv===lv&&!p.unit&&!p.vol&&!p.ego).length,3);
 }
 for(const t of g.book.lessonSets)assert(ctx.HBAzaldu[t.id]);
 for(const id of Object.keys(ctx.HBAzaldu))assert(g.books.find(b=>b.id===id),id);
@@ -30,7 +30,9 @@ for(const p of pages.filter(p=>p.passage)){
  assert.equal(xs.filter(q=>q.self).length,1);
  for(const q of xs)assert(g.books.some(r=>r.id===q.lesson),q.id);
 }
-assert.equal(ids.size,refs.length+72*6+144+36);
+assert.equal(g.folio.pointer.size,916);
+assert.equal(ids.size,refs.length+72*6+144+36+916*2);
+assert.equal(Object.keys(ctx.HBAzaldu).length,72);
 const entries=engine.entries();
 assert(!entries.some(t=>!t.title||!t.url||t.url.includes('undefined')));
 console.log('HB_ORRIA',pages.length,'pages',ids.size,'prompts',refs.length,'workbook references',entries.length,'local entries',Object.keys(ctx.HBAzaldu).length,'guides');

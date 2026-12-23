@@ -112,7 +112,7 @@ try{
  await click('gTab',3);await p.locator('.g-row[href="#fitxa/kontzesioa-c1"]').click();await click('gOwn');await p.locator('#draft').fill('Nahiz eta diru gutxi izan, auzoko parkea berrituko dugu.');
  await click('compare');await click('complete');await p.locator('a[href="#fitxa/kontzesioa-c1"]').first().click();await p.locator('.g-drill').waitFor();
  console.log('BATU_GRAMMAR path, subject, search, save, comparison, quiz, recall, progress after reload and transfer OK');
- await at('lib/B2','#mSmall');
+ await at('lib/B2','.eg-more');await p.locator('.eg-more > summary').click();await p.locator('#mSmall').waitFor();
  const mini=await p.locator('#mSmall').innerText();await click('mShift');assert.notEqual(mini,await p.locator('#mSmall').innerText());
  await at('bizi/igorri','#mStage');
  const axis=async(j,v)=>p.locator('[data-act=mAxis][data-val="'+j+':'+v+'"]').click();

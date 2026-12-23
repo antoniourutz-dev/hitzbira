@@ -51,6 +51,7 @@ function createHBGrammar(env){
  const nextBook=r=>{const others=track(r.level);return others.slice(r.pos+1).concat(others.slice(0,r.pos)).find(x=>!done(x))||others[r.pos+1]};
  const book=HBLiburua({env,subjects,notes,books,all:()=>catalog,byId,done,row:(r,n)=>row(r,n),own});
  env.schoolBook=book;
+ const folio=HBIndex(env,{books,lab,sakon,queue,track});
  const cp=()=>cloud.client();
  function live(){
   if(connect)return connect;
@@ -89,7 +90,7 @@ function createHBGrammar(env){
  const pin=r=>btn('gPin',I('book',17)+(keep(r)?'Gordeta':'Gorde'),keep(r)?'g-saved soft tiny':'soft tiny',r.id);
  const row=(r,n='')=>link(bookUrl(r.id),'<span class="g-index">'+(done(r)?I('ok',19):n||r.level)+'</span><span class="g-data"><small>'+esc((n?r.level+' · ':'')+subjects[r.subject]+' · '+styles[r.kind])+'</small><b>'+esc(r.title)+'</b><span>'+esc(short(r.desc,104))+'</span></span>'+(keep(r)?I('book',17):I('arrow',17)),'g-row');
  const none='<div class="g-nothing"><b>Ez dugu bat datorren sarrerarik aurkitu.</b><p>Saiatu hitz baten zati batekin edo hautatu maila guztiak.</p>'+btn('gClear','Garbitu bilaketa','soft tiny')+'</div>';
- const nav=()=>'<div class="g-nav" aria-label="Gramatikaren atalak">'+[['path','Ibilbidea'],['topics','Gaiak'],['az','Aurkibidea'],['marks','Gordeta']].map(([v,t])=>'<button data-act="gTab" data-val="'+v+'" aria-pressed="'+(v===state.tab&&!state.q)+'">'+t+'</button>').join('')+'</div>';
+ const nav=()=>'<div class="g-nav" aria-label="Gramatikaren atalak">'+[['path','Nire maila'],['topics','Gaiak'],['az','A – Z'],['marks','Gordeta']].map(([v,t])=>'<button data-act="gTab" data-val="'+v+'" aria-pressed="'+(v===state.tab&&!state.q)+'">'+t+'</button>').join('')+'</div>';
  const levelsRow=(v,all)=>'<div class="g-levels">'+(all?btn('gLv','Denak',!v?'on':'','all'):'')+levels.map(l=>'<button aria-pressed="'+(l===v)+'" class="'+(l===v?'on':'')+'" data-act="gLv" data-val="'+l+'">'+l+'</button>').join('')+'</div>';
  function lib(arg){
   const cur=++screen;refCache.clear();
@@ -97,7 +98,7 @@ function createHBGrammar(env){
   if(levels.includes(arg)){state.lastUser=db.lv;state.lv=arg;state.tab='path';state.q=''}
   if(arg==='gordeta'){state.tab='marks';state.sub=0;state.q='';state.letter='';state.searchLv='';state.limit=18}
   if(db.lv!==state.lastUser&&!arg){state.lv=db.lv;state.lastUser=db.lv}
-  show('<section class="g-wrap"><div class="g-top"><div><div class="eyebrow">HITZBIRA　 /　 A1 – C2</div><h1>Gramatika</h1><div class="rail">'+link('#bidea','Nire ibilbidea','back')+link('#lanak/'+state.lv,'Lan-koadernoa','soft tiny')+'</div></div><div class="g-search">'+I('search',21)+'<input type="search" id="finder" value="'+esc(state.q)+'" aria-label="Bilatu gramatikan" placeholder="Bilatu hitza, egitura edo adibidea…" autocomplete="off" spellcheck="false"><kbd>/</kbd></div></div><div class="rail">'+link('#orriak/'+state.lv,'Ariketa-orriak','primary tiny')+link('#bilatu','Material guztietan bilatu','back')+'</div><div id="gNav">'+nav()+'</div><div id="gResult"></div><div class="g-source">'+btn('gSources',I('practice',16)+'Iturriak eta irizpideak','plain tiny')+link('#lab','Aditzak eta deklinabidea'+I('arrow',16),'back')+'</div></section>');
+  show('<section class="g-wrap"><div class="g-top"><div><div class="eyebrow">HITZBIRA　 /　 A1 – C2</div><h1>Gramatika</h1><div class="rail">'+link('#bidea','Nire ibilbidea','back')+link('#lanak/'+state.lv,'Lan-koadernoa','soft tiny')+'</div></div><div class="g-search">'+I('search',21)+'<input type="search" id="finder" value="'+esc(state.q)+'" aria-label="Bilatu gramatikan" placeholder="Bilatu hitza, egitura edo adibidea…" autocomplete="off" spellcheck="false"><kbd>/</kbd></div></div><div class="eg-door">'+link('#aurkibidea',I('book',22)+'<strong>Euskal Gramatika Osoa</strong> · Aurkibidea '+I('arrow',18),'eg-mainlink')+folio.jump()+'</div><div id="gNav">'+nav()+'</div><div id="gResult"></div><div class="g-source">'+btn('gSources',I('practice',16)+'Iturriak eta irizpideak','plain tiny')+link('#lab','Aditzak eta deklinabidea'+I('arrow',16),'back')+'</div></section>');
   $('finder').oninput=()=>{state.q=$('finder').value.trim();state.searchLv='';state.limit=18;showList()};
   showList();
   if(!loaded)live().then(()=>{if(screen===cur&&$('gResult')&&(state.tab!=='path'||state.q))showList()});
@@ -112,10 +113,10 @@ function createHBGrammar(env){
   const lv=state.lv,all=track(lv),pass=all.filter(done).length,cur=queue(lv);
   const heading=pass===all.length?'Berrikusi':progress.last[lv]===cur.id?'Jarraitu ikasgaia':'Hasi ikasgaia';
   return '<div class="g-map">'+levelsRow(lv,false)+'<p class="meta">'+goals[levels.indexOf(lv)]+'</p></div>'+
-   book.index(lv)+sakon.portal(lv)+lab.portal(lv)+'<div class="g-open"><div class="g-lead"><div class="eyebrow">'+lv+'　·　'+(cur.pos+1)+'. IKASGAIA</div><h2>'+esc(cur.title)+'</h2><p>'+esc(cur.desc)+'</p>'+link(bookUrl(cur.id),heading+I('arrow',17),'primary')+'</div><div class="g-sample"><span class="eyebrow">ALDERATU</span><p>'+mark(cur.a)+'</p><span class="g-line"></span><p>'+mark(cur.b)+'</p></div></div>'+
+   '<div class="g-open"><div class="g-lead"><div class="eyebrow">'+lv+'　·　'+(cur.pos+1)+'. IKASGAIA</div><h2>'+esc(cur.title)+'</h2><p>'+esc(cur.desc)+'</p>'+link(bookUrl(cur.id),heading+I('arrow',17),'primary')+'</div><div class="g-sample"><span class="eyebrow">ALDERATU</span><p>'+mark(cur.a)+'</p><span class="g-line"></span><p>'+mark(cur.b)+'</p></div></div>'+
    '<div class="g-crumb"><h2>'+lv+' · Ikasgaiak</h2><div><span>'+pass+' / '+all.length+' landuta</span><progress max="'+all.length+'" value="'+pass+'"></progress></div></div>'+
-   '<div class="g-course">'+all.map((r,j)=>row(r,String(j+1).padStart(2,'0'))).join('')+'</div>'+
-   '<div class="rail">'+btn('gUnit','Mailako ariketak '+I('arrow',16),'primary',lv)+btn('gAll','Maila honetako sarrera guztiak','soft',lv)+'</div>';
+   '<div class="eg-level">'+all.map((r,j)=>link(bookUrl(r.id),'<b>'+String(j+1).padStart(2,'0')+'</b><strong>'+esc(r.title)+'</strong><i></i><small>§ '+r.unit+' · '+r.page+'. or.</small>'+(done(r)?I('ok',17):''),'g-row eg-line')).join('')+'</div><div class="rail">'+link('#orriak/'+lv,'Ariketa-orriak · '+lv,'primary')+link('#aurkibidea','Zortzi kapituluak','soft')+'</div><details class="eg-more"><summary>Beste baliabideak eta laborategia</summary>'+book.index(lv)+sakon.portal(lv)+lab.portal(lv)+
+   '<div class="rail">'+btn('gUnit','Mailako ariketak '+I('arrow',16),'primary',lv)+btn('gAll','Maila honetako sarrera guztiak','soft',lv)+'</div></details>';
  }
  function showList(){
   const target=$('gResult');if(!target)return;
@@ -247,7 +248,7 @@ function createHBGrammar(env){
     (items.length?'<h3>Lotutako gaiak</h3>'+items.map(x=>link(bookUrl(x.id),'<small>'+esc(x.level+' · '+styles[x.kind])+'</small><b>'+esc(x.title)+'</b>','g-related')).join(''):'')+src(r)+(reference?link('https://www.euskaltzaindia.eus/dok/arauak/Araua_'+reference[0]+'.pdf','Euskaltzaindia · '+reference[1],'back'):'')
  }
  function pane(r,body){
-  return '<section class="g-wrap"><div class="g-toolbar">'+back('lib','Gramatika')+'<div class="rail">'+link('#liburua/'+r.subject,esc(subjects[r.subject]),'back')+pin(r)+'</div>'+'</div><div class="g-article"><article><div class="eyebrow">'+esc(r.level+'　 /　 '+subjects[r.subject]+'　 ·　 '+styles[r.kind])+'</div><h1>'+esc(r.title)+'</h1>'+body+'</article><aside id="gAside">'+related(r)+'</aside></div></section>';
+  return '<section class="g-wrap"><div class="g-toolbar">'+back('lib/'+r.level,r.level+' · Gramatika')+'<div class="rail">'+link('#aurkibidea/'+r.subject,esc(subjects[r.subject]),'back')+pin(r)+'</div>'+'</div><div class="g-article"><article><div class="eyebrow">'+esc(r.level+'　 /　 '+subjects[r.subject]+'　 ·　 '+styles[r.kind])+'</div><h1>'+esc(r.title)+'</h1>'+body+folio.footer(r)+'</article><aside>'+folio.contents(r)+'<div id="gAside">'+related(r)+'</div></aside></div></section>';
  }
  const taskButtons=r=>'<div class="g-actions">'+(r.kind<2?btn('gTry',I('play',15)+'Landu','primary',r.id):'')+btn('gOwn',I('edit',16)+'Nire esaldia','soft',r.id)+'</div>';
  function contrast(r){
@@ -262,7 +263,7 @@ function createHBGrammar(env){
  function guidePage(r){
   const q=questions(r)[0];
   return '<p class="g-intro">'+esc(r.desc)+'</p><div class="g-couplet"><div class="g-pair"><b>A</b><p>'+mark(r.a)+'</p></div><div class="g-pair"><b>B</b><p>'+mark(r.b)+'</p></div></div><div class="rail">'+listenBtn(plain(r.a+' '+r.b))+'</div>'+
-    '<h2>Zer aldatu da?</h2><p>'+esc(r.note)+'</p>'+hbAzalpena(r,esc,link)+contrast(r)+
+    '<h2>Zer aldatu da?</h2><p>'+esc(r.note)+'</p>'+hbAzalpena(r,esc,link)+folio.reason(r)+contrast(r)+
     '<div class="g-drill"><div class="eyebrow">HUTSUNEA BETE</div><h3>'+esc(q.prompt)+'</h3><div class="g-actions">'+q.options.map(v=>btn('gAnswer',esc(v),'soft',v)).join('')+'</div><div id="gFeed" role="status"></div></div>'+
     '<h2>Zure txanda</h2><p>'+esc(r.task)+'</p>'+taskButtons(r)+'<p class="meta">«Landu» sakatuta, hautatu erantzuna eta berreraiki adibidea oroimenez.</p>';
  }
@@ -305,6 +306,7 @@ function createHBGrammar(env){
   let r=byId(id);
   if(!r&&!loaded){show(back('lib','Gramatika')+'<p>Fitxa kargatzen…</p>');await live();if(!current())return;r=byId(id)}
   if(!r){show(back('lib','Gramatika')+'<p>Ezin izan da sarrera ireki. Egiaztatu konexioa.</p>'+btn('gReload','Berriro saiatu','soft',id));return}
+  folio.remember(r);
   if(!r.kind){if(state.tab==='path'&&!state.q){state.lv=r.level;state.lastUser=db.lv}progress.last[r.level]=r.id;save()}
   if(r.kind===2){
    const fallback=localById.get(id)?.local;
@@ -315,7 +317,7 @@ function createHBGrammar(env){
    catch{if(current()&&$('gReading'))$('gReading').innerHTML=fallback?local():'<p>'+esc(r.desc)+'</p>'+btn('gReload','Berriro saiatu','soft',id)}
    return;
   }
-  show(pane(r,(r.kind===5?sakon.article(r):r.kind===4?sakon.branch(r)+lab.article(r):r.kind===1?cardPage(r):r.kind===3?smallPage(r):guidePage(r))+originPanel(r)));
+  show(pane(r,(r.kind===5?folio.deepen(r)+sakon.article(r):r.kind===4?folio.deepen(r)+lab.article(r)+sakon.branch(r):r.kind===1?cardPage(r):r.kind===3?smallPage(r):guidePage(r))+originPanel(r)));
   if(!loaded)live().then(()=>{if(current()&&$('gAside'))$('gAside').innerHTML=related(r)});
  }
  function own(id){
@@ -381,5 +383,5 @@ function createHBGrammar(env){
   gSources:()=>popup('Iturriak eta irizpideak','<p><b>Ilari Zubiri eta Entzi Zubiri.</b> <i>Euskal Gramatika Osoa</i>. IkasBook, 3. argitalpena, 2012. Fitxetan § ikurrak atal zenbakia adierazten du. Orrialdeak liburuarenak dira.</p><p>Elkar, <i>Gramatika. Lan-koadernoa</i>, 13–16 (B2) eta 17–20 (C1). Erreferentziek gaia aurkitzen laguntzen dute. Lantegietako testuak eta ariketak HitzBirarenak dira.</p><p>HitzBirak sortu ditu ikasgaiak eta mailen araberako ibilbideak. Mailak ikasteko orientabideak dira. Ez dira azterketa bateko eduki ofizialen zerrenda.</p><p>Hizkera bat baino gehiago egokia denean, erreparatu testuinguruari. Eredu jakin bat gogoratzeko ariketetan, adibideko forma zehatza eskatzen da.</p><p>Sustraiko artikuluek erabilera, adibideak eta azalpen osagarriak biltzen dituzte. Zalantza arauemaileetarako, ikusi Euskaltzaindiaren indarreko arauak.</p><div class="rail">'+link('https://www.euskaltzaindia.eus/','Euskaltzaindia')+link('https://www.habe.euskadi.eus/helduen-euskalduntzearen-oinarrizko-curriculuma-heoc/webhabe00-edukiak/eu/','HABE · HEOC')+'</div>')
  };
  document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&$('finder')&&!e.target.matches('input,textarea,select')&&!document.querySelector('dialog[open]')){e.preventDefault();$('finder').focus()}});
- return {catalogue:()=>catalog,live,lib,page,lab,sakon,book,locate,actions,record,questions,variants,track,books,queue,own};
+ return {folio,catalogue:()=>catalog,live,lib,page,lab,sakon,book,locate,actions,record,questions,variants,track,books,queue,own};
 }

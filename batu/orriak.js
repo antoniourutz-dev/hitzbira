@@ -63,6 +63,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
     })});
   });
  }
+ for(const page of g.folio.sets)add(page);
  const strip=s=>String(s??'').replace(/\*/g,'').replace(/\s+/gu,' ').trim();
  const cut=(s,n=135)=>strip(s).length>n?strip(s).slice(0,n).replace(/\s+\S*$/,'')+'…':strip(s);
  const menu=lv=>'<nav class="rail" aria-label="Mailak">'+levels.map(l=>link('#orriak/'+l,l,l===lv?'primary tiny':'soft tiny')).join('')+'</nav>';
@@ -78,7 +79,11 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
   const started=all.filter(p=>{const x=read(p);return Object.keys(x.values).length&&Object.keys(x.checked).length<p.count});
   show('<section class="g-wrap or-main">'+back('practice','Landu')+'<div class="eyebrow">LAN-KOADERNOAK　/　'+lv+'</div><h1>Ariketa-orriak</h1><p>Bete orri osoa eta zuzendu batera. Hutsak berriro egin ditzakezu, asmatutakoak aldatu gabe.</p>'+menu(lv)+
    (started.length?'<div class="rail"><b>Jarraitu</b>'+started.map(p=>link(at(p),esc(p.range||p.title),'soft tiny')).join('')+'</div>':'')+
-   '<h2>Testuinguruan landu</h2><div class="or-cards">'+all.filter(p=>!p.vol&&!p.unit).map(card).join('')+'</div>'+
+   '<h2>Testuinguruan landu</h2><div class="or-cards">'+all.filter(p=>!p.vol&&!p.unit&&!p.ego).map(card).join('')+'</div>'+
+   '<h2>Euskal Gramatika Osoa · '+lv+'</h2>'+g.folio.groups.map(([title],i)=>{
+    const pages=all.filter(p=>p.ego===i+1);
+    return pages.length?'<details class="or-chapter eg-work"><summary>0'+(i+1)+' · '+esc(title)+' <small> · '+pages.length+' orri · '+pages.reduce((n,p)=>n+p.count,0)+' ariketa</small></summary><div class="or-cards">'+pages.map(card).join('')+'</div></details>':'';
+   }).join('')+(hari.books.some(b=>b.lv===lv)?'<h2>Elkar · Lan-koadernoak</h2>':'')+
    hari.books.filter(b=>b.lv===lv).map(b=>'<details class="or-chapter"><summary>'+b.num+'. '+esc(b.title)+' <small> · '+(b.list.length+b.extra.length)+' ariketa</small></summary><div class="or-cards">'+all.filter(p=>p.vol===b.num).map(card).join('')+'</div></details>').join('')+
    '<h2>Gaika · 12 unitate</h2><div class="or-cards">'+all.filter(p=>p.unit).map(card).join('')+'</div><div class="rail">'+link('#bilatu','Gai bat bilatu')+link('#lanak/'+lv,'Lan-koadernoa')+'</div></section>');
  }
@@ -122,7 +127,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
     '<div class="eyebrow">'+p.lv+'　/　'+(p.vol?p.vol+'. KOADERNOA · '+p.number+'. ORRIA':'LAN-KOADERNOA')+'</div><h1>'+esc(p.title)+'</h1><p>'+esc(p.note)+'</p>'+
     (p.passage?'<article class="or-explain or-passage"><div class="eyebrow">IRAKURRI</div><p>'+esc(p.passage)+'</p><small>'+esc(p.source)+'</small></article>':'')+
     (p.vol?'<p class="meta">Elkar · Gramatika. Lan-koadernoa '+p.vol+' · '+p.range+' · HitzBiraren ariketa propioak</p>'+pageNav:'')+
-    '<div class="rail">'+(p.passage?link('#orriak/'+p.lv,'Beste ariketak','soft tiny'):p.unit?link('#fitxa/'+p.unit,'Azalpena eta adibideak','soft tiny'):p.vol?link('#ariketak/'+p.vol,'Banaka landu','soft tiny'):link('#sorta/'+p.lv,'Ereduak ikusi','soft tiny'))+
+    '<div class="rail">'+(p.ego?link('#aurkibidea/'+p.ego,'Kapituluaren aurkibidea','soft tiny'):p.passage?link('#orriak/'+p.lv,'Beste ariketak','soft tiny'):p.unit?link('#fitxa/'+p.unit,'Azalpena eta adibideak','soft tiny'):p.vol?link('#ariketak/'+p.vol,'Banaka landu','soft tiny'):link('#sorta/'+p.lv,'Ereduak ikusi','soft tiny'))+
     btn('orPrint','Inprimatu','plain tiny')+(n?btn('orReset','Berriro hasi','plain tiny'):'')+'</div>'+
     (xs.some(q=>q.self||q.modelOnly)?'<p class="meta">Idazketa librean, alderatu zure erantzuna ereduarekin. Beste formulazio egoki batzuk ere egon daitezke. Alderatzeko utzitakoak ez dira notan sartzen.</p>':'')+summary+
     '<form id="orForm" autocomplete="off">'+xs.map(display).join('')+'<div class="or-foot"><div><b id="orCount"></b><small id="orSave"></small></div>'+

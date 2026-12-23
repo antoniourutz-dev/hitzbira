@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const script=['sustrai/istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/azterketak.js','batu/engine.js','batu/ikasgaiak.js','batu/gaiak.js','batu/paradigmak.js','batu/gramategia.js','batu/azpiatalak.js','batu/hariak.js','batu/ariketak.js','batu/sakondu.js','batu/erreferentziak.js','batu/atalak.js','batu/liburua.js','batu/gramatika.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
+const script=['sustrai/istorioak/ikastaroa.js','batu/content.js','batu/gasteiz.js','batu/azterketak.js','batu/engine.js','batu/ikasgaiak.js','batu/gaiak.js','batu/paradigmak.js','batu/gramategia.js','batu/azpiatalak.js','batu/hariak.js','batu/ariketak.js','batu/sakondu.js','batu/erreferentziak.js','batu/atalak.js','batu/liburua.js','batu/aurkibidea.js','batu/gramatika.js'].map(x=>fs.readFileSync(x,'utf8')).join('\n');
 const {HBParadigmak,HBEgoerak,createHBGrammar,HBGramatika,Getaria,Gasteiz,Saiakerak,Batu:b,BatuData:d}=vm.runInNewContext(script+'\n;({HBParadigmak,HBEgoerak,createHBGrammar,HBGramatika,Getaria,Gasteiz,Saiakerak,Batu,BatuData})',{document:{addEventListener(){}}});
 new vm.Script(fs.readFileSync('batu/app.js','utf8'));
 const bank=JSON.parse(fs.readFileSync('dist/batu/banks.json','utf8'));
