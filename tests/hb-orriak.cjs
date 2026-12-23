@@ -48,6 +48,8 @@ for(const r of g.books){assert(g.folio.reason(r).length>260,r.id)}
 const ar=g.folio.argitu;
 assert.equal(ar.byId.size,916);
 assert.equal(ar.examples.size,916);
+const plain=s=>s.toLowerCase().replace(/[\s\p{P}]/gu,'');
+const models=new Set(g.folio.rows.flatMap(t=>[plain(t.sample),plain(t.pair)]));
 const frames=new Set(),mapped=new Set();
 for(const lv of ctx.D.levels){
  const list=ar.pages.filter(t=>t.lv===lv);
@@ -63,7 +65,8 @@ for(const lv of ctx.D.levels){
    assert.equal(ar.target(r),'#orria/'+p.id+'@'+i);
    assert.equal(q.answer,x.a);assert(!mapped.has(r.id));mapped.add(r.id);
    assert(!frames.has(x.prompt),x.prompt);frames.add(x.prompt);
-   assert(x.reason.length>15&&x.ref.includes('Euskaltzaindia')&&x.prompt.includes('_____'),r.id);
+   assert(!models.has(plain(x.model)),q.id);models.add(plain(x.model));
+   assert(x.note.length>75&&x.reason.length>15&&x.ref.includes('Euskaltzaindia')&&x.prompt.includes('_____'),r.id);
    assert(q.why.includes(x.reason)&&!x.model.match(/[\[\]~\u00ad]/),q.id);
    assert(!ctx.B.match(q,x.b),r.id);
    assert(g.folio.deepen(r).includes('data-argitu='),r.id);

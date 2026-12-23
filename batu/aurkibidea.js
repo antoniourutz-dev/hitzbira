@@ -458,7 +458,7 @@ function HBIndex(env,g){
  const volumes={'2.1':'2','2.2':'12','2.3':'13','2.4':'15–17','2.5':'14','2.6':'22','2.7':'32','3.1':'15–18','3.2':'18–21','3.3':'18–21','4.5':'34','5.1':'10','5.2':'41','6.1':'28–29','6.2':'28','6.3':'29–40','7.1':'42–43','7.2':'42–43','7.3':'42–43'};
  const specific=['','30','30','37','38','34','31','35–36','39','40','32','33'];
  function source(r){
-  const key=family(r),chap=(key==='6.3'&&specific[+r.unit.split('.')[2]])||volumes[key]||(r.subject===4?'23–27':'');
+  const key=family(r),chap=r.kind?'':(key==='6.3'&&specific[+r.unit.split('.')[2]])||volumes[key]||(r.subject===4?'23–27':'');
   return '<small class="eg-cite">'+link('#orrialdea/'+r.page,'Euskal Gramatika Osoa · '+anchor(r),'back')+(chap?'<span>Euskaltzaindia · Euskararen Gramatika (2021) · '+chap+'. kap.</span>':'')+'</small>';
  }
  function lessonFor(r){
@@ -469,8 +469,8 @@ function HBIndex(env,g){
   const f=family(r),lesson=lessonFor(r),base=r.kind===5?g.lab.rows.find(t=>t.unit===r.parent):r;
   const reading=lesson&&Object.hasOwn(HBAzaldu,lesson.id)?HBAzaldu[lesson.id]:null;
   const deeper='<details class="eg-more ar-more"><summary>Sakondu · '+esc(HBAtalak.families.find(t=>t[0]===f)[1])+'</summary>'+
-    '<p>'+esc(framing[f])+'</p>'+
-    (r.kind===5?'<h3>'+esc(base.title)+'</h3><p class="eg-quote">'+esc(base.sample)+'</p><p>'+esc(base.why)+'</p><p>'+esc(base.note)+'</p>'+link(vis(base),'Atal nagusia · '+anchor(base),'back'):'')+
+    (r.kind===4&&!reading?'<p>'+esc(framing[f])+'</p>':'')+
+    (r.kind===5?'<h3>'+esc(base.title)+'</h3><p class="eg-quote">'+esc(base.sample)+'</p><p>'+esc(base.why)+'</p>'+link(vis(base),'Atal nagusia · '+anchor(base),'back'):'')+
     (reading?'<h3>'+esc(reading[0])+'</h3><p>'+esc(reading[1])+'</p><p>'+esc(reading[4])+'</p>'+link(vis(lesson),'Ikasgaia irakurri · '+esc(lesson.title),'back'):'')+'</details>';
   const loc=argitu.byId.get(r.id);
   return '<div class="eg-depth">'+argitu.panel(r)+deeper+

@@ -94,7 +94,9 @@
 .ar-contrast{padding:10px 0 6px;border-top:1px solid var(--eg-rule)}
 #content .ar-contrast h3{font-size:15px;font-weight:650;color:#38645a;margin:6px 0}
 #content .ar-contrast p{margin:7px 0}
-#content .ar-contrast p:first-of-type{font:550 20px/1.53 var(--serif)}
+#content .ar-contrast p.ar-plan{margin-bottom:20px;max-width:68ch}
+#content .ar-contrast h3{margin-top:12px}
+#content .ar-contrast p.ar-example{font:550 20px/1.53 var(--serif)}
 .ar-try{padding:clamp(14px,2vw,24px);background:#f7f5ec;border:1px solid #ebe4cf;border-radius:16px;margin-top:12px}
 #content .ar-try h3{font:560 clamp(18px,1.5vw,22px)/1.55 var(--serif);margin-bottom:16px}
 #content .ar-try button{white-space:normal;overflow-wrap:anywhere;max-width:100%;height:auto;min-height:44px;border:1px solid #c1d9ca;background:#fff;color:#164b42;text-align:left;line-height:1.45}
