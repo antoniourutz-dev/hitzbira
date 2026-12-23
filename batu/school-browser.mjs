@@ -37,7 +37,7 @@ export async function schoolChecks(p,origin){
  await open('fitxa/ed-b2_datiboa_eta_nori_komunztadura','.g-article');await size();
  await open('sorta/A1-0','[data-act=sortaRun]');await size();
  await p.locator('[data-act=sortaRun]').first().click();await p.locator('.option').first().click();await p.locator('#response .response').waitFor();
- await open('sorta/A1-0','[data-act=sortaRun]');await p.locator('[data-act=sortaRun]').last().click();
+ await p.locator('a[href="#sorta/A1-0"]').first().click();await p.locator('[data-act=sortaRun]').last().click();
  await p.fill('#typed','Miren');await p.locator('#fill button').click();await p.locator('#response .response').waitFor();
  assert.equal(await p.locator('#response .miss').count(),0);
  await open('sorta/C2-17','.lib-tabs');await size();

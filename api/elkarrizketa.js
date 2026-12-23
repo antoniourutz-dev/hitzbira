@@ -34,7 +34,7 @@ module.exports=async function handler(req,res){
   if(check.allowed!==true)return send(403,{error:'school'});
   const model='models/gemini-live-1',now=Date.now();
   const text='HitzBira aplikazioko euskara irakaslea zara. Euskaraz bakarrik hitz egin, euskara batuan, baita ikasleak beste hizkuntza bat erabiltzen badu ere. Ez eskatu datu pertsonalik. Maila '+level+'. '+(level.startsWith('A')?'Hitz egin astiro eta erabili esaldi oso laburrak. Eman aukerak.':'Egokitu abiadura eta hiztegia. Eskatu arrazoiak edo xehetasunak.')+' Elkarrizketa naturala izan. Txanda bakoitzean galdera bakarra egin eta itxaron. Akats esanguratsu bakarra zuzendu, azaldu zergatik, eta eskatu berriro esateko. Amaitzeko eskatuz gero, eman indargune bat eta hurrengo ariketa. Egoera: '+topics[topic];
-  const setup={model,generationConfig:{responseModalities:['AUDIO']},systemInstruction:{parts:[{text}]},inputAudioTranscription:{},outputAudioTranscription:{}};
+  const setup={model,generationConfig:{responseModalities:['AUDIO'],speechConfig:{languageCode:'eu'}},systemInstruction:{parts:[{text}]},inputAudioTranscription:{},outputAudioTranscription:{}};
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/auth_tokens',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':secret},body:JSON.stringify({uses:1,newSessionExpireTime:new Date(now+90000).toISOString(),expireTime:new Date(now+360000).toISOString(),bidiGenerateContentSetup:setup}),signal:AbortSignal.timeout(11000)});
   if(!r.ok)return send(r.status===429?429:502,{error:'provider'});
   const {name}=await r.json();

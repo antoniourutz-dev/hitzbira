@@ -58,6 +58,7 @@ const response={setHeader(){},status(s){this.code=s;return this},json(body){this
     return Response.json(mode==='ok'?{allowed:true}:{limited:true},{status:mode==='bad'?403:200});
    }
    assert.equal(params.headers['x-goog-api-key'],'mock-private');assert.equal(body.uses,1);
+   assert.equal(body.bidiGenerateContentSetup.generationConfig.speechConfig.languageCode,'eu');
    assert(body.bidiGenerateContentSetup.systemInstruction.parts[0].text.includes('A2'));
    assert(!JSON.stringify(params).includes('Bearer '));return Response.json({name:'auth_tokens/temporary'});
   };
