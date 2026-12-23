@@ -10,10 +10,11 @@ const HitzPlan = (() => {
     HABE: 'HABE · C1', IVAP: 'IVAP · C1'
   };
   const labels = {
-    reading:'Irakurmena', writing:'Idazmena', speaking:'Mintzamena',
+    listening:'Entzumena', reading:'Irakurmena', writing:'Idazmena', speaking:'Mintzamena',
     grammar:'Gramatika', vocabulary:'Hiztegia', story:'Istorioak', review:'Berrikuspena'
   };
   const tasks = {
+    audio:['listening','Entzumena','Entzun audioa eta erantzun galderei.','/#listen',5],
     story:['story','Getariako misterioa','Osatu istorioaren atal bat eta erabili bertako esamolde bat.','/#istorioa',5],
     flash:['vocabulary','Nire hitzak','Gogoratu gordetako hitzak eta erabili bat elkarrizketa batean.','/#hitzak',5],
     review:['review','Gogoratu ikasitakoa','Erantzun zain dituzun galderak. Ondoren, begiratu ereduei.','/#berrikusi',5],
@@ -104,6 +105,7 @@ const HitzPlan = (() => {
   }
   function suggested(focus,p,dayIndex) {
     const variants={
+      listening:['audio'],
       reading:['reading'],writing:['writing','note','rewrite'],speaking:['speaking','talk'],
       grammar:['grammar','practice','mini','teusk','forms'],vocabulary:p.level==='C1'?['zinok','cross']:['zinok'],
       story:['story'],review:['story']

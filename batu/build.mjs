@@ -18,7 +18,7 @@ const brand=(await read('batu/index.html')).match(/<a class="brand".*?<\/a>/)[0]
 let unified=0;
 for(const name of await fs.readdir('dist',{recursive:true})){
  if(!name.endsWith('.html'))continue;
- let html=updateHead(await read(join('dist',name))).replace(/(\/(?:auth|progress-kit|mi-espacio\/app)\.js)\?v=[^"]+/g,'$1?v=hb-user-1').replace(/(\/ikasi\/(?:model|plan)\.js)\?v=[^"]+/g,'$1?v=20261221-bidea');
+ let html=updateHead(await read(join('dist',name))).replace(/(\/(?:auth|progress-kit|mi-espacio\/app)\.js)\?v=[^"]+/g,'$1?v=hb-user-2').replace(/(\/ikasi\/(?:model|plan)\.js)\?v=[^"]+/g,'$1?v=20261223-eskola');
  if(name==='mi-espacio/index.html')html=html.replace('Sartu edo erregistratu','Saioa hasi').replace('Sortu kontua','Hasi saioa');
  if(name==='aditzak/index.html')html=html.replace('<head>',"<head><script>if(new URLSearchParams(location.search).has('atala'))location.replace('/batu/#lab')</script>");
  if(html.includes('class="site-header"')&&html.includes('class="site-nav"')){
@@ -77,6 +77,7 @@ for(const file of ['index.html','batu/index.html']){
 }
 console.log('HITZBIRA release',rev,'static files',files.length,'icons and entry points OK');
 execFileSync('node',['tests/hb-user.cjs'],{stdio:'inherit'});
+execFileSync('node',['tests/hb-school.mjs'],{stdio:'inherit'});
 execFileSync('node',['batu/check.cjs'],{stdio:'inherit'});
 if(process.env.VERCEL_ENV==='preview'){
  execFileSync('node',['tests/run.cjs'],{stdio:'inherit'});

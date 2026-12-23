@@ -439,6 +439,7 @@ try{
  await sample.locator('a[href="#fitxa/argi-3.2.9"]').first().waitFor();
  assert(!(await sample.evaluate(()=>JSON.stringify(Object.values(sessionStorage)))).includes('TESTU-PRIBATUA'));
  console.log('BATU_FIXTURE synthetic private mission, track, lookup, subsection links and temporary practice OK');
+ await (await import('./school-browser.mjs')).schoolChecks(p,origin);
  // The single-process preview binary disposes both contexts together in browser.close() below.
  const audio=await audioChecks;console.log('BATU_MEDIA',audio.filter(x=>x===true).length,audio.filter(x=>x!==true));
  console.log('BATU_ONLY migrated entry points and native laboratory OK');

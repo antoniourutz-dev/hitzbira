@@ -1,0 +1,31 @@
+#hbSchool{margin-top:22px;overflow-wrap:anywhere;--green:#066356;color:var(--s-ink);font:500 16px/1.5 var(--s-font-ui)}
+#hbSchool *{min-width:0}
+#hbSchool :is(input,textarea,select){display:block;width:100%;margin-top:6px;border:1px solid #b7c8c0;background:white;min-height:44px;font:inherit;color:inherit;padding:10px 12px;border-radius:11px}
+#hbSchool button{min-height:44px;font-size:15px;white-space:normal;max-width:100%;padding:10px 16px;border:1px solid #c9dcd4;background:#fff;color:var(--green);border-radius:11px;font-weight:690}
+#hbSchool :is(button.primary,nav button[aria-pressed=true]){background:var(--green);color:white;border-color:var(--green)}
+#hbSchool button:hover{box-shadow:0 0 0 3px #98bdb963}
+#hbSchool button:disabled{opacity:.55}
+#hbSchool label{display:block;color:#23483f;font:620 15px/1.45 var(--s-font-ui);margin:14px 0}
+#hbSchool :is(h2,h3){font:730 clamp(21px,2vw,28px)/1.2 var(--s-font-display);margin:4px 0 12px}
+#hbSchool :is(small,p){font:500 14px/1.55 var(--s-font-ui);color:var(--s-muted)}
+#hbSchool .eyebrow{font-weight:770;color:var(--green)}
+#hbSchool .card{padding:clamp(16px,2.4vw,32px)}
+#hbSchool .hb-class,#hbSchool .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#hbSchool .hb-class{grid-template-columns:minmax(320px, .75fr) minmax(0,1.5fr);align-items:start;gap:22px}
+#hbSchool .hb-tools,#hbSchool .hb-line,#hbSchool .hb-tools>div,#hbSchool nav,#hbSchool .person{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#hbSchool .hb-tools{margin-bottom:16px}
+#hbSchool :is(#hbRoster,fieldset,details,article){margin-top:14px}
+#hbSchool .person{width:100%;text-align:left;padding:14px;border:1px solid transparent;border-bottom-color:#dbe5e1}
+#hbSchool .person[aria-pressed=true]{background:#e5f4ed;border-color:#76b69b}
+#hbSchool .person small{display:block}
+#hbSchool #hbRoster{max-height:68vh;overflow-y:auto;padding:3px}
+#hbSchool summary{cursor:pointer;color:var(--green);font-weight:650;padding:12px 0;border-top:1px solid #dfeae4}
+#hbSchool progress,#hbSchool audio{width:100%;accent-color:var(--green);margin-bottom:16px}
+#hbSchool .hb-line{padding:6px 0}
+#hbSchool fieldset{border:1px solid #c5dcd4;border-radius:16px;padding:8px 18px 22px;background:#f6faf8;margin:18px 0}
+#hbSchool legend{font-weight:730;font-size:19px}
+#hbSchool #hbNotice:not(:empty),#hbSchool .feedback:not(:empty){position:sticky;top:8px;z-index:4;border-radius:10px;padding:12px 18px;background:#e3f3eb;color:#075441}
+#hbSchool #hbNotice.alert,#hbSchool .feedback:not(:empty){color:#962e20;background:#fff0dd}
+#hbSchool .feedback{bottom:12px}
+@media(max-width:850px){#hbSchool .hb-class{grid-template-columns:minmax(0,1fr)}#hbSchool #hbRoster{max-height:260px}}
+@media(max-width:560px){#hbSchool .pair{display:block}#hbSchool .hb-tools>div{justify-content:start}#hbSchool button{padding-inline:11px}#hbSchool fieldset{padding:7px 12px 14px}#hbSchool select{font-size:16px}}

@@ -589,6 +589,11 @@
       status('Administratzailearen kontua behar da.');
       return;
     }
+    if (window.SustraiCloud.profile()?.school) {
+      status('Ikastetxeko administratzailea');
+      await window.HBSchool(document.getElementById('hbSchool'),window.SustraiCloud);
+      return;
+    }
     $('adminPanels').hidden = false;
     $('refresh').onclick = () => load().catch((e) => status(e.message));
     $('adPilotEnable').onclick=()=>setAdPilot(true);

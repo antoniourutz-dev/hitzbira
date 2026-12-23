@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/mi-espacio/space.css?v=20261117-ezabatu">
 <link rel="stylesheet" href="/hitzbira.css?v=20261117-ezabatu">  <link rel="stylesheet" href="/ikasi/hitzbira.css?v=20261214-bat1">
 <link rel="stylesheet" href="/ikasi/bat.css?v=20261220-tail1">
+<link rel="stylesheet" href="/admin/school.css?v=1">
 </head>
 <body data-hb="admin" data-scene="port" class="has-tabbar">
 <header class="site-header">
@@ -30,13 +31,14 @@
 <main id="adminApp" class="admin-layout" aria-busy="true">
  <section class="intro hb-banner"><span class="hb-view" aria-hidden="true"></span><span class="hb-place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Getaria</span>
    <div><p class="eyebrow">HitzBira · IKASLEEN KUDEAKETA</p><h1>Administrazio panela</h1>
-   <p>Ikasleen aurrerapena irakurri, lanak berrikusi eta edukien sarbidea doitu.</p></div>
+   <p>Antolatu taldeak, ikusi ikasle bakoitzaren bilakaera eta prestatu ulermen-probak.</p></div>
    <p class="status" id="status" role="status" aria-live="polite">Saioa egiaztatzen…</p>
  </section>
  <div id="restricted" class="card" hidden>
   <h2>Sarbide mugatua</h2><p>Atal hau administratzaileari bakarrik dagokio. Hasi saioa baimendutako kontuarekin.</p>
   <button id="loginAdmin" type="button">Saioa hasi</button>
  </div>
+ <div id="hbSchool" hidden></div>
  <div id="adminPanels" hidden>
   <section class="card" aria-labelledby="crosswordsAdminTitle">
     <div class="section-head">
@@ -150,7 +152,8 @@
 <script src="/ikasi/model.js?v=20261220-tail1" defer></script>
 <script src="/ikasi/plan.js?v=20261220-tail1" defer></script>
 
-<script src="/admin/admin.js?v=20261220-tail1" defer></script>
+<script src="/admin/school.js?v=1" defer></script>
+<script src="/admin/admin.js?v=20261223-ardura" defer></script>
 <script src="/pwa.js?v=20261117-ezabatu" defer></script>
 </body>
 </html>

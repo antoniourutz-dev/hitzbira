@@ -1,0 +1,31 @@
+#content .hb-exam{display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.12fr);gap:clamp(18px,3vw,48px);align-items:start;margin:20px auto 100px;max-width:1380px}
+.hb-exam>*,.hb-exam fieldset,.hb-exam legend,.hb-exam label>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.hb-exam .hb-source{margin:0;position:sticky;top:18px;max-height:calc(100dvh - 40px);overflow:auto;background:linear-gradient(145deg,#e1f3eb,#f9faf3);border:1px solid #c8ded4}
+.hb-exam .hb-source h1{font-size:clamp(27px,3vw,44px);margin:14px 0}
+.hb-exam .hb-passage{font:460 clamp(19px,1.6vw,23px)/1.62 var(--serif);border-radius:16px;background:#fffdf6;padding:clamp(15px,2vw,26px)}
+.hb-exam .hb-progress{margin:18px 0 12px}
+.hb-exam .hb-progress progress{width:100%;accent-color:var(--green)}
+.hb-exam .hb-jump{display:flex;flex-wrap:wrap;gap:7px}
+.hb-exam .hb-jump button{height:42px;width:42px;border-radius:12px;background:white;border:1px solid #c8ded4;font:650 15px var(--s-font-ui);color:#144d46}
+.hb-exam .hb-jump button.filled{background:#08645b;color:white}
+.hb-exam .hb-jump button.incorrect{background:#a23520}
+#hbPaper{margin:0}
+#hbPaper fieldset{margin:20px 0 28px;padding:12px clamp(14px,2vw,26px) 20px;border:1px solid var(--line);border-radius:20px;background:#fff;scroll-margin:20px}
+#hbPaper legend{font:720 clamp(18px,1.6vw,23px)/1.38 var(--s-font-display);padding:4px 10px;background:var(--bg,#fbfaf6);border-radius:9px;color:var(--ink)}
+#hbPaper label{display:flex;align-items:center;gap:12px;margin:9px 0 0;padding:13px;border:1px solid #d5e0dc;border-radius:14px;cursor:pointer;color:var(--ink);font:500 17px/1.45 var(--s-font-ui)}
+#hbPaper label b{color:#246154}
+#hbPaper input[type=radio]{appearance:auto;flex:none;width:19px;height:19px;margin:0;accent-color:#08645b}
+#hbPaper label:has(:checked){background:#ebf4ff;border-color:#48729b}
+#hbPaper label:focus-within{outline:3px solid #ba4d28;outline-offset:2px}
+#hbPaper label.correct{background:#e2f5e8;border-color:#1d8659}
+#hbPaper label.incorrect{background:#fff1e8;border-color:#bf5839}
+#hbPaper .hb-why:not(:empty),#hbScore:not(:empty),.hb-prep{margin-top:16px;border-radius:15px;background:#eff5f1;padding:16px;line-height:1.55}
+#hbPaper .hb-why p{margin:6px 0 0}
+#hbScore,#hbSubmit{scroll-margin-bottom:100px}
+@media(max-width:1030px){.hb-exam .hb-source{max-height:calc(100dvh - 116px)}}
+@media(max-width:850px),(max-height:520px){
+ #content .hb-exam{grid-template-columns:minmax(0,1fr)}
+ .hb-exam .hb-source{position:static;max-height:none;padding:18px}
+ .hb-exam .hb-passage{max-height:55dvh;overflow:auto}
+ #hbPaper label{gap:9px;padding:11px;font-size:16px}
+}

@@ -1,0 +1,35 @@
+'use strict';
+// HitzBira practice material, not official exam questions. CAPV EOI descriptions
+// (B1 v6, B2 and C1 v7) are linked from the practice hub.
+const HBMediation=[
+ ['B1','Liburutegiko txanda',
+  'Ane larunbatean semearekin joango da liburutegira. 11:00etan iritsiko dira eta ez dute bazkide-txartelik. Idatzi mezua, zer egin dezaketen azalduz.',
+  'Larunbateko egitaraua\n10:00 · Helduentzako irakurketa kluba (bazkideentzat).\n11:15 · Ipuinak familian (sarrera librea, 20 leku). Ateak 11:00etan zabalduko dira.\n12:00 · Komiki tailerra (leku guztiak beteta).\nMaileguetarako txartela behar da. Aretoan irakurtzeko ez da behar.',
+  'Kaixo, Ane! Oso ondo datorkizue hamaiketan iristea. Ordu horretan irekiko dute familien ipuin saiorako atea, eta handik ordu laurdenera hasiko dira ipuinak kontatzen. Hogei lagun baino ez dira sartuko, beraz, zoazte zuzenean aretora. Ez kezkatu txartelagatik, saioan sartzeko eta bertan irakurtzeko ez baituzue beharko. Liburuak etxera eramateko, ordea, bai. Komiki tailerrean ez da lekurik gelditzen. Gozatu goizaz eta kontatu gero zer moduz!',
+  '11:00 eta 11:15 bereizi ditut. Txartela zertarako den eta leku kopurua argitu ditut.'],
+ ['B1','Geltoki berria',
+  'Aitona igandean ospitalera doa. Ez du mugikorrik eta autobusa betiko geralekuan hartu nahi du. Utzi ahots-mezu bat bidea eta ordutegia azaltzeko.',
+  'Igandeko aldaketak · Obrak plazan\n2. linea: plaza itxita. Behin-behineko geralekua anbulatorioaren aurrean, plazatik 150 metrora. Irteerak 08:10ean eta 09:10ean. Ospitalera 25 minutu. Txartela edo eskudirua onartuko da.\n4. linea: ohiko zerbitzua unibertsitatera.\nOspitaleko hitzordua: 09:00etan.',
+  'Aitona, igandean ez joan plazako geltokira, obrak daude eta. Jarraitu kale horretatik anbulatorioraino, eta parean ikusiko duzu bigarren linearen kartela. Zortziak eta hamarretako autobusa hartu behar duzu. Horrela, bederatziak baino lehen iritsiko zara. Lasai, dirutan ordain dezakezu.',
+  'Geltoki zuzena, hitzordurako balio duen irteera eta ordainketa azaldu ditut.'],
+ ['B2','Igerilekuko lanak',
+  'Guraso taldeko batzuek ikastaroa bertan behera geratu dela uste dute. Idatzi taldeko mezua, asteleheneko eta osteguneko familien aukerak argitzeko.',
+  'Kirol zerbitzuaren oharra · Martxoak 3–16\nIgerileku txikia itxita egongo da. Astelehenetako haurren saioak Lakuko kiroldegira eramango dira, betiko orduan. Ostegunekoak ez dira egingo. Horien ordez, bi larunbat eskainiko dira apirilean. Larunbatetan ezin dutenek dirua itzultzeko eska dezakete martxoaren 20ra arte bulegoan, ordainagiria erakutsita. Gimnasioak ordutegi arrunta izango du.',
+  'Kaixo, familiak! Ikastaro osoa ez dute bertan behera utzi. Martxoaren 3tik 16ra bitartean igerileku txikia itxiko dute, baina astelehenetako taldeak Lakun jarraituko du, ordutegia aldatu gabe. Ostegunetako haurrek, aldiz, ez dute eskolarik izango bi aste horietan. Apirileko bi larunbatetan berreskuratu ahal izango dituzte saioak. Ezin bazarete larunbatetan joan, baduzue beste aukera bat ere. Joan bulegora ordainagiriarekin martxoaren 20a baino lehen, galdutako saioen dirua itzul diezazueten. Zabaldu mezua beste gurasoei ere, mesedez!',
+  'Bi taldeen egoera bereizi dut. Itzulketa nork, noiz eta nola eska dezakeen azaldu dut.'],
+ ['B2','Auzoko konponketa-gunea',
+  'Elkartearen bileran kide batek ordenagailua eta beste batek txigorgailua konpondu nahi dituzte. Azaldu zer aukera duten, zer eraman eta zer gastu aurreikusi.',
+  'Konponketa topaketa · Hilabeteko lehen ostirala\nEtxetresna txikiak: 17:00etatik 20:00etara, hitzordurik gabe, iritsi ahala. Azken harrera 19:15ean.\nInformatika: aldez aurretik izena eman. Segurtasun kopia egin etxean. Ez da daturik berreskuratuko.\nLana doakoa da. Ordezko piezak norberak ordainduko ditu. Gailuaren jabeak prozesuan parte hartu behar du. Ez da emaitza bermatzen.',
+  'Biei komeni zaizue lehen ostirala gordetzea, baina prestaketa ez da berdina. Ordenagailuarekin joango zarenak izena eman eta datuak aurrez gorde behar dituzu. Txigorgailuarekin zuzenean joan zaitezke, baina ez itxaron zortziak arte. Zazpiak eta laurdenetan uzten diote gailuak hartzeari. Bertan lagundu beharko dugu, eta piezaren bat behar izanez gero guk ordainduko dugu.',
+  'Bi zerbitzuak alderatu ditut, azken harrera aipatu dut eta doakotasunaren mugak argitu ditut.'],
+ ['C1','Energia-laguntzaren baldintzak',
+  'Auzokide batek alokairuan bizi delako laguntzarik ezin duela eskatu adierazi du. Idatzi erantzun argi eta zuhurra auzoko foroan. Bereizi baldintzak eta balorazio-irizpideak.',
+  'Deialdiaren laburpena · Etxebizitza energia aldetik egokitzea\nOhiko bizilekuaren erabilera egiaztatzen duten pertsonek egin dezakete eskaera. Errentariek jabearen idatzizko adostasuna erantsi beharko dute esku-hartzeak eraikineko instalazio finkoei eragiten badie. Jarduketa hasi aurretik aurkeztu behar dira aurrekontua eta eskaera. Diru-sarrera apalenak dituzten familiek lehentasuna izango dute. Baldintzak betetze hutsak ez du finantzaketa bermatzen. Funtsak agortu arte esleituko dira laguntzak.',
+  'Alokairuan bizitzeak ez zaitu berez deialditik kanpo uzten. Etxea ohiko bizilekua duzula frogatu behar duzu, eta, instalazio finkoak aldatuko badituzu, jabearen idatzizko baimena ere beharko duzu. Kontuan izan lanak hasi aurretik aurkeztu behar dituzula eskaera eta aurrekontua. Bestalde, diru-sarrera txikiak izateak lehentasuna ematen du, baina ez da eskaera egiteko ezinbesteko baldintza. Hortaz, aztertu zer lan egin nahi dituzun eta prestatu agiriak lehenbailehen. Dirua mugatua denez, ezin dizut ziurtatu laguntza jasoko duzunik.',
+  'Baimenaren baldintza zehaztu dut, lehentasuna ez dut betebehar bihurtu eta ez dut laguntza ziurtzat jo.'],
+ ['C1','Datuak eta auzoko eztabaida',
+  'Auzo batzarrean bizikleta-bide berriak autoen erabilera erdira murriztu duela esan dute. Azaldu bi iturriek zer ondorio ateratzeko aukera ematen duten eta zer ezin den baieztatu.',
+  'Udal zenbaketa · Kale Nagusia, goizeko 08:00etatik 09:00etara\nIaz: 120 bizikleta eta 600 auto. Aurten: 180 bizikleta eta 510 auto. Bi neurketak asteartez egin ziren.\nMugikortasun taldearen oharra\nAurtengo neurketa egunean aldameneko kale bat obretan zegoen. Inkestatutako 80 txirrindularietatik 24 lehen autoz joaten ziren. Inkesta bide berriaren erabiltzaileei baino ez zitzaien egin.',
+  'Bi datu bereiztea komeni da. Ordu horretan ehun eta hogei bizikleta zenbatu zituzten iaz eta ehun eta laurogei aurten. Beraz, kopurua ehuneko berrogeita hamar hazi da. Autoen kopurua, aldiz, ehuneko hamabost jaitsi da. Inkestak iradokitzen du batzuek autoa utzi dutela, baina bidearen erabiltzaileei bakarrik galdetu diete. Ezin dugu aldaketa osoa bideari egotzi, obrek ere eragina izan zezaketen eta. Beste egun eta ordutegi batzuetako neurketak beharko genituzke.',
+  'Bi ehunekoak bereizi ditut, laginaren muga azaldu dut eta kausa ziurtzat ematea saihestu dut.']
+].map(([level,title,lead,text,model,check],i)=>({level,title,lead,text,model,check,oral:!!(i%2)}));

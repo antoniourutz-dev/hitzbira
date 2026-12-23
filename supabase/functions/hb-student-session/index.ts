@@ -1,3 +1,4 @@
+import {schoolAPI} from './school.js';
 /* HitzBira student account gateway. No privileged key is sent to the browser. */
 const BASE=Deno.env.get("SUPABASE_URL"), SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), ANON=Deno.env.get("SUPABASE_ANON_KEY"), ROLE="hitzbira_isolated", RELEASE="hb-1.2-e461f43";
 const allowedOrigin=o=>o==="https://hitzbira.vercel.app";
@@ -28,6 +29,8 @@ async function userFor(req){
  return account?.enabled===true&&account.email===u.email&&account.username===u.email.split("@")[0]?account:null;
 }
 
+const school=schoolAPI({admin,params,BASE,SERVICE});
+
 // Keep account provisioning under the existing HitzBira administrator.
 async function provision(b,req,origin){
  const token=req.headers.get("authorization")||"";
@@ -43,6 +46,8 @@ async function provision(b,req,origin){
    body:JSON.stringify({email:b.username+"@hitzbira.app",password:b.password,email_confirm:true,
      user_metadata:{display_name:b.username,role:"student"}})});
  if(!created.ok)return response(422,{error:"unavailable"},origin);
+ const account=await created.json();
+ if(account.id)await admin("/rest/v1/hb_registered_accounts?on_conflict=user_id","POST",{user_id:account.id,email:b.username+"@hitzbira.app",username:b.username},"resolution=ignore-duplicates,return=minimal");
  return response(200,{ok:true},origin);
 }
 async function student(b,req,origin){
@@ -57,7 +62,15 @@ async function student(b,req,origin){
  }
  const [p]=await admin(profiles+params({...owner,select:"active,display_name"}));
  if(!p?.active)return deny();
- const profile=()=>({id,name:p.display_name,email:u.email,active:true,admin:false,teacher:false});
+ const assignment=await school.role(id);
+ const manager=assignment.manager===true;
+ if(assignment.reset_at&&jwtClaims((req.headers.get("authorization")||"").slice(7)).iat<Math.floor(Date.parse(assignment.reset_at)/1000))return deny();
+ if(typeof b.action==="string"&&b.action.startsWith("school")){
+  const result=await school.run(b,u,manager);
+  return result.error==="denied"?deny():reply(result);
+ }
+ const profile=()=>({id,name:p.display_name,email:u.email,active:true,admin:manager,school:manager,teacher:false,
+   level:assignment.level,cohort:assignment.cohort,assignedAt:assignment.assigned_at});
  const state="/rest/v1/sr_app_state?", results="/rest/v1/sr_app_reading_results?";
  if(b.action==="profile")return reply(profile());
  if(b.action==="name"&&typeof b.name==="string"&&b.name.trim().length>=2&&b.name.length<=120){

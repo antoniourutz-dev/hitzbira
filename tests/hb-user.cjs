@@ -8,7 +8,7 @@ for(const input of ['','ab','-ane','a b','a'.repeat(25),'a@@hitzbira.app','ana@'
 let handler,active=true,request;
 const src=fs.readFileSync('supabase/functions/hb-student-session/index.ts','utf8');
 vm.runInNewContext(src.slice(src.indexOf('async function student'),src.indexOf('Deno.serve'))+'set(student)',{
- set:fn=>handler=fn,response:(status,data)=>({status,data}),userFor:async()=>active?{user_id:'me',email:'ane@hitzbira.app',username:'ane'}:null,
+ school:{role:async()=>({})},set:fn=>handler=fn,response:(status,data)=>({status,data}),userFor:async()=>active?{user_id:'me',email:'ane@hitzbira.app',username:'ane'}:null,
  params:o=>new URLSearchParams(o).toString(),admin:async(...a)=>{request=a;return [{active:true,display_name:'Ane'}]}
 });
 (async()=>{
