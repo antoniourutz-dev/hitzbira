@@ -35,11 +35,14 @@ export async function checkWriting(ctx,origin){
   await click('eskola:kexa');assert.equal(await q('.ik-grid article').count(),3);
   await click('ikas:c7');await pick(1);
   assert(await q('.ik-alternate').count());
+  assert.match(await q('#ikResult').innerText(),/idazten dizuet/);
+  assert((await q('#ikResult').innerText()).includes('«Arduradun agurgarriak» plurala da.'));
   await click('ikstep:c7-0');await pick(0);
   await click('ikstep:c7-1');await pick(2);await q('#ikUndo').click();
   for(const i of [0,1,2])await pick(i);
   await q('#ikCheck').click();
   await click('ikstep:c7-2');await pick(0);await click('ikstep:c7-3');await pick(0);
+  assert((await q('#ikResult').innerText()).includes('Mesedez, bueltatu bigarren ordainketako dirua.'));
   await click('ikstep:c7-4');await q('#ikInput').fill('dizkizuet');await q('#ikCheck').click();
   await click('ikstep:c7-5');
   for(const i of [5,6]){
