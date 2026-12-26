@@ -26,6 +26,7 @@ try{
  const ctx=await browser.newContext({serviceWorkers:'block'}),p=await ctx.newPage();
  p.setDefaultTimeout(7500);
  await (await import('./bizia-browser.mjs')).biziaChecks(ctx,origin);
+ await (await import('./eskola-browser.mjs')).checkWriting(ctx,origin);
  const errors=[];
  p.on('pageerror',err=>errors.push(err.stack?.slice(0,300)||err.message));
  p.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)errors.push(r.status()+' '+r.url().slice(origin.length))});

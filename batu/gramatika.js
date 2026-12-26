@@ -262,10 +262,10 @@ function createHBGrammar(env){
  }
  function guidePage(r){
   const q=questions(r)[0];
-  const live=HBBizia.scene(r.id);
+  const live=HBEsaldiak.filter(s=>(s.unit||s.lesson)===r.id);
   return '<p class="g-intro">'+esc(r.desc)+'</p><div class="g-couplet"><div class="g-pair"><b>A</b><p>'+mark(r.a)+'</p></div><div class="g-pair"><b>B</b><p>'+mark(r.b)+'</p></div></div><div class="rail">'+listenBtn(plain(r.a+' '+r.b))+'</div>'+
     '<h2>Zer aldatu da?</h2><p>'+esc(r.note)+'</p>'+
-    (live?link('#esaldia/'+r.id,I('grid',17)+'Esaldi bizia · '+esc(live.title)+I('arrow',16),'soft'):'')+hbAzalpena(r,esc,link)+folio.reason(r)+contrast(r)+
+    '<div class="rail">'+live.map(s=>link('#esaldia/'+s.lesson,I('grid',17)+'Esaldi bizia · '+esc(s.title)+I('arrow',16),'soft')).join('')+'</div>'+hbAzalpena(r,esc,link)+folio.reason(r)+contrast(r)+
     '<div class="g-drill"><div class="eyebrow">HUTSUNEA BETE</div><h3>'+esc(q.prompt)+'</h3><div class="g-actions">'+q.options.map(v=>btn('gAnswer',esc(v),'soft',v)).join('')+'</div><div id="gFeed" role="status"></div></div>'+
     '<h2>Zure txanda</h2><p>'+esc(r.task)+'</p>'+taskButtons(r)+'<p class="meta">«Landu» sakatuta, hautatu erantzuna eta berreraiki adibidea oroimenez.</p>';
  }

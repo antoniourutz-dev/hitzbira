@@ -1,6 +1,6 @@
 // Memory-only UI harness. Live row policies have a separate transactional test.
 const assert=require('node:assert/strict'), vm=require('node:vm'), fs=require('node:fs');
-const src=['bank.js','lessons.js','studio.js','document.js','app.js'].map(x=>fs.readFileSync('sustrai/idazlanak/tailerra/'+x,'utf8')).join('\n');
+const src=['bank.js','lessons.js','studio.js','document.js','ereduak.js','eskola.js','simulazioa.js','app.js'].map(x=>fs.readFileSync('sustrai/idazlanak/tailerra/'+x,'utf8')).join('\n');
 const submission={id:'w1',owner_id:'student',teacher_id:'teacher',group_id:'group',title:'Gutuna',student_label:'Ikaslea',body:'Kaixo Ane',status:'bidalita',created_at:new Date().toISOString(),marks:[],teacher_note:''};
 let draft,finished;
 const client={
@@ -21,7 +21,7 @@ async function setup(){
  const elements={};
  const el=id=>elements[id]??={id,innerHTML:'',value:'',addEventListener(key,fn){this[key]=fn},querySelector(){},setAttribute(){},focus(){},scrollIntoView(){}};
  const cloud={client:()=>client,user:()=>({id:'teacher'}),canSaveStories:()=>true,studyKeys:()=>[],storage:{getItem(){return null}}};
- const context={window:{SustraiCloud:cloud,addEventListener(){}},document:{getElementById:el,body:{dataset:{}}},location:{search:'?irakaslea=1'},history:{replaceState(){}},URLSearchParams,TextDecoder,crypto,clearTimeout,setTimeout,confirm:()=>true};
+ const context={window:{SustraiCloud:cloud,addEventListener(){}},document:{getElementById:el,body:{dataset:{}}},location:{search:'?irakaslea=1'},history:{replaceState(){}},URLSearchParams,TextDecoder,crypto,clearTimeout,setTimeout,clearInterval,setInterval,confirm:()=>true};
  await vm.runInNewContext(src,context);
  const click=tw=>el('twApp').click({target:{closest:()=>({dataset:{tw},isConnected:true})}});
  assert.match(el('twView').innerHTML,/Irakaslearen panela/);

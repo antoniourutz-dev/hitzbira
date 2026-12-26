@@ -97,7 +97,7 @@ function writingLink(){
  const prefix='sustrai-tailerra-doc-';
  const last=(cloud.studyKeys?.()||[]).filter(k=>k.startsWith(prefix)).map(k=>parse(store.getItem(k),null))
   .filter(d=>d?.id&&!d.sent&&d.body?.trim()).sort((a,b)=>b.updated-a.updated)[0];
- return link(studio+(last?'?lana='+encodeURIComponent(last.id):'?gaiak='+db.lv),I('edit',25)+'<span><strong>'+(last?'Jarraitu idazten':'Idazlan Tailerra')+'</strong><small>'+esc(last?.title||'Aukeratu gaia, prestatu eskema eta jaso irakaslearen zuzenketa.')+'</small></span>'+I('arrow'),'hb-studio-link');
+ return link(studio+(last?'?lana='+encodeURIComponent(last.id):db.lv==='C1'?'?eskola=':'?gaiak='+db.lv),I('edit',25)+'<span><strong>'+(last?'Jarraitu idazten':'Idazlan Tailerra')+'</strong><small>'+esc(last?.title||(db.lv==='C1'?'168 ariketa · Sarrera, garapena, lokailuak, sinonimia eta amaiera':'Aukeratu gaia, prestatu eskema eta jaso irakaslearen zuzenketa.'))+'</small></span>'+I('arrow'),'hb-studio-link');
 }
 async function sendToWorkshop(i){
  const item=allTexts()[+i];if(!item?.text)return;
@@ -155,6 +155,8 @@ function practice(){
   ]],
   ['Idatzi',[
    [studio,'edit','Idazlan Tailerra','Plangintza · Zuzenketa · Berridazketa'],
+   [studio+'?eskola=','edit','Idazten ikasi','C1 · 168 ariketa, 8 testu mota eta 24 gai'],
+   [studio+'?simulazioa='+db.lv,'time','Idazmen simulazioak','HABE · IVAP · HEO'],
    ['#write','edit','Mezu laburra','Erantzun Aneri eta alderatu ereduarekin'],
    ['#life','edit','Eguneroko mezuak','Ekarri mezu bat eta prestatu erantzuna']
   ]],
@@ -698,6 +700,7 @@ function exam(){
  const o=examOrg,[title,l,parts,url,desc,spoken,min,time]=D.exams[o],official=['IVAP','HABE'].includes(o);
  const description=official?'Argitaratutako ereduak. Deialdiak zure sarbidearen arabera agertzen dira.':'Gure entrenamendua. Denbora eta luzera praktikarako helburuak dira.';
  show(uiTitle('Prestatu azterketa','AZTERKETAK')+'<div class="rail exams">'+Object.entries(D.exams).map(([k,a])=>btn('org',esc(a[0]),o===k?'primary':'soft',k)).join('')+'</div>'+
+ (['HABE','IVAP','EOI'].includes(o)?'<section class="paper"><div class="eyebrow">HITZBIRA · IDAZMENA</div><h2>Idatzi erlojuaren kontra</h2><p>'+({HABE:'A1 eta A2ko praktika. B1, B2 eta C1 mailan, testu bat edo bi. C2 mailan, bitartekotza eta idazlan espezializatua.',IVAP:'C1C1 · 90 minutu. Administrazio arloko idazkia eta bigarren testu formala, gutxienez 180 hitz bakoitzean.',EOI:'HEO C1 · 100 minutu. Euskarazko bi testu, 120–140 eta 200–235 hitzekoak.'})[o]+'</p><div class="rail">'+link(studio+'?simulazioa='+(o==='HABE'?db.lv:o),'Egin simulazioa'+I('arrow',17),'primary')+link(studio+'?eskola=','C1 · 168 ariketa','soft')+'</div><p class="meta">Praktika propioa · Erlojua, zirriborroa eta autoebaluazioa</p></section>':'')+
  '<section class="paper">'+wrap('<div class="eyebrow">'+esc(l)+' · '+esc(parts)+'</div>',btn('goal',db.exam===o?I('ok')+'Kendu helburua':'Hautatu helburua','soft tiny'))+'<h2>'+esc(title)+'</h2><p>'+description+'</p>'+
  (official?'<div class="grid list">'+[resource('/'+o.toLowerCase()+'/?mode=simulation','time','Irakurmena','Denbora neurtuta'),resource('/idazlanak/?org='+o+'&mode=simulation','edit','Idazmena','Enuntziatua eta kontagailua'),resource('/ahozkoa/?org='+o+'&mode=simulation','mic','Mintzamena','Prestaketa eta azalpena')].join('')+'</div><details id="catalogDetails"><summary>'+'Aukeratu deialdia edo ataza'+'</summary><div id="officialList">…</div></details>':'')+
  (o==='HABE'?'<p class="meta">'+'2026ko C1 irekia · irakurmena 60 min, idazmena 90 min, entzumena 30 min eta mintzamena 40 min.'+'</p>':'')+
@@ -790,7 +793,7 @@ function route(){
  const [route,arg]=location.hash.slice(1).split('/');
  if(['case','exam'].includes(route)&&Object.hasOwn(D.exams,arg))examOrg=arg;
  if(route==='case')return [1,2].includes(db.circuits[examOrg]?.part)?startCase():exam();
- const routes={home,practice,esaldiak:()=>bizia.catalogue(arg),esaldia:()=>bizia.page(arg),aurkibidea:()=>grammar.folio.index(arg),orrialdea:()=>grammar.folio.index(arg,true),orriak:()=>orriak.index(arg),orria:()=>orriak.sheet(arg),bilatu:()=>orriak.search(arg),berbetan:berba.page,irakurri:()=>probak.reading(arg),proba:()=>probak.open(arg),bitartekotza:()=>probak.mediation(arg),sendotu:()=>recovery.page(arg),akatsak:()=>recovery.bank(arg),bidea:path.dashboard,lanak:()=>path.book(arg),unitatea:()=>path.unit(arg),testua:()=>path.reading(arg),idatzi:()=>path.compose(arg),egiturak:()=>path.catalogue('egiturak'),aditzak:()=>path.catalogue('aditzak'),hitzak:()=>path.catalogue('hitzak'),city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib:()=>grammar.lib(arg),liburua:()=>grammar.book.chapter(arg),sorta:()=>grammar.book.workbook(arg),sakon:()=>grammar.sakon.index(arg),koadernoak:()=>grammar.sakon.workshops(arg),ariketak:()=>grammar.sakon.hari.page(arg),irakaslea:()=>HBReview({s:grammar.sakon,show,esc,link,back},arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
+ const routes={home,practice,esaldiak:()=>bizia.catalogue(arg),esaldia:()=>bizia.page(arg),aurkibidea:()=>grammar.folio.index(arg),orrialdea:()=>grammar.folio.index(arg,true),orriak:()=>orriak.index(arg),orria:()=>orriak.sheet(arg),bilatu:()=>orriak.search(arg),berbetan:berba.page,irakurri:()=>probak.reading(arg),proba:()=>probak.open(arg),bitartekotza:()=>probak.mediation(arg),sendotu:()=>recovery.page(arg),akatsak:()=>recovery.bank(arg),bidea:path.dashboard,lanak:()=>path.book(arg),unitatea:()=>path.unit(arg),testua:()=>path.reading(arg),idatzi:()=>path.compose(arg),egiturak:()=>path.catalogue('egiturak'),aditzak:()=>path.catalogue('aditzak'),hitzak:()=>path.catalogue('hitzak'),city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:()=>{mediaLevel=D.levels.includes(arg)?arg:'all';listening()},path:paths,notes,review,lib:()=>grammar.lib(arg),liburua:()=>grammar.book.chapter(arg),sorta:()=>grammar.book.workbook(arg),sakon:()=>grammar.sakon.index(arg),koadernoak:()=>grammar.sakon.workshops(arg),ariketak:()=>grammar.sakon.hari.page(arg),irakaslea:()=>HBReview({s:grammar.sakon,show,esc,link,back},arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
   story:()=>startStory(/^[0-5]$/.test(arg)?+arg:chapterIndex()),
   remote:()=>/^[\w-]{1,60}$/.test(arg)?remote(arg):course(),audio:()=>probak.audio(/^(?:[0-9]|1[0-2])$/.test(arg)?+arg:0)};
  return (Object.hasOwn(routes,route)?routes[route]:home)();
