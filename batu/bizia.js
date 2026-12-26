@@ -7,7 +7,7 @@ const HBBizia=(()=>{
  const scene=id=>HBEsaldiak.find(r=>r.lesson===id);
  const open=s=>s && s.step<4;
  function recommend(lv,log,reviews,day){
-  const dues=new Set(Object.values(reviews).filter(x=>x.due<=day).map(x=>x.card?.lesson));
+  const dues=new Set(Object.values(reviews).filter(x=>x.due<=day).map(x=>x.card?.scene||x.card?.lesson));
   return list(lv).map(r=>{
    const s=log[r.lesson],due=dues.has(r.lesson);
    const priority=open(s)?0:due&&s?.day!==day?1:!s?2:3;
@@ -15,7 +15,7 @@ const HBBizia=(()=>{
   }).sort((a,b)=>a.priority-b.priority||a.time-b.time)[0];
  }
  function question(r,part,round=0){
-  const base={lesson:r.lesson,id:'bizia.'+r.lesson+'.'+part,name:r.title,why:r.why,type:'grammar'};
+  const base={lesson:r.unit||r.lesson,scene:r.lesson,id:'bizia.'+r.lesson+'.'+part,name:r.title,why:r.why,type:'grammar'};
   if(!part)return {...base,prompt:r.context,options:r.lines.slice(0,2),answer:r.lines[0]};
   const gap=line=>line.replace(/\[.*?\]/,'_____'),i=round%2;
   return {...base,prompt:gap(r.recall[i]),answer:r.recall[i].match(/\[(.*?)\]/)[1],next:gap(r.recall[1-i])};
@@ -48,7 +48,7 @@ function createHBBizia({db,D,B,root,esc,I,link,back,btn,show,save,today,finish,p
  const dest=r=>'#esaldia/'+r.lesson;
  const tag=t=>'<div class="eyebrow">'+esc(t)+'</div>';
  const art=r=>'<div aria-hidden="true" class="bz-art bz-p'+r.place+'"></div>';
- const label=r=>HBGramatika.lessons.find(t=>t[0]===r.lesson)[4];
+ const label=r=>HBGramatika.lessons.find(t=>t[0]===(r.unit||r.lesson))[4];
  const pick=()=>recommend(db.lv,log,db.reviews,today());
  const completed=lv=>list(lv).filter(r=>log[r.lesson]?.runs).length;
  function home(){
@@ -68,10 +68,24 @@ function createHBBizia({db,D,B,root,esc,I,link,back,btn,show,save,today,finish,p
   show(back('home','Gaur')+'<section class="bz-shelf">'+tag('Esaldi bizia · '+completed(lv)+' / '+items.length+' osatuta')+
     '<h1>Zer esango zenuke?</h1><p>Aukeratu mezua eta ikusi solaskidearen erantzuna. Aldatu esaldia eta probatu zeure hitzekin, ahoz edo idatziz.</p>'+
     '<nav aria-label="Egoerak mailaz maila" class="rail">'+D.levels.map(l=>'<a class="'+(l===lv?'primary':'soft')+'" href="#esaldiak/'+l+'"'+(l===lv?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav>'+
+    '<div class="bz-filters"><input type="search" id="bz-search" aria-label="Bilatu egoera" placeholder="Bilatu gaia, herria edo egitura…"><select id="bz-state" aria-label="Egoeraren egoera"><option value="">Denak</option><option value="0">Hasi gabe</option><option value="1">Hasita</option><option value="2">Osatuta</option></select><span id="bz-count" role="status">'+items.length+' egoera</span></div>'+
     '<div class="bz-cards">'+items.map(r=>{
      const s=log[r.lesson],state=open(s)?'Jarraitu · '+stages[s.step]:s?'Osatuta':'Hasi';
      return link(dest(r),art(r)+'<div>'+tag(r.where)+'<h2>'+esc(r.title)+'</h2><p>'+esc(label(r))+'</p><b>'+state+I(s?.step===4?'ok':'arrow',17)+'</b></div>','bz-card');
     }).join('')+'</div></section>');
+  const query=root.querySelector('#bz-search'),filter=root.querySelector('#bz-state'),cards=root.querySelectorAll('.bz-card');
+  function narrow(){
+   const term=query.value.trim().toLowerCase();
+   let count=0;
+   items.forEach((r,i)=>{
+    const state=log[r.lesson];
+    cards[i].hidden=!(filter.value===''||+filter.value===(!state?0:open(state)?1:2))||
+      ![r.title,r.where,r.why,r.context,label(r),...r.lines].join(' ').toLowerCase().includes(term);
+    if(!cards[i].hidden)count++;
+   });
+   root.querySelector('#bz-count').textContent=count?count+' egoera':'Ez dago emaitzarik';
+  }
+  query.oninput=filter.onchange=narrow;
  }
  function notebook(){
   const rows=HBEsaldiak.filter(r=>log[r.lesson]).sort((a,b)=>log[b.lesson].at-log[a.lesson].at);
@@ -94,7 +108,7 @@ function createHBBizia({db,D,B,root,esc,I,link,back,btn,show,save,today,finish,p
   const el=k=>root.querySelector('#bz-'+k);
   const button=(k,html,cls='primary')=>'<button type="button" class="'+cls+'" id="bz-'+k+'">'+html+'</button>';
   const next=()=>button('next',stages[s.step+1]+I('arrow',17));
-  const lesson=()=>link('#fitxa/'+id,I('practice',16)+'Ikusi ikasgaia','back');
+  const lesson=()=>link('#fitxa/'+(r.unit||id),I('practice',16)+'Ikusi ikasgaia','back');
   const bar='<ol class="bz-steps">'+stages.map((t,i)=>'<li'+(i===s.step?' aria-current="step"':'')+' class="'+(i<s.step?'bz-done':'')+'"><b>'+(i<s.step?I('ok',14):i+1)+'</b>'+t+'</li>').join('')+'</ol>';
   const intro=(body)=>{
    show('<section class="bz-session"><div class="row">'+back('esaldiak/'+r.level,'Egoerak')+tag(r.level+' · '+r.where)+'</div>'+bar+
@@ -108,7 +122,7 @@ function createHBBizia({db,D,B,root,esc,I,link,back,btn,show,save,today,finish,p
   }
   const picked=s.pick!==undefined;
   if(s.step===0){
-   intro('<h2>Zer esango zenuke?</h2><p>Biak zuzenak dira. Zein dator bat egoerarekin?</p>'+
+   intro('<h2>Zer esango zenuke?</h2><p>Zein dator bat egoerarekin?</p>'+
     s.order.map((v,i)=>button('pick'+v,'<span>'+('AB'[i])+'</span>'+esc(r.lines[v]),'bz-option'+(picked&&v===0?' bz-good':s.pick===v?' bz-other':''))).join('')+
     (picked?'<div id="bz-feedback" tabindex="-1"><small>'+esc(r.who)+' · Erantzuna</small><blockquote>'+esc(r.replies[s.pick])+'</blockquote>'+
       '<strong>'+(s.pick?'Beste mezua behar zenuen':'Asmoa ulertu du')+'</strong><p>'+esc(r.why)+'</p><div class="rail">'+next()+lesson()+'</div></div>':''));
@@ -149,7 +163,7 @@ function createHBBizia({db,D,B,root,esc,I,link,back,btn,show,save,today,finish,p
   }
   if(s.step===2){
    const q=question(r,1,s.runs),done=s.gap!==undefined;
-   intro('<h2>Beste egoera batean</h2><p>Idatzi falta den hitza. Saiatu aurreko esaldiei begiratu gabe.</p>'+
+   intro('<h2>Beste egoera batean</h2><p>Osatu hutsunea hitzarekin edo atzizkiarekin. Saiatu aurreko esaldiei begiratu gabe.</p>'+
     '<form id="bz-form"><label for="bz-entry">'+esc(q.prompt)+'</label>'+
     (done?'':'<input id="bz-entry" required maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Falta den hitza"><div class="rail"><button class="primary">Egiaztatu</button>'+button('skip','Oraindik ez dakit','plain')+'</div>')+'</form>'+
     (done?'<div id="bz-feedback" tabindex="-1"><strong>'+(s.gap?'Asmatu duzu!':'Begiratu ereduari')+'</strong><blockquote>'+esc(q.prompt.replace('_____',q.answer.split(' / ')[0]))+'</blockquote>'+
@@ -191,13 +205,13 @@ function createHBBizia({db,D,B,root,esc,I,link,back,btn,show,save,today,finish,p
   const draft=s.oral?-1:allTexts().findIndex(t=>t.scene===r.lesson);
   const missed=s.pick||!s.gap,correct=Number(!s.pick)+Number(s.gap);
   const upcoming=db.reviews['bizia.'+id+'.1'];
-  const pending=Object.values(db.reviews).some(x=>x.card?.lesson===id&&x.due<=today());
+  const pending=Object.values(db.reviews).some(x=>(x.card?.scene||x.card?.lesson)===id&&x.due<=today());
   const due=pending?'Gaur berrikusteko':upcoming?'Hurrengo errepasoa · '+new Date(upcoming.due*86400000).toISOString().slice(0,10):'';
-  intro(tag('Egoera osatuta')+'<h2>'+esc(r.where)+' · '+completed(r.level)+' / 4</h2>'+
+  intro(tag('Egoera osatuta')+'<h2>'+esc(r.where)+' · '+completed(r.level)+' / '+list(r.level).length+'</h2>'+
    '<div class="bz-results"><div><strong>'+correct+' / 2</strong>Lehen saiakeran</div><div><strong>'+Number(s.pts)+' / 3</strong>Autoebaluazioa · '+(s.oral?'Ahoz':'Idatziz')+'</div></div>'+
    '<p>'+esc(r.why)+'</p><small>'+esc(due)+'</small><div class="rail">'+
    (pending?link('#review','Berrikusi'+I('repeat',16),'primary'):link('#esaldiak/'+r.level,'Beste egoera bat'+I('arrow',16),'primary'))+
-   (missed?link('#sendotu/'+id,'Landu akatsa','soft'):lesson())+link('#notes','Koadernoa','back')+'</div>'+
+   (missed?link('#sendotu/'+(r.unit||id),'Landu akatsa','soft'):lesson())+link('#notes','Koadernoa','back')+'</div>'+
    (draft>=0?btn('studioCopy',I('edit',16)+'Hobetu tailerrean','soft',draft):'')+
    btn('bzRestart',I('repeat',16)+'Berriro egin','plain',id));
  }

@@ -81,6 +81,7 @@ execFileSync('node',['tests/hb-school.mjs'],{stdio:'inherit'});
 execFileSync('node',['tests/hb-live.cjs'],{stdio:'inherit'});
 execFileSync('node',['tests/hb-orriak.cjs'],{stdio:'inherit'});
 execFileSync('node',['tests/hb-bizia.cjs'],{stdio:'inherit'});
+execFileSync('node',['tests/hb-eskola.cjs'],{stdio:'inherit'});
 execFileSync('node',['batu/check.cjs'],{stdio:'inherit'});
 if(process.env.VERCEL_ENV==='preview'){
  execFileSync('node',['tests/run.cjs'],{stdio:'inherit'});

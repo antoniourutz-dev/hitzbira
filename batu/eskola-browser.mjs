@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+export async function checkWriting(ctx,origin){
+ const p=await ctx.newPage(),errors=[];
+ p.setDefaultTimeout(5000);
+ p.on('pageerror',err=>errors.push(err.message));
+ p.on('dialog',d=>d.accept());
+ await p.route('**/*',r=>{
+  const u=new URL(r.request().url());
+  if(u.origin!==origin)return r.abort();
+  if(u.pathname==='/auth.js')return r.fulfill({contentType:'application/javascript',body:
+    'window.SustraiCloud={ready:Promise.resolve(),canSaveStories:()=>true,storage:sessionStorage,studyKeys:()=>Object.keys(sessionStorage),profile:()=>null,flush(){},user:()=>null,client:()=>null}'});
+  return r.continue();
+ });
+ const q=x=>p.locator(x),click=async a=>q('[data-tw="'+a+'"]:visible').first().click(),pick=async n=>q('[data-answer="'+n+'"]').click();
+ const desk=origin+'/idazlanak/tailerra/';
+ const go=k=>p.goto(desk+'?'+k,{waitUntil:'domcontentloaded'});
+ const sizes=async()=>{
+  for(const w of [320,390,820,1280]){
+   await p.setViewportSize({width:w,height:820});
+   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('html,#twView,button,select,.ik-grid,.ik-lesson,.ik-work,.ik-clock,.ik-overview,.ik-pills,.ik-guide')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+3).map(e=>[e.id||e.className,e.scrollWidth,e.clientWidth])),[],'width '+w);
+  }
+ };
+ try{
+  await p.goto(origin+'/#esaldiak/B2');
+  await q('#bz-search').fill('Euripeko');
+  assert.equal(await q('.bz-card:visible').count(),1);
+  await q('.bz-card:visible').click();await q('#bz-pick0').click();
+  await q('a[href="#fitxa/kontzesioa"]').waitFor();await q('#bz-next').click();await q('#bz-mix11').click();
+  assert((await q('#bz-diff').innerText()).includes('jaia'));
+  await p.goto(origin+'/#exam/IVAP');
+  await q('a[href="/idazlanak/tailerra/?simulazioa=IVAP"]').click();
+  await q('.ik-grid').waitFor();
+  assert.equal(await q('.ik-grid article').count(),6);
+  await click('eskola');assert.equal(await q('.ik-grid article').count(),24);
+  await click('eskola:kexa');assert.equal(await q('.ik-grid article').count(),3);
+  await click('ikas:c7');await pick(1);
+  assert(await q('.ik-alternate').count());
+  await click('ikstep:c7-0');await pick(0);
+  await click('ikstep:c7-1');await pick(2);await q('#ikUndo').click();
+  for(const i of [0,1,2])await pick(i);
+  await q('#ikCheck').click();
+  await click('ikstep:c7-2');await pick(0);await click('ikstep:c7-3');await pick(0);
+  await click('ikstep:c7-4');await q('#ikInput').fill('dizkizuet');await q('#ikCheck').click();
+  await click('ikstep:c7-5');
+  for(const i of [5,6]){
+   const s='Eskerrik asko, idatziz erantzun mesedez. '+i;
+   await q('#ikInput').fill(s);await p.reload();
+   assert.equal(await q('#ikInput').inputValue(),s);
+   await q('#ikCheck').click();await q('[data-selfik="1"]').click();
+   await q('#ikResult [data-tw^="ik"]').first().click();
+  }
+  await q('.ik-model').waitFor();assert((await q('#twView').innerText()).includes('4 / 5'));
+  await click('ikwrite:c7');assert((await q('#tw-notes').inputValue()).includes('Eskerrik'));
+  assert.equal(await q('#ikGenre').inputValue(),'kexa');
+  await q('#tw-body').fill('Aupa! Arazo bat. Hala ere, arazo bat. Izan ere, arazo bat. <img src=x>');
+  await q('#ikScan').click();assert.equal(await q('#ikInsights img').count(),0);
+  const text=await q('#ikInsights').innerText();assert(text.includes('arazo × 3')&&text.includes('Kontzesioa'));
+  await sizes();
+  await q('#ikGenre').selectOption('iritzi');await p.reload();assert.equal(await q('#ikGenre').inputValue(),'iritzi');
+  await click('azproba');assert.equal(await q('.ik-grid article').count(),18);
+  await click('azopen:C1-13');
+  await q('#azText').fill('Idazlan bat.');await q('#azNotes').fill('Gorde eskema');
+  await q('[data-tw="azpart:1"]').first().click();
+  await q('#azText').fill('Beste idazlana.');await p.reload();assert.equal(await q('#azText').inputValue(),'Beste idazlana.');
+  await sizes();await q('[data-tw="azpart:0"]').first().click();assert.equal(await q('#azText').inputValue(),'Idazlan bat.');
+  assert.equal(await q('#azNotes').inputValue(),'Gorde eskema');
+  await q('[data-tw="azpart:1"]').first().click();await click('azfinish');
+  await q('[data-az="1-2"]').check();await p.reload();assert(await q('[data-az="1-2"]').isChecked());
+  await click('azcopy:0');assert.equal(await q('#tw-body').inputValue(),'Idazlan bat.');
+  await go('simulazioa=C2');await click('azopen:C2-1');
+  const advance=async seconds=>p.evaluate(n=>{
+    const key='sustrai-tailerra-sim-C2-1',item=JSON.parse(sessionStorage.getItem(key));
+    item.until=Date.now()+n*1000;sessionStorage.setItem(key,JSON.stringify(item));
+  },seconds);
+  await q('#azText').fill('Laburpena');await advance(6580);await p.reload();await q('#azText').waitFor();
+  assert.equal(await q('#azText').inputValue(),'');
+  await q('#azText').fill('Txostena');await advance(-1);await p.reload();await q('.ik-copy').first().waitFor();
+  assert.deepEqual(await q('.ik-copy').allTextContents(),['Laburpena','Txostena']);
+  assert.deepEqual(errors,[]);
+  console.log('HB_ESKOLA_UI meaning filters, 7 C1 steps, draft analysis, simulation, split clock, expiry, copy and 4 sizes OK');
+ }finally{await p.close()}
+}

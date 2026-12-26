@@ -9,7 +9,7 @@
  const field=(k,name,v,max=150,area=0,attrs='')=>`<label>${esc(name)}${area?`<textarea id="tw-${k}" rows="${area}" maxlength="${max}" ${attrs}>${esc(v)}</textarea>`:`<input id="tw-${k}" value="${esc(v)}" maxlength="${max}" ${attrs}>`}</label>`;
  const value=k=>$('tw-'+k)?.value||'';
  const root=$('twView'),notice=$('twNotice'),tabs=$('twTabs');
- const definitions={mine:'Nire idazlanak',catalogue:'Gaiak',new:'Idazlan berria',errors:'Nire akatsak',practice:'Entrenamendua',groups:'Taldeak'};
+ const definitions={mine:'Nire idazlanak',eskola:'Idazten ikasi',azproba:'Simulazioak',catalogue:'Gaiak',new:'Idazlan berria',errors:'Nire akatsak',practice:'Entrenamendua',groups:'Taldeak'};
  let page='',doc=null,exercise,attempt='',selection=null,busy=false,teacher=false,network=false;
  const notes=new Map(),docs=new Map(),practised={};
  let groups=[],owned=[],submissions=[],assignments=[];
@@ -32,6 +32,8 @@
  const find=id=>docs.get(id)||submissions.find(d=>d.id===id);
  const get=async result=>{const r=await result;if(r.error)throw r.error;return r.data;};
  const S=HBStudio({esc,btn,field,db,get});
+ const env={esc,btn,root,start,parse,set,openDraft,open,local,status,words:T.words,persist,criteria:S.criteria};
+ const school=HBIdazEskola(env),sim=HBExamSession(env);
  const unsaved=new Set();
  let queue=Promise.resolve(),timer;
  const syncMessage=(d,msg)=>{if($('twPrivate')&&doc===d)$('twPrivate').textContent=msg;};
@@ -80,7 +82,7 @@
    }catch{network=false;teacher=false;groups=[];owned=[];submissions=[];assignments=[];delete definitions.teacher;}
  }
  function start(view,html){
-   page=view;selection=null;status();
+   sim.stop();page=view;selection=null;status();
    if(teacher)definitions.teacher='Irakaslea';
    tabs.innerHTML=Object.entries(definitions).map(([k,v])=>btn(k,v,k===view?'is-on':'')).join('');
    root.innerHTML=html;
@@ -117,6 +119,8 @@
    const drafts=local(),rows=mine(),pending=rows.filter(d=>d.status==='itzulita'&&!rows.some(v=>v.parent_id===d.id)&&!drafts.some(v=>v.previous===d.id));
    start('mine',`<div class="hb-row hb-apart"><h2>Nire idazlanak</h2>${btn('refresh','Eguneratu')}</div>
     ${S.briefs(assignments,groups)}
+    ${school.feature()}
+    <div class="hb-row">${btn('eskola','Ikusi 168 ariketak →','hb-go')+btn('azproba:C1','HABE · IVAP · HEO')}</div>
     ${pending.length?`<div class="hb-oat"><b>Berridazteko prest</b>${pending.map(item).join('')}</div>`:''}
     <div class="tw-start"><div><small>A1 — C2 · 14 gai gidatu</small><h3>${drafts.length?'Beste gai bat probatu':'Zer idatziko dugu gaur?'}</h3><p>Mezu laburretik iritzi-artikulura. Aukeratu maila eta prestatu lehen paragrafoa.</p></div>${btn('catalogue','Aukeratu gaia →','hb-go')}</div>
     ${drafts.map(item).join('')}
@@ -152,14 +156,17 @@
      ${field('notes','Norentzat? Zein da ideia nagusia? Nola arrazoituko duzu?',doc.notes,18000,4)}
    </details>
    ${field('body','Zure testua',doc.body,24000,12,'lang="eu" spellcheck="true"')}
-   <b id="twWords" aria-live="polite"></b><small id="twParts"></small><p id="twCoach"></p>
+   <div class="hb-row"><button type="button" class="hb-go" id="ikScan">Aztertu nire testua</button></div>
+   <div id="ikInsights" class="ik-overview" tabindex="-1" hidden></div>
+   <b id="twWords"  aria-live="polite"></b><small id="twParts"></small><p id="twCoach"></p>
    ${field('signature','Agurra eta sinadura · zenbaketatik kanpo',doc.signature,160)}
    <div class="hb-row">${btn('review','Berrikusi →','hb-go')}${btn('word','Word (.docx)')}${btn('mine','Itzuli')}</div></section>
-   <aside>${compare(doc)}${S.tools(doc)}
+   <aside>${compare(doc)}${school.tools(doc)}${S.tools(doc)}
     <div class="hb-oat"><h3>Irakurlearen begietatik</h3><p>Lehen paragrafoan argi dago zure asmoa? Lotu bigarren ideia adibide zehatz batekin.</p>
     <p>Hautatu adizki bat testuan eta bilatu tauletan.</p>${btn('lookup','Aditzak kontsultatu ↗')}</div>
-    <details class="hb-fold"><summary>Ideiak lotzeko</summary><p>Arrazoia · izan ere<br>Kontrastea · hala ere<br>Ondorioa · horregatik<br>Gehitzeko · horrez gain</p></details>
+
     <a href="/#lib" target="_blank" rel="noopener">Gramatika ↗</a></aside></div>`);
+   school.bind(doc,persist);
    if(doc.source)S.aids(doc.source,$('twAids'));
    metrics();
  }
@@ -256,6 +263,8 @@
    status('Egiaztatu banaketa. Sinadura eta eskema ez dira zenbatzen. Aldatu testua edo sakatu «Berrikusi» gordetzeko.');
  }
  async function action(act,id){
+   if(act==='eskola'||act.startsWith('ik')){doc=null;return school.action(act,id)}
+   if(act.startsWith('az')){doc=null;return sim.action(act,id)}
    switch(act){
    case 'catalogue':catalogue();break;
    case 'task':beginTask(id);break;
@@ -305,7 +314,7 @@
      if(!submitted(doc))persist();
      const old=doc;
      const origin=local().find(d=>d.sent===old.id)||old;
-     openDraft({task:origin.task,source:origin.source,assigned:origin.assigned,focus:origin.focus,title:old.title,prompt:old.prompt,notes:old.notes||'',body:old.body,signature:old.signature,min:origin.min,base:T.words(old.body),previous:old.id,parent_id:submitted(old)?old.id:old.parent_id});
+     openDraft({ik:origin.ik,genre:origin.genre,task:origin.task,source:origin.source,assigned:origin.assigned,focus:origin.focus,title:old.title,prompt:old.prompt,notes:old.notes||'',body:old.body,signature:old.signature,min:origin.min,base:T.words(old.body),previous:old.id,parent_id:submitted(old)?old.id:old.parent_id});
      break;
    }
    case 'lookup':{
@@ -434,6 +443,8 @@
  }else if(params.has('lana')){
    try{await open(find(params.get('lana')));}catch{home();status('Ezin izan da lana kargatu. Saiatu berriro.');}
  }
+ else if(params.has('eskola'))school.route(params.get('eskola'));
+ else if(params.has('simulazioa'))sim.route(params.get('simulazioa'));
  else if(params.has('gaiak'))catalogue(params.get('gaiak'));
  else if(params.has('praktika'))train(params.get('praktika'));
  else if(params.has('berria'))openDraft();

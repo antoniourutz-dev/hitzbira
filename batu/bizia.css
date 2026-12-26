@@ -259,3 +259,7 @@
  .bz-work:has(#bz-diff) h2 {font-size:20px}
  .bz-work:has(#bz-diff) p {margin:6px 0}
 }
+.bz-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.bz-filters input,.bz-filters select{border:1px solid var(--line);border-radius:14px;background:white;padding:13px;font:inherit;color:var(--ink);width:auto;min-width:0;max-width:100%}
+.bz-filters input{flex:1 1 270px}.bz-filters span{font-size:14px}
+.bz-card[hidden]{display:none}

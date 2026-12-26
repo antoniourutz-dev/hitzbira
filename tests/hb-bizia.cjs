@@ -3,11 +3,11 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const sources=['engine','ikasgaiak','esaldiak','bizia'].map(f=>fs.readFileSync('batu/'+f+'.js','utf8'));
 const {B,M,rows,lessons}=vm.runInNewContext(sources.join('\n')+'\n;({B:Batu,M:HBBizia,rows:HBEsaldiak,lessons:HBGramatika.lessons})');
-assert.equal(rows.length,24);
+assert.equal(rows.length,144);
 const all=new Set();
 for(const lv of ['A1','A2','B1','B2','C1','C2']){
  const items=M.list(lv);
- assert.equal(items.length,4);
+ assert.equal(items.length,24);
  assert.equal(new Set(items.map(r=>r.where)).size,4);
  const [a,b,c]=items,log={};
  const reviews={key:{card:{lesson:b.lesson},due:12}};
@@ -22,9 +22,11 @@ for(const lv of ['A1','A2','B1','B2','C1','C2']){
  assert.equal(recommend(13),b);
  for(const r of items){
   assert.equal(M.scene(r.lesson),r);
-  assert.equal(lessons.find(([id])=>id===r.lesson)[1],lv);
+  assert.equal(lessons.find(([id])=>id===(r.unit||r.lesson))[1],lv);
   assert(!all.has(r.lesson));all.add(r.lesson);
   assert.equal(r.replies.length,2);
+  assert.equal(M.question(r,1).lesson,r.unit||r.lesson);
+  for(const t of [...r.lines,r.context,r.task,r.model,...r.replies])assert(!/[{}~|\[\]]/.test(t),r.lesson+' '+t);
   assert.equal(r.axes.length,2);
   for(const a of r.axes)assert.equal(a.length,3);
   assert.equal(new Set(r.lines).size,4);
@@ -60,4 +62,4 @@ for(const lv of ['A1','A2','B1','B2','C1','C2']){
  }
 }
 assert.equal(M.scene('__proto__'),undefined);
-console.log('HB_BIZIA 24 scenes, 96 readings, 48 transfer prompts, six levels, scheduling and resumption OK');
+console.log('HB_BIZIA 144 scenes, 576 readings, 288 transfer prompts, six levels, scheduling and resumption OK');

@@ -44,7 +44,7 @@ function HBStudio({esc,btn,field,db,get}){
    const render=()=>{
     const q=input.value.toLowerCase().trim(),lv=filter.value;
     const own=scenes.filter(r=>(!lv||r.level===lv)&&[r.title,r.level,r.where,r.task,r.why].join(' ').toLowerCase().includes(q));
-    const found=prompts.filter(t=>[t.title_eu,t.org,t.level,t.exam_reference].join(' ').toLowerCase().includes(q));
+    const found=prompts.filter(t=>(!lv||lv===t.level)&&[t.title_eu,t.org,t.level,t.exam_reference].join(' ').toLowerCase().includes(q));
     const local=own.map(r=>'<div class="tw-item"><div><small>'+esc(r.level+' · '+r.where)+'</small><b>'+esc(r.title)+'</b></div><div class="hb-row">'+btn('bizia:bizia-'+r.lesson,'Idatzi')+'<a href="/#esaldia/'+r.lesson+'">Egoera landu →</a></div></div>').join('');
     const exams=found.map(t=>'<div class="tw-item"><div><small>'+esc([t.org,t.level,t.exam_reference].join(' · '))+'</small><b>'+esc(t.title_eu)+'</b></div><div class="hb-row">'+btn('official:'+t.id,'Landu')+'<a href="/idazlanak/?ataza='+encodeURIComponent(t.slug)+'">Jatorria ↗</a></div></div>').join('');
     node.querySelector('#twResults').innerHTML='<h3>Esaldi bizia · '+own.length+'</h3><small>HitzBiraren praktika · Mezu laburrak</small>'+local+
@@ -56,7 +56,7 @@ function HBStudio({esc,btn,field,db,get}){
      get(db.from('sr_organisms').select('id,code'))]);
     if(!node.isConnected)return;
     prompts=rows.map(t=>({...t,org:orgs.find(o=>o.id===t.organism_id)?.code||''}));
-    status='Eskura dituzun deialdiak · Maila guztiak';
+    status='Eskura dituzun deialdiak · Mailaren arabera';
    }catch{status='Ezin izan dira azterketak ekarri. HitzBiraren egoerak erabil ditzakezu.'}
    if(node.isConnected)render();
  }
@@ -70,7 +70,7 @@ function HBStudio({esc,btn,field,db,get}){
  async function aids(id,node){
    const scene=sceneById(id);
    if(scene){
-    node.innerHTML='<details class="hb-fold"><summary>Esaldi bizia · '+esc(scene.where)+'</summary><p>'+esc(scene.why)+'</p><p>'+esc(scene.lines[0])+'<br>'+esc(scene.lines[1])+'</p><a href="/#fitxa/'+scene.lesson+'" target="_blank" rel="noopener">Ikusi ikasgaia ↗</a></details>';
+    node.innerHTML='<details class="hb-fold"><summary>Esaldi bizia · '+esc(scene.where)+'</summary><p>'+esc(scene.why)+'</p><p>'+esc(scene.lines[0])+'<br>'+esc(scene.lines[1])+'</p><a href="/#fitxa/'+(scene.unit||scene.lesson)+'" target="_blank" rel="noopener">Ikusi ikasgaia ↗</a></details>';
     return;
    }
    try{

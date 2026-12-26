@@ -59,8 +59,8 @@ export async function biziaChecks(ctx,origin){
   assert((await q('#tw-prompt').inputValue()).includes('Iratik galdetu'));
   await p.goto(origin+'/idazlanak/tailerra/?gaiak=A2');
   await q('#twResults .tw-item').first().waitFor();
-  assert.equal(await q('#twResults .tw-item').count(),4);
-  await q('#tw-search').fill('Bilbo');
+  assert.equal(await q('#twResults .tw-item').count(),24);
+  await q('#tw-search').fill('Leireri');
   assert.equal(await q('#twResults .tw-item').count(),1);
   await q('#twResults button').click();
   assert((await q('#tw-prompt').inputValue()).includes('Leireri'));
@@ -68,7 +68,7 @@ export async function biziaChecks(ctx,origin){
   await q('[data-tw="review"]').click();await q('[data-tw="done"]').click();
   await q('a[href="/#esaldia/nori"]').waitFor();
   await p.goto(origin+'/#esaldiak/A1');await sizes('.bz-cards');
-  assert.equal(await q('.bz-card').count(),4);
+  assert.equal(await q('.bz-card').count(),24);
   await q('.bz-card').first().click();await click('pick0');await click('next');await click('next');
   await click('skip');await click('next');await click('talk');
   await act('compare');await q('#notice.visible').waitFor();
