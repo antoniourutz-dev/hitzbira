@@ -124,7 +124,7 @@
     ${pending.length?`<div class="hb-oat"><b>Berridazteko prest</b>${pending.map(item).join('')}</div>`:''}
     <div class="tw-start"><div><small>A1 — C2 · 14 gai gidatu</small><h3>${drafts.length?'Beste gai bat probatu':'Zer idatziko dugu gaur?'}</h3><p>Mezu laburretik iritzi-artikulura. Aukeratu maila eta prestatu lehen paragrafoa.</p></div>${btn('catalogue','Aukeratu gaia →','hb-go')}</div>
     ${drafts.map(item).join('')}
-    <div class="hb-row">${btn('new','Idazten hasi →','hb-go')}<a href="/idazlanak/">IVAP eta HABEko atazak →</a></div>
+    <div class="hb-row">${btn('new','Idazten hasi →','hb-go')}<a href="?tutorea=C1">Idazketa tutorea →</a><a href="/idazlanak/">IVAP eta HABEko atazak →</a></div>
     ${importBox()}${rows.length?'<h2>Bidalketak</h2>'+rows.map(item).join(''):''}`);
  }
  function display(d){
@@ -157,6 +157,7 @@
    </details>
    ${field('body','Zure testua',doc.body,24000,12,'lang="eu" spellcheck="true"')}
    <div class="hb-row"><button type="button" class="hb-go" id="ikScan">Aztertu nire testua</button></div>
+   <section id="hbTutor" aria-label="Idazketa tutorea"></section>
    <div id="ikInsights" class="ik-overview" tabindex="-1" hidden></div>
    <b id="twWords"  aria-live="polite"></b><small id="twParts"></small><p id="twCoach"></p>
    ${field('signature','Agurra eta sinadura · zenbaketatik kanpo',doc.signature,160)}
@@ -167,6 +168,9 @@
 
     <a href="/#lib" target="_blank" rel="noopener">Gramatika ↗</a></aside></div>`);
    school.bind(doc,persist);
+   const level=doc.ik?'C1':S.byId(doc.task)?.level||HBEsaldiak.find(c=>'bizia-'+c.lesson===doc.source)?.level||doc.sim?.split('-')[0]||params.get('tutorea');
+   HBTutor({cloud,esc,doc,level,persist});
+   if(params.has('tutorea'))$('hbTutor').scrollIntoView({block:'center'});
    if(doc.source)S.aids(doc.source,$('twAids'));
    metrics();
  }
@@ -447,7 +451,7 @@
  else if(params.has('simulazioa'))sim.route(params.get('simulazioa'));
  else if(params.has('gaiak'))catalogue(params.get('gaiak'));
  else if(params.has('praktika'))train(params.get('praktika'));
- else if(params.has('berria'))openDraft();
+ else if(params.has('berria')||params.has('tutorea'))openDraft();
  else if(params.has('irakaslea')&&teacher)panel();
  else home();
 })();

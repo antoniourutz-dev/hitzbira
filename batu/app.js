@@ -155,6 +155,7 @@ function practice(){
   ]],
   ['Idatzi',[
    [studio,'edit','Idazlan Tailerra','Plangintza · Zuzenketa · Berridazketa'],
+   [studio+'?tutorea='+db.lv,'edit','Idazketa tutorea','A1 – C2 · Pistak, zuzenketa eta bigarren saiakera'],
    [studio+'?eskola=','edit','Idazten ikasi','C1 · 168 ariketa, 8 testu mota eta 24 gai'],
    [studio+'?simulazioa='+db.lv,'time','Idazmen simulazioak','HABE · IVAP · HEO'],
    ['#write','edit','Mezu laburra','Erantzun Aneri eta alderatu ereduarekin'],

@@ -82,3 +82,15 @@ body[data-hb=workshop]:has(#ikForm,#azText) .hb-banner{display:none}
 #twView .ik-annotated aside p{margin:6px 0 0}
 #twView .ik-annotated:has(.ikShowNotes:not(:checked)) aside{display:none}
 #twView .ik-annotated:has(.ikShowNotes:not(:checked))>div:not(.hb-row){display:block}
+#hbTutor{margin:18px 0;padding:clamp(14px,2vw,24px);background:#eff7f1;border:1px solid #c5ded1;border-radius:20px;line-height:1.55;overflow-wrap:anywhere;scroll-margin-top:85px}
+#hbTutor header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#hbTutor h3{margin:5px 0;font:700 29px/1.05 Georgia,serif;color:#124a42}
+#hbTutor small{font-weight:650;color:#24655b;line-height:1.5}
+#hbTutor :is(p,label,summary){font-size:15px;margin:10px 0}
+#hbTutor button{margin:4px 0;white-space:normal;height:auto;font-size:14px}
+#hbTutor :is(#htLocal,#htSend){background:#095d51;color:white}
+#hbTutor details{border-top:1px solid #c5ded1;margin-top:12px;padding:5px 0}
+#hbTutor summary{cursor:pointer;font-weight:700;color:#104b43}
+#hbTutor :is(blockquote,article,pre){white-space:pre-wrap;background:white;border-radius:10px;padding:13px;margin:10px 0;font:inherit;overflow-wrap:anywhere}
+#hbTutor :is(input,select,label,div){min-width:0;max-width:100%}
+#hbTutor [hidden]{display:none!important}

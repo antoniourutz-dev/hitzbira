@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict');
+(async()=>{
+ const {task,coach,readResult}=await import('../supabase/functions/hb-irakasle/tutor.mjs');
+ const input={action:'coach',consent:true,level:'C1',genre:'kexa',phase:'review',text:'Bi agiriak erantsi dizuet.',lang:'eu'};
+ const t=task(input);
+ assert.equal(t.body.store,false);
+ assert.equal(t.price(1000,100),1500);
+ assert.equal(task({...input,consent:false}),null);
+ assert.equal(task({...input,text:'ab@cd.es'}).error,'private');
+ assert.equal(task({...input,text:'a'.repeat(5201)}),null);
+ assert.equal(task({...input,phase:'retry',previous:input.text}),null);
+ const sample=task({...input,action:'sample',phase:'explain',question:'EVIL'});
+ assert(!sample.body.input.includes('EVIL'));assert.equal(sample.price(1000,100),150);
+ const edit={quote:'dizuet',proposal:'dizkizuet',why:'Bi agiri',hint:'Zenbat?'};
+ const result={status:'completed',output:[{type:'message',role:'assistant',content:[{type:'output_text',text:JSON.stringify({advice:'Begiratu',strength:'Ondo',challenge:'Saiatu berriro',edits:[edit,{...edit,quote:'asmatua'},edit]})}]}],usage:{input_tokens:1000,output_tokens:100}};
+ assert.deepEqual(readResult(t,result).edits,[edit]);
+ assert(!readResult(t,{...result,status:'incomplete'}));
+ let charged=0;
+ const ask=deny=>coach(t,'uuid',{rpc:async(k,p)=>k==='hb_tutor_book'?deny?{error:'budget'}:{id:1}:charged=p.p_charge,generate:async()=>({ok:true,json:async()=>result})});
+ assert.equal((await ask(true)).error,'budget');assert.equal(charged,0);
+ assert((await ask(false)).answer);assert.equal(charged,1500);
+ console.log('HB_TUTOR cap, model routing, request isolation, consent and quote verification OK');
+})().catch(e=>{console.error(e);process.exit(1)});
