@@ -259,6 +259,12 @@
    switch(act){
    case 'catalogue':catalogue();break;
    case 'task':beginTask(id);break;
+   case 'bizia':{
+     const data=S.sceneDraft(id);if(!data)break;
+     const last=local().find(d=>d.source===id&&!d.sent&&!d.assigned);
+     if(last)await open(last);else openDraft(data);
+     break;
+   }
    case 'official':{const data=await S.official(id);if(data)openDraft(data);break;}
    case 'transfer':{const t=S.byId(id);openDraft({title:'Beste egoera · '+t.title,prompt:t.transfer});break;}
    case 'assignment':{const a=assignments.find(x=>x.group_id===id);if(a)beginTask(a.task,a);break;}
