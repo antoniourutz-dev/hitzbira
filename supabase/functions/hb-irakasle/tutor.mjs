@@ -22,8 +22,9 @@ export function task(raw){
  const b=sample?(Object.hasOwn(demo,raw.phase)?demo[raw.phase]:null):raw;
  if(!b||!Object.hasOwn(phases,b.phase)||!['A1','A2','B1','B2','C1','C2'].includes(b.level)||!genres.includes(b.genre)||!['es','eu'].includes(b.lang))return null;
  if(!sample&&(b.action!=='coach'||b.consent!==true))return null;
- const data={level:b.level,genre:b.genre};
- const keys={plan:{prompt:750},explain:{question:480},review:{text:5200,prompt:750},retry:{text:1800,previous:1800}}[b.phase];
+ const quick=b.phase==='explain'&&b.focus==='sentence';
+ const data={level:b.level,genre:b.genre,language:b.lang==='es'?'Spanish':'Basque'};
+ const keys={plan:{prompt:750},explain:quick?{text:650}:{question:480},review:{text:5200,prompt:750},retry:{text:1800,previous:1800}}[b.phase];
  for(const [key,max] of Object.entries(keys)){
   const s=b[key]??'';
   if(typeof s!=='string'||s.length>max||s.includes('\0'))return null;
@@ -36,14 +37,16 @@ export function task(raw){
  const deep=b.phase==='review';
  const body={model:deep?'gpt-6.1-terra':'gpt-6-luna',service_tier:'default',store:false,
   reasoning:{effort:'none'},max_output_tokens:limits[b.phase],
-  instructions:instructions+' '+phases[b.phase]+' Explain in '+(b.lang==='eu'?'Basque (Euskara Batua).':'Spanish.'),
+  instructions:instructions+' '+(quick?'Check only the supplied fragment. Address one important issue with at most one localized edit.':phases[b.phase])+
+   (data.text?' Check subject, recipient number and direct object number separately in each auxiliary. The addressee is not the examiner.':'')+
+   (b.lang==='eu'?' Erantzun euskara batuan.':' Escribe strength, advice, hint, why y challenge en CASTELLANO. Solo ejemplos, citas y propuestas en euskera.'),
   input:JSON.stringify(data),text:{format:{type:'json_schema',name:'tutor',strict:true,schema}}};
  // USD per million tokens = microdollars/token. Round up. Ignore cache discounts.
  const price=(x,y)=>Math.ceil((x+5*y)/(deep?1:10));
  // Bound input by UTF-8 bytes for the entire serialized request plus protocol overhead.
  const max=price(new TextEncoder().encode(JSON.stringify(body)).length+2048,body.max_output_tokens);
  if(max>50000)return null;
- return {phase:b.phase,sample,body,data,price,max};
+ return {phase:b.phase,quick,sample,body,data,price,max};
 }
 export function readResult(t,r){
  if(r?.status!=='completed'||!Array.isArray(r.output))return null;
@@ -55,7 +58,7 @@ export function readResult(t,r){
  if(!a||!good(a.advice,1200)||!good(a.challenge,650)||!good(a.strength,480)||!Array.isArray(a.edits))return null;
  const edits=[],s=t.data.text||'';
  for(const item of a.edits.slice(0,8)){
-  if(edits.length>=(t.phase==='review'?3:t.phase==='retry'?1:0))break;
+  if(edits.length>=(t.phase==='review'?3:(t.phase==='retry'||t.quick)?1:0))break;
   if(!item||!good(item.quote,170)||!good(item.hint,380)||!good(item.proposal,240)||!good(item.why,650))continue;
   const {quote,hint,proposal,why}=item,start=s.indexOf(quote);
   if(start<0||start!==s.lastIndexOf(quote)||quote.trim()===proposal.trim())continue;
@@ -64,20 +67,30 @@ export function readResult(t,r){
  }
  return {strength:a.strength,advice:a.advice,challenge:a.challenge,edits};
 }
+// A small, labelled second check without a second model call.
+function complement(t,a){
+ if(!a||!t.data.text)return a;
+ const match=t.data.text.match(/\bbi (?:ordainagiriak|agiriak|argazkiak) erantsi dizuet\b/i);
+ if(!match||a.edits.some(e=>/dizkizuet/i.test(e.proposal)))return a;
+ const es=t.data.language==='Spanish';
+ return {...a,local:{quote:match[0],proposal:match[0].replace(/dizuet$/i,'dizkizuet'),
+  hint:es?'¿Cuántos documentos adjuntas?':'Zenbat agiri erantsi dituzu?',
+  why:es?'El destinatario sigue siendo plural. La marca -zki- añade el plural del objeto.':'Hartzaileak berak dira. Objektua ere plurala da, eta -zki- markak hori adierazten du.'}};
+}
 export async function coach(t,user,{rpc,generate}){
  const reservation=await rpc('hb_tutor_book',{p_user:user,p_phase:t.phase,p_max:t.max,p_demo:t.sample});
  if(reservation.error)return {error:reservation.error};
  const model=t.body.model;
- if(t.sample&&reservation.sample)return {answer:reservation.sample,cached:true,model};
+ if(t.sample&&reservation.sample)return {answer:complement(t,reservation.sample),cached:true,model,charge:0};
  if(!reservation.id)throw Error('quota');
  const r=await generate(t.body);
  if(!r.ok){
   // Definitive pre-generation client rejection. Uncertain failures retain the reservation.
   if([400,401,403,404,429].includes(r.status))await rpc('hb_tutor_settle',{p_id:reservation.id,p_charge:0,p_sample:null});
-  const code=(await r.json().catch(()=>null))?.error?.code;
+  const issue=(await r.json().catch(()=>null))?.error,code=issue?.code;
   if(r.status===401)return {error:'credential'};
   if(code==='model_not_found')return {error:'model'};
-  if(code==='insufficient_quota')return {error:'credit'};
+  if(code==='insufficient_quota'||issue?.type==='insufficient_quota')return {error:'credit'};
   return {error:r.status===429?'provider_busy':'provider'};
  }
  const value=await r.json(),answer=readResult(t,value);
@@ -85,5 +98,5 @@ export async function coach(t,user,{rpc,generate}){
  const charge=[x,y].every(n=>Number.isSafeInteger(n)&&n>=0)&&x>0&&y>0?t.price(x,y):t.max;
  const saved=await rpc('hb_tutor_settle',{p_id:reservation.id,p_charge:charge,p_sample:t.sample?answer:null});
  if(!saved||!answer)return {error:'incomplete'};
- return t.sample?{answer,model,cached:false}:{answer,model,left:reservation.left,deep:reservation.deep};
+ return {answer:complement(t,answer),model,cached:false,charge,...(t.sample?{}:{left:reservation.left,deep:reservation.deep})};
 }

@@ -4,8 +4,8 @@ function HBTutor({cloud,esc,doc,level,persist}){
  const el=id=>document.getElementById(id),box=el('tw-body'),host=el('hbTutor'),genre=el('ikGenre');
  const levels=['A1','A2','B1','B2','C1','C2'];
  const current=[doc.tutorLevel,level,cloud.profile?.()?.level,'C1'].find(l=>levels.includes(l));
- const phases={plan:'Eskema gidatu',explain:'Zalantza argitu',review:'Testua zuzendu',retry:'Bi bertsioak alderatu'};
- const msgs={daily:'Gaurko sei kontsultak agortu dituzu.',reviews:'Gaurko bi zuzenketak agortu dituzu.',wait:'Itxaron 12 segundo kontsulten artean.',budget:'Hilabeteko aurrekontua agortu da.',private:'Kendu posta, zenbaki luzeak eta estekak.',input:'Egiaztatu luzera. Bi bertsioak desberdinak izan behar dira.',school:'Ikastetxeko kontu aktiboa behar da.',sample:'Adibidea ez dago prest. Saiatu geroago.',incomplete:'Ezin izan da erantzuna egiaztatu.'};
+ const phases={plan:'Eskema gidatu',quick:'Zati laburra zuzendu',explain:'Zalantza argitu',review:'Testua zuzendu',retry:'Bi bertsioak alderatu'};
+ const msgs={credit:'OpenAIren saldoa egiaztatu behar da. Erabili gailuko pistak.',provider_busy:'Zerbitzua lanpetuta dago. Saiatu geroago.',daily:'Gaurko sei kontsultak agortu dituzu.',reviews:'Gaurko bi zuzenketak agortu dituzu.',wait:'Itxaron 12 segundo kontsulten artean.',budget:'Hilabeteko aurrekontua agortu da.',private:'Kendu posta, zenbaki luzeak eta estekak.',input:'Egiaztatu luzera. Bi bertsioak desberdinak izan behar dira.',school:'Ikastetxeko kontu aktiboa behar da.',sample:'Adibidea ez dago prest. Saiatu geroago.',incomplete:'Ezin izan da erantzuna egiaztatu.'};
  const question='Zein da «hala ere» eta «aitzitik» lokailuen arteko aldea?';
  const offline='OpenAI ez dago erabilgarri une honetan. Gailuko laguntza erabil dezakezu.';
  const opts=(xs,v)=>Object.entries(xs).map(([k,t])=>'<option value="'+k+'" '+(v===k?'selected':'')+'>'+t+'</option>').join('');
@@ -16,12 +16,13 @@ function HBTutor({cloud,esc,doc,level,persist}){
  '<div class="hb-row">'+button('Local','Pista bat eskatu')+button('Drill','Nire mailako erronka')+'</div><div id="htHelp" aria-live="polite"></div>'+
  '<details id="htAI"><summary>OpenAI · Gida eta zuzenketa</summary><p id="htState" role="status"></p><div id="htPanel" hidden>'+
  '<div class="hb-row">'+button('Ex','Ikusi azalpen bat')+button('Demo','Ikusi zuzenketa bat')+'</div><div id="htPersonal" hidden>'+
- '<div class="hb-row"><label>Helburua<select id="htPhase">'+opts(phases,box.value.trim()?'review':'plan')+'</select></label><label>Azalpena<select id="htLang"><option value="eu">Euskara</option><option value="es">Castellano</option></select></label></div>'+
+ '<div class="hb-row"><label>Helburua<select id="htPhase">'+opts(phases,box.value.trim()?'quick':'plan')+'</select></label><label>Azalpena<select id="htLang"><option value="eu">Euskara</option><option value="es">Castellano</option></select></label></div>'+
  '<p id="htInfo"></p><label id="htQLabel">Galdera<input id="htQ" maxlength="480" placeholder="'+question+'"></label>'+
  '<p>Hautatu testu zati bat editorean edo erabili testu osoa. Bidali aurretik, kendu izenak eta datu pertsonalak. Ez da nota ofiziala. Egiaztatu iradokizunak.</p>'+
  button('Preview','Ikusi zer bidaliko den')+'<div id="htConsent" hidden><pre></pre><small>Goiko edukia, maila, testu mota eta hizkuntza OpenAIra bidaliko dira. Segurtasunagatik 30 egunez gorde daitezke.</small>'+button('Send','Ados, bidali OpenAIra')+'</div></div></div>'+
  '<div id="htResult" role="status"></div></details>';
- let previous='',busy=false,version=0,preview='',lastKey='',lastAnswer;
+ let previous='',busy=false,version=0,preview='';
+ const memory=new Map();
  const report=(target,html)=>{target.innerHTML=html;target.scrollIntoView({block:'nearest'})};
  const explain=(hint,model)=>'<p>'+esc(hint)+'</p><details><summary>Erakutsi eredua</summary><blockquote>'+esc(model)+'</blockquote></details>';
  const local=()=>{
@@ -56,8 +57,13 @@ function HBTutor({cloud,esc,doc,level,persist}){
    get('Why').innerHTML=(ok?'<b>Ongi egina!</b>':'<b>Saiatu berriro</b>')+explain(c.why,q.replace(/[\[\]]/g,''))+'<a href="/#esaldia/'+c.lesson+'">Landu egoeran →</a>';
   };
  };
+ let manual=false;
+ get('Phase').addEventListener('change',()=>{manual=true});
+ box.addEventListener('input',()=>{
+  if(!manual)get('Phase').value=box.value.trim()?'quick':'plan';
+ });
  const info=()=>{const p=get('Phase').value;get('QLabel').hidden=p!=='explain';
-  get('Info').textContent=({plan:'Luna · Enuntziatua soilik, 750 karaktere gehienez.',review:'Terra · Testua (5.200 karaktere) eta enuntziatua (750).',retry:'Luna · Azken zuzenketako testua eta bertsio berria, 1.800 karaktere bakoitza.',explain:'Luna · Galdera soilik. Adibideak euskaraz.'})[p]};
+  get('Info').textContent=({quick:'Luna · Aukera ekonomikoa. Hautatu gehienez 650 karaktere. Enuntziatua ez da bidaliko.',plan:'Luna · Enuntziatua soilik, 750 karaktere gehienez.',review:'Terra · Testua (5.200 karaktere) eta enuntziatua (750).',retry:'Luna · Azken zuzenketako testua eta bertsio berria, 1.800 karaktere bakoitza.',explain:'Luna · Galdera soilik. Adibideak euskaraz.'})[p]};
  function reset(){version++;preview='';get('Consent').hidden=true;get('Result').replaceChildren();get('Help').replaceChildren();info()}
  for(const n of [box,el('tw-prompt'),get('Q')])n.addEventListener('input',reset);
  for(const n of [genre,get('Level'),get('Lang'),get('Phase')])n.addEventListener('change',reset);
@@ -84,17 +90,19 @@ function HBTutor({cloud,esc,doc,level,persist}){
  };
  function payload(){
   const phase=get('Phase').value,b={action:'coach',consent:true,phase,level:get('Level').value,genre:genre.value,lang:get('Lang').value};
+  if(phase==='quick'){b.phase='explain';b.focus='sentence'}
   if(phase==='explain')b.question=get('Q').value.trim();
   if(phase==='plan'||phase==='review')b.prompt=el('tw-prompt').value.trim();
-  if(phase==='review'||phase==='retry')b.text=(box.value.slice(box.selectionStart,box.selectionEnd)||box.value).trim();
+  if(phase==='review'||phase==='retry'||phase==='quick')b.text=(box.value.slice(box.selectionStart,box.selectionEnd)||box.value).trim();
   if(phase==='retry')b.previous=previous;
   return b;
  }
  get('Preview').onclick=()=>{
   const b=payload();reset();
   if(b.phase==='retry'&&!previous)return state('Lehenik, eskatu testuaren zuzenketa.');
-  if((b.prompt?.length||0)>750||b.phase==='plan'&&b.prompt.length<4||b.question!==undefined&&b.question.length<4||b.text!==undefined&&(b.text.length<4||b.text.length>(b.previous?1800:5200))||b.previous&&(b.previous.length>1800||b.previous===b.text))return state(msgs.input);
+  if((b.prompt?.length||0)>750||b.phase==='plan'&&b.prompt.length<4||b.question!==undefined&&b.question.length<4||b.text!==undefined&&(b.text.length<4||b.text.length>(b.focus?650:b.previous?1800:5200))||b.previous&&(b.previous.length>1800||b.previous===b.text))return state(msgs.input);
   preview=JSON.stringify(b);get('Consent').hidden=false;
+  get('Send').textContent=memory.has(preview)?'Berreskuratu · 0 USD':'Ados, bidali OpenAIra';
   get('Consent').querySelector('pre').textContent=[b.level+' · '+HBIdazketa.genres[b.genre][0]+' · '+b.lang,b.prompt,b.question,b.previous,b.text].filter(Boolean).join('\n\n');
  };
  async function ask(b){
@@ -103,14 +111,23 @@ function HBTutor({cloud,esc,doc,level,persist}){
   get('Consent').hidden=true;preview='';busy=true;
   const out=get('Result');out.textContent='Erantzuna prestatzen…';
   let d;
-  try{d=key===lastKey?lastAnswer:await api(b)}finally{busy=false}
+  const reused=memory.has(key);
+  try{
+   d=reused?memory.get(key):await api(b);
+   if(!reused&&d.answer){
+    if(memory.size>=8)memory.delete(memory.keys().next().value);
+    memory.set(key,d);
+   }
+  }finally{busy=false}
   if(!host.isConnected||token!==version)return;
   if(!d.answer)return report(out,'<p>'+esc(msgs[d.error]||offline)+'</p>');
-  lastKey=key;lastAnswer=d;
-  if(b.action==='coach'){quota(d);if(b.phase==='review')previous=b.text}
+
+  if(b.action==='coach'){if(!reused)quota(d);if(b.phase==='review'||b.focus)previous=b.text}
   const a=d.answer;
-  report(out,'<small>OpenAI · '+esc(d.model)+' · Egiaztatu proposamenak</small><h4>'+esc(a.strength)+'</h4><p>'+esc(a.advice)+'</p>'+
-   a.edits.map(e=>'<article><blockquote>'+esc(e.quote)+'</blockquote><p>'+esc(e.hint)+'</p><details><summary>Proposamena eta zergatia</summary><b>'+esc(e.proposal)+'</b><p>'+esc(e.why)+'</p></details></article>').join('')+'<h4>Orain zure txanda</h4><p>'+esc(a.challenge)+'</p>');
+  const cost=reused||d.cached?'Berriz erabilita · 0 USD':Number.isInteger(d.charge)?'Gutxi gorabehera '+(d.charge/1e6).toFixed(6)+' USD':'';
+  const extra=b.action==='sample'&&b.phase==='explain'?'<article><b>HitzBira · Castellano</b><p>«Hala ere» introduce un resultado inesperado que no niega lo anterior. «Aitzitik» refuerza el contraste al afirmar lo contrario de la idea descartada.</p></article>':'';
+  report(out,extra+'<small>OpenAI · '+esc(d.model)+' · '+cost+' · Egiaztatu proposamenak</small><h4>'+esc(a.strength)+'</h4><p>'+esc(a.advice)+'</p>'+
+   [...a.edits,...(a.local?[a.local]:[])].map(e=>'<article>'+(e===a.local?'<small>HitzBira · Komunztadura</small>':'')+'<blockquote>'+esc(e.quote)+'</blockquote><p>'+esc(e.hint)+'</p><details><summary>Proposamena eta zergatia</summary><b>'+esc(e.proposal)+'</b><p>'+esc(e.why)+'</p></details></article>').join('')+'<h4>Orain zure txanda</h4><p>'+esc(a.challenge)+'</p>');
  }
  get('Send').onclick=()=>{const b=payload();if(preview!==JSON.stringify(b))return reset();ask(b)};
  get('Ex').onclick=()=>ask({action:'sample',phase:'explain'});
