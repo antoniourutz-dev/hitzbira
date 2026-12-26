@@ -209,7 +209,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
   }
   render(focusIndex<0?'':'or'+focusIndex);
  }
- const types={fitxa:'Gramatika',orria:'Ariketa-orriak',audio:'Entzumena',text:'Irakurmena',med:'Bitartekotza',lab:'Beste baliabideak'};
+ const types={fitxa:'Gramatika',orria:'Ariketa-orriak',audio:'Entzumena',text:'Irakurmena',med:'Bitartekotza',bizia:'Esaldi bizia',lab:'Beste baliabideak'};
  const fold=s=>String(s||'').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  const synonyms=['idazmena escritura idazlan','deklinabidea declinacion kasuak','ahozkoa oral mintzamena','aditzak verbos aditza','bitartekotza mediacion','entzumena escucha audio','irakurmena lectura','ariketak ejercicios','gramatika gramatica','partitiboa partitivo','lokailuak conectores','baldintza condicional','erlatiboa relativo','izenordainak pronombres','nork ergativo','nori dativo','galdegaia foco','nahiz aunque kontzesioa','ortografia idazkera','hitzordena orden','juntagailuak conjunciones'].map(x=>x.split(' '));
  function entries(){
@@ -222,6 +222,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
    add(at(p),p.lv,'orria',(p.range?p.range+' · ':'')+p.title,p.count+' ariketa · '+p.note,'ariketak koadernoa',...p.tags);
   }
   for(const t of g.catalogue())add('#fitxa/'+encodeURIComponent(t.id),t.level,'fitxa',t.title,(t.unit?'§ '+t.unit+' · ':'')+t.desc,t.index,...(Object.hasOwn(HBAzaldu,t.id)?HBAzaldu[t.id]:[]));
+  for(const r of HBEsaldiak)add('#esaldia/'+r.lesson,r.level,'bizia',r.title,r.where+' · '+r.context,r.lesson,r.why,...r.lines);
   probak.texts.forEach(t=>add('#proba/'+t.id,t.level,'text',t.title,t.questions.length+' galdera · A / B / C',t.source));
   D.media.forEach(([lv,t],i)=>add('#audio/'+i,lv,'audio',t,'A / B / C · Entzun eta erantzun'));
   HBIrratia.forEach(t=>add('#proba/'+t.id,t.level,'audio',t.title,'Euskadi Irratia · '+t.questions.length+' galdera'));

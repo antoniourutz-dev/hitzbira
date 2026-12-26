@@ -262,8 +262,10 @@ function createHBGrammar(env){
  }
  function guidePage(r){
   const q=questions(r)[0];
+  const live=HBBizia.scene(r.id);
   return '<p class="g-intro">'+esc(r.desc)+'</p><div class="g-couplet"><div class="g-pair"><b>A</b><p>'+mark(r.a)+'</p></div><div class="g-pair"><b>B</b><p>'+mark(r.b)+'</p></div></div><div class="rail">'+listenBtn(plain(r.a+' '+r.b))+'</div>'+
-    '<h2>Zer aldatu da?</h2><p>'+esc(r.note)+'</p>'+hbAzalpena(r,esc,link)+folio.reason(r)+contrast(r)+
+    '<h2>Zer aldatu da?</h2><p>'+esc(r.note)+'</p>'+
+    (live?link('#esaldia/'+r.id,I('grid',17)+'Esaldi bizia · '+esc(live.title)+I('arrow',16),'soft'):'')+hbAzalpena(r,esc,link)+folio.reason(r)+contrast(r)+
     '<div class="g-drill"><div class="eyebrow">HUTSUNEA BETE</div><h3>'+esc(q.prompt)+'</h3><div class="g-actions">'+q.options.map(v=>btn('gAnswer',esc(v),'soft',v)).join('')+'</div><div id="gFeed" role="status"></div></div>'+
     '<h2>Zure txanda</h2><p>'+esc(r.task)+'</p>'+taskButtons(r)+'<p class="meta">«Landu» sakatuta, hautatu erantzuna eta berreraiki adibidea oroimenez.</p>';
  }
@@ -310,7 +312,13 @@ function createHBGrammar(env){
   if(!r.kind){if(state.tab==='path'&&!state.q){state.lv=r.level;state.lastUser=db.lv}progress.last[r.level]=r.id;save()}
   if(r.kind===2){
    const fallback=localById.get(id)?.local;
-   const local=()=>'<p class="g-intro">'+esc(r.desc)+'</p>'+rich(fallback.body)+(fallback.examples.length?'<h2>Adibideak</h2>'+fallback.examples.map(([v,why])=>'<blockquote>'+esc(v)+'</blockquote>'+(why?rich(why):'')).join(''):'')+(fallback.warning?'<h3>Kontuz</h3>'+rich(fallback.warning):'')+taskButtons(r);
+   const local=()=>{
+    const examples=fallback.examples.map(([v,why])=>'<div class="g-ex"><p class="g-model">'+esc(v)+'</p>'+
+      (why?'<details class="g-moretext"><summary>Zergatik?</summary>'+rich(why)+'</details>':'')+'</div>');
+    return '<p class="g-intro">'+esc(r.desc)+'</p>'+rich(fallback.body)+
+     (examples.length?'<h2>Adibideak</h2><p>Azaldu adibide bakoitza zeure hitzekin. Ireki azalpena alderatzeko.</p>'+examples.join(''):'')+
+     (fallback.warning?'<h3>Kontuz</h3>'+rich(fallback.warning):'')+taskButtons(r);
+   };
    if(!r.key&&fallback){show(pane(r,local()));return}
    show(pane(r,'<div id="gReading"><p class="g-intro">'+esc(r.desc)+'</p><p>Kargatzen…</p></div>'));
    try{const html=await detail(r);if(current()&&$('gReading'))$('gReading').innerHTML=html}

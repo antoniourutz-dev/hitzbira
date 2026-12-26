@@ -25,11 +25,15 @@ const browser=await chromium.launch({executablePath:await bin.executablePath(),a
 try{
  const ctx=await browser.newContext({serviceWorkers:'block'}),p=await ctx.newPage();
  p.setDefaultTimeout(7500);
+ await (await import('./bizia-browser.mjs')).biziaChecks(ctx,origin);
  const errors=[];
  p.on('pageerror',err=>errors.push(err.stack?.slice(0,300)||err.message));
  p.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)errors.push(r.status()+' '+r.url().slice(origin.length))});
  await p.route('**/*',route=>{
    const url=route.request().url();
+   // Optional local copy of the exact public SDK for isolated CI runners.
+   if(process.env.HB_TEST_SUPABASE_JS&&url==='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0')
+    return route.fulfill({contentType:'application/javascript',path:process.env.HB_TEST_SUPABASE_JS});
    return url.startsWith(origin)||url.startsWith('https://cdn.jsdelivr.net/')||url.startsWith('https://awdajwrzxceqazmaorxc.supabase.co/rest/')?route.continue():route.abort();
  });
  const click=async(a,n=0)=>p.locator('[data-act="'+a+'"]').nth(n).click();

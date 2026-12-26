@@ -68,7 +68,7 @@ function nav(){
  document.documentElement.lang=db.lang;
  let active=location.hash.slice(1).split('/')[0]||'home';
  const library=['lib','liburua','aurkibidea','orrialdea','bilatu','orriak','orria','sorta','fitxa','atal','bizi','erronka','sakon','koadernoak','ariketak','irakaslea'].includes(active);if(library)active='lib';
- if(['story','path'].includes(active))active='home';if(active==='bitartekotza')active='exam';if(['irakurri','proba'].includes(active))active='practice';if(active==='case')active='exam';if(['audio','voice'].includes(active))active='listen';if(active==='review')active='notes';if(['sendotu','akatsak','bidea','lanak','unitatea','testua','idatzi','egiturak','aditzak','hitzak','lab','talk','berbetan','lib','fitxa','room','scene','city','write','quiz','course','life','remote','discover'].includes(active))active='practice';
+ if(['story','path'].includes(active))active='home';if(active==='bitartekotza')active='exam';if(['irakurri','proba','esaldiak','esaldia'].includes(active))active='practice';if(active==='case')active='exam';if(['audio','voice'].includes(active))active='listen';if(active==='review')active='notes';if(['sendotu','akatsak','bidea','lanak','unitatea','testua','idatzi','egiturak','aditzak','hitzak','lab','talk','berbetan','lib','fitxa','room','scene','city','write','quiz','course','life','remote','discover'].includes(active))active='practice';
  HBShell.draw(location.hash==='#write'?'studio':active,due().length);
  $('settings').innerHTML=link('#lib/'+db.lv,I('practice',19)+'<span>Gramatika</span>','g-entry'+(library?' g-selected':''))+btn('levels',esc(db.lv)+I('down',15),'level');
 }
@@ -102,8 +102,9 @@ function writingLink(){
 async function sendToWorkshop(i){
  const item=allTexts()[+i];if(!item?.text)return;
  if(item.text.length>24000)return say('Testua luzeegia da. Itsatsi zatika tailerrean.');
- const id=crypto.randomUUID();
- sessionStorage.setItem('hb-writing-'+id,JSON.stringify({user:cloud.user()?.id||'guest',data:{title:item.title.slice(0,150),body:item.text,base:item.text.trim().split(/\s+/).length}}));
+ const id=crypto.randomUUID(),r=HBBizia.scene(item.scene);
+ const task=r?{source:'bizia-'+r.lesson,prompt:r.context+'\n\n'+r.task}:{};
+ sessionStorage.setItem('hb-writing-'+id,JSON.stringify({user:cloud.user()?.id||'guest',data:{...task,title:item.title.slice(0,150),body:item.text,base:item.text.trim().split(/\s+/).length}}));
  await cloud.flush();location.assign(studio+'?kopia='+id);
 }
 function home(){
@@ -123,7 +124,7 @@ function home(){
    if(db.exam)routeSteps.pop();
    routeSteps.splice(!pending&&n&&db.minutes>5?1:0,0,quick(where,stage===2?'mic':stage===1?'edit':'exam',D.exams[take][0]+' · '+line,pending?Saiakerak[take][0]:'Ariketa edo eredua aukeratu'));
  }
- show('<div class="hello">'+wrap('<div><div class="eyebrow">'+'ZURE EUSKARA'+(placement?.cohort?' · '+esc(placement.cohort):'')+'</div><h2>'+(['Egun on','Arratsalde on','Gabon'][new Date().getHours()<14?0:new Date().getHours()<21?1:2])+ '!</h2></div>','<div class="week" aria-label="'+w.active+' '+'egun aktibo'+'">'+w.days.map((d,j)=>'<span class="'+(d.entries.length?'hit ':'')+(d.date===dt?'now':'')+'">'+('A A A O O L I'.replaceAll(' ',''))[j]+'<i>'+(d.entries.length?I('ok',12):'')+'</i></span>').join('')+'</div>')+'</div>'+grammar.folio.home()+(db.history.length||due().length?path.banner():'')+hero+
+ show('<div class="hello">'+wrap('<div><div class="eyebrow">'+'ZURE EUSKARA'+(placement?.cohort?' · '+esc(placement.cohort):'')+'</div><h2>'+(['Egun on','Arratsalde on','Gabon'][new Date().getHours()<14?0:new Date().getHours()<21?1:2])+ '!</h2></div>','<div class="week" aria-label="'+w.active+' '+'egun aktibo'+'">'+w.days.map((d,j)=>'<span class="'+(d.entries.length?'hit ':'')+(d.date===dt?'now':'')+'">'+('A A A O O L I'.replaceAll(' ',''))[j]+'<i>'+(d.entries.length?I('ok',12):'')+'</i></span>').join('')+'</div>')+'</div>'+bizia.home()+grammar.folio.home()+(db.history.length||due().length?path.banner():'')+hero+
  wrap('<h2>'+routeLabel+'</h2>',btn('levels',I('time',16)+db.minutes+' min '+I('down',15),'plain'))+
  '<div class="grid">'+routeSteps.slice(0,db.minutes===5?1:db.minutes===15?2:3).join('')+'</div>'+
  (count?'<p class="meta">'+'Gaurko jarduerak'+' · '+count+'</p>':'')+
@@ -142,6 +143,7 @@ function practice(){
  const R=resource;
  const sections=[
   ['Hitz egin eta ulertu',[
+   ['#esaldiak','grid','Esaldi bizia','A1 – C2 · Aukeratu, aldatu eta erantzun ahoz edo idatziz'],
    ['#path','practice','Getariako misterioa','Sei atal erabakiekin'],
    ['#city','mic','Gasteiz · Kontzertua','Entzun, berreraiki eta erantzun'],
    ['#berbetan','mic','Egin berba euskaraz','Gemini Live · A1 – C2'],
@@ -488,7 +490,7 @@ function showReply(v){
 function compare(){
  const v=$('draft').value.trim();
  if(recorder?.state==='recording')return say('Gelditu grabazioa lehenik.');
- if((work.repair||work.mediation)&&work.oral&&!recorded)return say('Grabatu erantzuna edo baieztatu ozen esan duzula.');
+ if((work.repair||work.mediation||work.requireVoice)&&work.oral&&!recorded)return say('Grabatu erantzuna edo baieztatu ozen esan duzula.');
  if(work.textOnly&&!v)return say('Idatzi erantzuna jarraitzeko.');
  if(!recorded&&!v)return say('Idatzi, grabatu edo baieztatu ahozko erantzuna.');
  if(!turn&&work.reply){
@@ -505,7 +507,7 @@ function complete(){
  const o=work,pts=$('check').querySelectorAll('input:checked').length;
  const v=[o.first,$('draft').value.trim()].filter(Boolean).join('\n\n');
  if(o.onDone&&o.textOnly&&!v)return say('Idatzi zure erantzuna lehenik.');
- const saved=!v||o.local||note({title:o.title,text:v,pts,...(o.repair&&!o.oral?{repair:o.repair}:{})},true);
+ const saved=!v||o.local||note({title:o.title,text:v,pts,...(o.scene?{scene:o.scene}:{}),...(o.repair&&!o.oral?{repair:o.repair}:{})},true);
  if(o.onDone&&!saved&&canSave)return;
  if(saved&&!o.local&&canSave){store.removeItem(key+'-'+o.id);store.removeItem(key+'-'+o.id+'-first')}
  finish(o.task||(o.oral?'talk':'note'),o.title);
@@ -703,7 +705,7 @@ function exam(){
  (o==='EOI'?'<section class="paper"><div class="eyebrow">B1 · B2 · C1</div><h2>Bitartekotza</h2><p>Hautatu egoera bat eta eman informazioa beste pertsona bati.</p>'+link('#bitartekotza','Ikusi 6 atazak','primary')+'</section>':'')+
  writingLink()+caseIntro(o)+'<h2>'+'Entrenamendu propioa'+'</h2><p class="meta">'+'Praktika-denborak. Erantzun irekiak zuk berrikusiko dituzu, nota automatikorik gabe.'+'</p><div class="grid list">'+
  [[o==='EGA'?'Atarikoa':'Hizkuntzaren erabilera','examQuiz','exam','10 · 8 min'],[o==='EOI'?'Idatzizko bitartekotza':'Idazmena','examWrite','edit',o==='EOI'?(['A1','A2','B1'].includes(db.lv)?'60–80 hitz · 20 min':'70–90 hitz · 25 min'):min+' hitz · '+time+' min'],[o==='EOI'?'Ahozko bitartekotza':'Mintzamena','examSpeak','mic',o==='EOI'?'2 min · Ahozkoa':o==='HABE'?'5 min · Bakarrizketa':'3 min · Ahozkoa']].map(([t,k,ic,h])=>btn(k,I(ic,22)+'<div><strong>'+esc(t)+'</strong><small>'+esc(h)+'</small></div>'+I('arrow',17),'resource')).join('')+
- (['HABE','IVAP','EOI','EGA'].includes(o)?resource('#erronka/'+o,'practice','Gramatika','6 galdera · idatziz eta ahoz'):'')+resource('#irakurri','book','Irakurmena','Testuak · A / B / C')+resource('#listen','ear','Entzumena','Audioak · A / B / C')+resource('#custom','time','Beste deialdi bat','Gaiak, kopurua eta denbora')+'</div>');
+ (['HABE','IVAP','EOI','EGA'].includes(o)?resource('#erronka/'+o,'practice','Gramatika','6 galdera · idatziz eta ahoz'):'')+resource('#irakurri','book','Irakurmena','Testuak · A / B / C')+resource('#listen','ear','Entzumena','Audioak · A / B / C')+resource('#esaldiak/'+db.lv,'grid','Esaldi bizia','Egoerari egokitu · Ahoz edo idatziz')+resource('#custom','time','Beste deialdi bat','Gaiak, kopurua eta denbora')+'</div>');
  if(official)loadOfficial(o,routeId);
 }
 async function loadOfficial(org,id){
@@ -756,7 +758,7 @@ function notes(){
  const history=db.history.slice(-12).reverse().map(v=>wrap('<span>'+esc(v.title)+'</span>','<small>'+esc(v.score?v.score.correct+'/'+v.score.total:new Date(v.d*86400000).toISOString().slice(0,10))+'</small>')).join('');
  show(uiTitle('Nire koadernoa','KOADERNOA')+path.banner()+writingLink()+'<section class="paper">'+wrap('<h2>'+'Berrikusteko'+' · '+n+'</h2>',link('#review',I('repeat',16)+'Berrikusi','primary'))+
  '<p class="meta">'+'Saiakeretako asmatzeak. Ekoizpen libreak bereiz berrikusten dira.'+'</p><div class="rail">'+stat+'<div class="stat"><strong>'+w.active+'/7</strong><small>'+'Egunak astean'+'</small></div></div></section>'+
- probak.notebook()+'<div class="twice"><div><h2>'+'Hitzak eta arauak'+'</h2>'+(gCount?resource('#lib/gordeta','book','Gramatikan gordeta',gCount+' sarrera'):'')+(words||(gCount?'':link('#lib','Bilatu eta gorde fitxa bat'+I('arrow',16))))+'</div><div><h2>'+'Nire bertsioak'+'</h2>'+(textos||link('#write','Idatzi lehen mezua'+I('edit',16)))+'</div></div><h2>'+'Azken jarduera'+'</h2><section class="paper">'+(history||'—')+'</section><div class="rail">'+btn('export','Deskargatu testuak')+link('/mi-espacio/','Nire espazioa')+link('/#hitzak','Getaria · Nire hitzak')+'</div>');
+ bizia.notebook()+probak.notebook()+'<div class="twice"><div><h2>'+'Hitzak eta arauak'+'</h2>'+(gCount?resource('#lib/gordeta','book','Gramatikan gordeta',gCount+' sarrera'):'')+(words||(gCount?'':link('#lib','Bilatu eta gorde fitxa bat'+I('arrow',16))))+'</div><div><h2>'+'Nire bertsioak'+'</h2>'+(textos||link('#write','Idatzi lehen mezua'+I('edit',16)))+'</div></div><h2>'+'Azken jarduera'+'</h2><section class="paper">'+(history||'—')+'</section><div class="rail">'+btn('export','Deskargatu testuak')+link('/mi-espacio/','Nire espazioa')+link('/#hitzak','Getaria · Nire hitzak')+'</div>');
 }
 function draft(){
  const i=chapterIndex(),c=Getaria[i],a=D.angles[L()];
@@ -773,19 +775,28 @@ const recovery=createHBSendotu({B,D,g:grammar,db,store,cloud,canSave,today,finis
  proof:(q,ok)=>path.observe(q,ok,false,false,{opts:{}})});
 const path=createHBBidea({recovery,B,D,g:grammar,db,store,cloud,canSave,today,finish,link,btn,show,back,esc,root,I,go,quiz,say,parse,readPlan});
 const orriak=HBOrriak({g:grammar,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,today,finish,path,recovery,probak,go,say});
+const bizia=createHBBizia({db,D,B,root,esc,I,link,back,btn,show,save,today,finish,produce,speak,canSave,allTexts,
+ observe(q,val,priorMiss){
+  const ok=B.match(q,val),attempt={answers:[{q,val,ok}],opts:{},pendingSkills:new Set(priorMiss?[q.lesson]:[])};
+  path.observe(q,ok,false,!val,attempt);
+  recovery.observe(q,val,ok,false,attempt);
+  B.record(db,q,ok,today());
+  nav();
+ }
+});
 function route(){
  berba.stop();
  routeId++;clearInterval(clock);clockEnd=0;cleanMedia();session=null;work=null;modal.close();nav();
  const [route,arg]=location.hash.slice(1).split('/');
  if(['case','exam'].includes(route)&&Object.hasOwn(D.exams,arg))examOrg=arg;
  if(route==='case')return [1,2].includes(db.circuits[examOrg]?.part)?startCase():exam();
- const routes={home,practice,aurkibidea:()=>grammar.folio.index(arg),orrialdea:()=>grammar.folio.index(arg,true),orriak:()=>orriak.index(arg),orria:()=>orriak.sheet(arg),bilatu:()=>orriak.search(arg),berbetan:berba.page,irakurri:()=>probak.reading(arg),proba:()=>probak.open(arg),bitartekotza:()=>probak.mediation(arg),sendotu:()=>recovery.page(arg),akatsak:()=>recovery.bank(arg),bidea:path.dashboard,lanak:()=>path.book(arg),unitatea:()=>path.unit(arg),testua:()=>path.reading(arg),idatzi:()=>path.compose(arg),egiturak:()=>path.catalogue('egiturak'),aditzak:()=>path.catalogue('aditzak'),hitzak:()=>path.catalogue('hitzak'),city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib:()=>grammar.lib(arg),liburua:()=>grammar.book.chapter(arg),sorta:()=>grammar.book.workbook(arg),sakon:()=>grammar.sakon.index(arg),koadernoak:()=>grammar.sakon.workshops(arg),ariketak:()=>grammar.sakon.hari.page(arg),irakaslea:()=>HBReview({s:grammar.sakon,show,esc,link,back},arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
+ const routes={home,practice,esaldiak:()=>bizia.catalogue(arg),esaldia:()=>bizia.page(arg),aurkibidea:()=>grammar.folio.index(arg),orrialdea:()=>grammar.folio.index(arg,true),orriak:()=>orriak.index(arg),orria:()=>orriak.sheet(arg),bilatu:()=>orriak.search(arg),berbetan:berba.page,irakurri:()=>probak.reading(arg),proba:()=>probak.open(arg),bitartekotza:()=>probak.mediation(arg),sendotu:()=>recovery.page(arg),akatsak:()=>recovery.bank(arg),bidea:path.dashboard,lanak:()=>path.book(arg),unitatea:()=>path.unit(arg),testua:()=>path.reading(arg),idatzi:()=>path.compose(arg),egiturak:()=>path.catalogue('egiturak'),aditzak:()=>path.catalogue('aditzak'),hitzak:()=>path.catalogue('hitzak'),city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:listening,path:paths,notes,review,lib:()=>grammar.lib(arg),liburua:()=>grammar.book.chapter(arg),sorta:()=>grammar.book.workbook(arg),sakon:()=>grammar.sakon.index(arg),koadernoak:()=>grammar.sakon.workshops(arg),ariketak:()=>grammar.sakon.hari.page(arg),irakaslea:()=>HBReview({s:grammar.sakon,show,esc,link,back},arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
   story:()=>startStory(/^[0-5]$/.test(arg)?+arg:chapterIndex()),
   remote:()=>/^[\w-]{1,60}$/.test(arg)?remote(arg):course(),audio:()=>probak.audio(/^(?:[0-9]|1[0-2])$/.test(arg)?+arg:0)};
  return (Object.hasOwn(routes,route)?routes[route]:home)();
 }
 const actions={
- studioCopy:sendToWorkshop,
+ studioCopy:sendToWorkshop,bzRestart:bizia.restart,
  ...grammar.actions,...path.actions,...recovery.actions,missionTrack,
  chunk:v=>chunk(+v),undo:()=>{puzzle.order.pop();drawPuzzle()},reveal:()=>{puzzle.cue=true;drawPuzzle()},checkOrder,citySay:()=>citySay(puzzle.n),
  cityLevel:v=>{if(D.levels.includes(v)){db.lv=v;syncPrefs();nav();cityMap()}},
