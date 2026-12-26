@@ -65,8 +65,8 @@ function HBIdazEskola({esc,btn,root,start,parse,set,openDraft,open,local,status,
   if(found)return open(found);
   openDraft({ik:c.id,genre:c.genre,title:c.title,prompt:c.brief,min:300,notes:steps.slice(5).map((t,j)=>log[c.id+(j+5)]?.draft?t+' · '+log[c.id+(j+5)].draft:'').filter(Boolean).join('\n')});
  }
- const reason=(c,i)=>[genres[c.genre][2],genres[c.genre][3],links[c.join][3]+' Beste aukera bat · '+links[c.join][1]+'.',
-  `«${c.word[1]}» hurbilago dago «${c.word[0]}» hitzetik testuinguru honetan. «${c.word[2]}» erabilita, esanahia aldatu egingo litzateke. ${notes(c)[0]}`,
+ const reason=(c,i)=>[c.introNote,genres[c.genre][3],links[c.join][3]+' Beste aukera bat · '+links[c.join][1]+'.',
+  `Esaldi honetan «${c.word[1]}» da «${c.word[0]}» esapidearen ordainik hurbilena. «${c.word[2]}» erabilita, esanahia aldatu egingo litzateke. ${notes(c)[0]}`,
   notes(c)[1],genres[c.genre][4],`Orain hartzailea aldatu da. Konparatu tratamendua eta lehen esaldian ematen duzun informazioa. Jatorrizko sarrera · ${c.opening}`][i];
  function exercise(c,i,retry=false){
   if(!c)return dashboard();
@@ -76,14 +76,14 @@ function HBIdazEskola({esc,btn,root,start,parse,set,openDraft,open,local,status,
   const info=genres[c.genre];
   const questions=['Aukeratu hasierarik egokiena hartzaile eta helburu honetarako.','Ordenatu hiru esaldiak ereduko hariari jarraituz. Lehenik testuingurua, ondoren xehetasuna eta azkenik bien arteko lotura.','Zein lokailuk egiten du eskatutako lana? · '+links[c.join][0],`Bilatu «${c.word[0]}» hitzaren ordainik hurbilena gai honetan.`,'Osatu esaldia · '+c.cue,'Idatzi amaiera. Eman azken ideia edo eskaera eta zaindu hartzailearekiko tonua.','Aldatu hartzailea eta idatzi hasiera berria · '+c.to];
   const target=[c.opening,[c.first,c.second,bridge(c)],c.join,c.word[1],c.frame.match(/\[(.*?)\]/)[1],c.end,c.shift][i];
-  const options=[ [target,c.weak],target,[target,...shuffle(['Hala ere','Izan ere','Aitzitik','Gainera','Beraz','Adibidez'].filter(t=>t!==target)).slice(0,2)],[target,c.word[2]] ][i];
+  const options=[ [target,c.weak],target,[target,...shuffle(c.distractors).slice(0,2)],[target,c.word[2]] ][i];
   const order=i===1?shuffle([0,1,2]):[];
   if(i===1&&order.join('')==='012')order.reverse();
   const choice=(n,t)=>`<button type="button" class="ik-answer" data-answer="${n}">${esc(t)}</button>`;
   const ui=i===1?`<div class="ik-stack" id="ikOrder" aria-live="polite"></div>${order.map(j=>choice(j,target[j])).join('')}<div class="hb-row"><button type="button" id="ikUndo">Desegin</button><button class="hb-go" disabled id="ikCheck">Egiaztatu</button></div>`:
     i<4?shuffle(options.map((s,j)=>choice(j,s))).join(''):
     `<label>${manual?'Zure bertsioa':esc(c.frame.replace(/\[.*?\]/,'_____'))}${manual?`<textarea id="ikInput" lang="eu" rows="4" maxlength="850">${esc(old?.draft||'')}</textarea>`:'<input id="ikInput" autocomplete="off" spellcheck="false" maxlength="60">'}</label><button class="hb-go" id="ikCheck">${manual?'Alderatu ereduarekin':'Egiaztatu'}</button>`;
-  const extra=i===3?c.title+' · '+c.first:i===2?c.first+' '+c.second+' _____, '+c.effect:i===5?c.first+' '+c.second+' '+bridge(c):i===6?c.opening:'';
+  const extra=i===3?c.example:i===2?c.first+' '+c.second+' _____, '+c.effect:i===5?c.first+' '+c.second+' '+bridge(c):i===6?c.opening:'';
   page(c.id+'-'+i,`<div class="hb-row hb-apart">${btn('eskola:'+c.genre,'← Ibilbideak')+btn('ikwrite:'+c.id,'Idazlan osoa →')}</div>
    <div class="ik-lesson"><section>${tag('C1 · '+info[0])}<h2>${c.title}</h2><p>${c.brief}</p>
    <div class="ik-pills">${steps.map((t,j)=>nav('ikstep:'+c.id+'-'+j,(log[c.id+j]?.pass?'✓ ':j+1+' ')+t,j===i)).join('')}</div>
@@ -105,7 +105,7 @@ function HBIdazEskola({esc,btn,root,start,parse,set,openDraft,open,local,status,
    if(done)return;
    done=true;
    form.querySelectorAll('button,input,textarea').forEach(b=>b.disabled=true);
-   const answer=i===1?target.join(' '):i===4?c.frame.replace(/[\[\]]/g,''):target;
+   const answer=i===1?target.join(' '):i===3?c.example.replace(c.word[0],target):i===4?c.frame.replace(/[\[\]]/g,''):target;
    out.className='ik-result'+(ok===false?' ik-alternate':'');
    out.innerHTML=`<b>${manual?'Eredu posible bat':ok?'Ongi egina!':i===1?'Hau da proposatutako ordena':'Aztertu aldea'}</b><blockquote>${esc(answer)}</blockquote><p>${esc(reason(c,i))}</p>`;
    if(manual){

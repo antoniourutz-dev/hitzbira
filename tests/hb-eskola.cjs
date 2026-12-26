@@ -11,12 +11,17 @@ for(const [i,c] of content.cases.entries()){
  assert(Object.values(c).every(Boolean),c.id);
  assert(c.genre in content.genres && c.join in content.links,c.id);
  assert.equal(new Set(c.word).size,3);
+ assert(c.example.includes(c.word[0]),c.id);
+ assert(c.introNote.length>65,c.id);
+ assert(c.distractors.length>=2&&c.distractors.every(t=>content.links[t][0]!==content.links[c.join][0]),c.id);
+ if(c.id==='c4')assert.match([c.opening,c.frame,c.end].join(' '),/dizut.*bazenigu\].*zenuke\?.*zure/);
+ if(c.id==='c7')assert.match([c.opening,c.frame,c.end].join(' '),/agurgarriak.*dizuet.*dizkizuet.*dizuet/);
  assert.match(c.frame,/^[^\[\]]*\[[^\[\] ]+\][^\[\]]*$/);
  assert.equal(notes[i].length,2);
  assert(notes[i].every(t=>t.length>50));
 }
 for(const k of Object.keys(content.genres))assert.equal(content.cases.filter(c=>c.genre===k).length,3);
-for(const k of ['id','title','brief','opening','weak','end','shift','frame'])assert.equal(new Set(content.cases.map(c=>c[k])).size,24,k);
+for(const k of ['id','title','brief','opening','weak','example','introNote','end','shift','frame'])assert.equal(new Set(content.cases.map(c=>c[k])).size,24,k);
 assert.equal(Object.keys(models).length,4);
 for(const [id,paragraphs] of Object.entries(models)){
  assert(content.cases.find(c=>c.id===id));
