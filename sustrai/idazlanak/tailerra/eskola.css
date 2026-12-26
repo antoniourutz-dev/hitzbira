@@ -94,3 +94,13 @@ body[data-hb=workshop]:has(#ikForm,#azText) .hb-banner{display:none}
 #hbTutor :is(blockquote,article,pre){white-space:pre-wrap;background:white;border-radius:10px;padding:13px;margin:10px 0;font:inherit;overflow-wrap:anywhere}
 #hbTutor :is(input,select,label,div){min-width:0;max-width:100%}
 #hbTutor [hidden]{display:none!important}
+#hbTutor .ht-cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:8px}
+#hbTutor .ht-cases button{display:grid;justify-items:start;gap:4px;text-align:left;background:#fff;border:1px solid #b1cfc2;border-radius:12px;padding:13px;color:#143f36;margin:0}
+#hbTutor .ht-cases button:hover,#hbTutor .ht-cases button:focus-visible{background:#e2f2eb;border-color:#09624e}
+#hbTutor .ht-criteria,#htGuide:not(:empty){border-radius:14px;background:#fff;padding:16px;margin:12px 0}
+#hbTutor .ht-criteria div{border-inline-start:3px solid #3e8776;padding-inline-start:12px;margin:14px 0}
+#hbTutor .ht-criteria div p{margin:4px 0}
+#hbTutor :is(.ht-criteria,#htGuide) a{font-size:14px;color:#075b50;display:block;margin-top:12px}
+#hbTutor #htGuide blockquote{background:#eff7f1;color:#154e41}
+#hbTutor #htGuide s{display:block;color:#8b4236}
+#hbTutor #htGuide button:disabled{opacity:1;color:#41635e;background:#edf3f1}

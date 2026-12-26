@@ -87,6 +87,45 @@ export async function checkWriting(ctx,origin){
   await q('#htDrill').click();await q('#htTry').fill('saiakera');await q('#htCheck').click();
   assert((await q('#htWhy').innerText()).includes('Saiatu'));
   await q('#htAI summary').first().click();await sizes();
+  // Free practice and review must keep the original private draft intact.
+  await q('#htPractice summary').first().click();await sizes();
+  assert.equal(await q('[data-practice]').count(),4);
+  const oldURL=p.url();
+  await q('[data-practice="2"]').click();
+  assert.notEqual(p.url(),oldURL);
+  assert.equal(await q('#htLevel').inputValue(),'C2');
+  assert.equal(await q('#htKind').inputValue(),'mediation');
+  await q('#htLocal').click();assert.match(await q('#htHelp').innerText(),/irisgarritasun/);
+  await q('#htGuide summary').first().click();
+  await q('[data-locate="0"]').click();
+  assert.match(await q('#tw-body').evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd)),/egunean bertan/);
+  const original=await q('#tw-body').inputValue();
+  await q('#tw-body').fill(original.replace('Nahikoa da bidaia egunean bertan eskatzea.','Laguntza bezperan eskatu.'));
+  assert.match(await q('#htChanges').innerText(),/1 \/ 4/);
+  await p.evaluate(()=>{
+   window.testCalls=[];
+   window.SustraiCloud.user=()=>true;
+   window.SustraiCloud.client=()=>({functions:{invoke:async(n,{body})=>{
+    window.testCalls.push(body);
+    if(body.action==='status')return {data:{ready:true}};
+    if(body.action==='usage')return {data:{left:6,deep:2}};
+    return {data:{model:'test',charge:901,left:5,deep:1,answer:{strength:'Ongi',advice:'Begiratu',challenge:'Saiatu',edits:[],
+     criteria:{information:'Epeak',reformulation:'<b>Proba</b>',register:'Agurra',usage:'Aditza'}}}};
+   }}});
+  });
+  await q('#htAI summary').first().click();await q('#htPersonal').waitFor();
+  await q('#htPhase').selectOption('review');
+  await q('#htPreview').click();assert.match(await q('#htConsent').innerText(),/Terra/);
+  await q('#htMode').selectOption('economy');assert(await q('#htConsent').isHidden());
+  await q('#htPreview').click();await q('#htSend').click();
+  await q('.ht-criteria').waitFor();
+  assert.match(await q('.ht-criteria').innerText(),/<b>Proba<\/b>/);
+  const sent=await p.evaluate(()=>testCalls.at(-1));
+  assert.equal(sent.mode,'economy');assert.equal(sent.kind,'mediation');assert(!sent.key);
+  assert.equal(sent.text,await q('#tw-body').inputValue());
+  await q('#htPreview').click();await q('#htSend').click();
+  assert.equal(await p.evaluate(()=>testCalls.length),3);await sizes();
+  await p.goto(oldURL);assert.match(await q('#tw-body').inputValue(),/Arduradun agurgarriak/);
   assert.deepEqual(errors,[]);
   console.log('HB_ESKOLA_UI meaning filters, 7 C1 steps, draft analysis, simulation, split clock, expiry, copy and 4 sizes OK');
  }finally{await p.close()}

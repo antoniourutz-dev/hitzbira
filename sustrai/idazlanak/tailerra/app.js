@@ -169,7 +169,12 @@
     <a href="/#lib" target="_blank" rel="noopener">Gramatika ↗</a></aside></div>`);
    school.bind(doc,persist);
    const level=doc.ik?'C1':S.byId(doc.task)?.level||HBEsaldiak.find(c=>'bizia-'+c.lesson===doc.source)?.level||doc.sim?.split('-')[0]||params.get('tutorea');
-   HBTutor({cloud,esc,doc,level,persist});
+   HBTutor({cloud,esc,doc,level,persist,startPractice(data){
+     if(!cloud.canSaveStories()&&[doc.title,doc.body,doc.prompt,doc.notes,doc.signature].some(Boolean)){
+       status('Ezin da lana gorde. Deskargatu eta ireki ariketa fitxa berri batean.');return;
+     }
+     openDraft(data);persist();$('tw-body').focus();$('tw-body').scrollIntoView({block:'center'});
+   }});
    if(params.has('tutorea'))$('hbTutor').scrollIntoView({block:'center'});
    if(doc.source)S.aids(doc.source,$('twAids'));
    metrics();
@@ -318,7 +323,7 @@
      if(!submitted(doc))persist();
      const old=doc;
      const origin=local().find(d=>d.sent===old.id)||old;
-     openDraft({ik:origin.ik,genre:origin.genre,task:origin.task,source:origin.source,assigned:origin.assigned,focus:origin.focus,title:old.title,prompt:old.prompt,notes:old.notes||'',body:old.body,signature:old.signature,min:origin.min,base:T.words(old.body),previous:old.id,parent_id:submitted(old)?old.id:old.parent_id});
+     openDraft({practice:origin.practice,tutorLevel:origin.tutorLevel,tutorKind:origin.tutorKind,sim:origin.sim,ik:origin.ik,genre:origin.genre,task:origin.task,source:origin.source,assigned:origin.assigned,focus:origin.focus,title:old.title,prompt:old.prompt,notes:old.notes||'',body:old.body,signature:old.signature,min:origin.min,base:T.words(old.body),previous:old.id,parent_id:submitted(old)?old.id:old.parent_id});
      break;
    }
    case 'lookup':{
