@@ -79,6 +79,14 @@ export async function checkWriting(ctx,origin){
   assert.equal(await q('#azText').inputValue(),'');
   await q('#azText').fill('Txostena');await advance(-1);await p.reload();await q('.ik-copy').first().waitFor();
   assert.deepEqual(await q('.ik-copy').allTextContents(),['Laburpena','Txostena']);
+  await go('tutorea=B2');
+  await q('#tw-body').fill('Arduradun agurgarriak, idazten dizut.');
+  await q('#htLocal').click();
+  assert((await q('#htHelp').innerText()).includes('NORI'));
+  await q('#htLocate').click();
+  await q('#htDrill').click();await q('#htTry').fill('saiakera');await q('#htCheck').click();
+  assert((await q('#htWhy').innerText()).includes('Saiatu'));
+  await q('#htAI summary').first().click();await sizes();
   assert.deepEqual(errors,[]);
   console.log('HB_ESKOLA_UI meaning filters, 7 C1 steps, draft analysis, simulation, split clock, expiry, copy and 4 sizes OK');
  }finally{await p.close()}
