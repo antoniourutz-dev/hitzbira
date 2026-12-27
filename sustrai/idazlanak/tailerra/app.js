@@ -84,7 +84,7 @@
  function start(view,html){
    sim.stop();page=view;selection=null;status();
    if(teacher)definitions.teacher='Irakaslea';
-   tabs.innerHTML=Object.entries(definitions).map(([k,v])=>btn(k,v,k===view?'is-on':'')).join('');
+   tabs.innerHTML='<a href="/#ikasgela">Ikasgela →</a>'+Object.entries(definitions).map(([k,v])=>btn(k,v,k===view?'is-on':'')).join('');
    root.innerHTML=html;
    tabs.querySelector('.is-on')?.setAttribute('aria-current','page');
    document.body.dataset.tw=view;
@@ -457,6 +457,7 @@
  else if(params.has('gaiak'))catalogue(params.get('gaiak'));
  else if(params.has('praktika'))train(params.get('praktika'));
  else if(params.has('berria')||params.has('tutorea'))openDraft();
+ else if(params.has('taldeak'))roster();
  else if(params.has('irakaslea')&&teacher)panel();
  else home();
 })();

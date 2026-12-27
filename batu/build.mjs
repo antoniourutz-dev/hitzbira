@@ -18,7 +18,7 @@ const brand=(await read('batu/index.html')).match(/<a class="brand".*?<\/a>/)[0]
 let unified=0;
 for(const name of await fs.readdir('dist',{recursive:true})){
  if(!name.endsWith('.html'))continue;
- let html=updateHead(await read(join('dist',name))).replace(/(\/(?:auth|progress-kit|mi-espacio\/app)\.js)\?v=[^"]+/g,'$1?v=hb-user-2').replace(/(\/ikasi\/(?:model|plan)\.js)\?v=[^"]+/g,'$1?v=20261223-eskola');
+ let html=updateHead(await read(join('dist',name))).replace(/(\/(?:auth|progress-kit|mi-espacio\/app)\.js)\?v=[^"]+/g,'$1?v=hb-user-3').replace(/(\/ikasi\/(?:model|plan)\.js)\?v=[^"]+/g,'$1?v=20261223-eskola');
  if(name==='mi-espacio/index.html')html=html.replace('Sartu edo erregistratu','Saioa hasi').replace('Sortu kontua','Hasi saioa');
  if(name==='aditzak/index.html')html=html.replace('<head>',"<head><script>if(new URLSearchParams(location.search).has('atala'))location.replace('/batu/#lab')</script>");
  if(html.includes('class="site-header"')&&html.includes('class="site-nav"')){
@@ -33,6 +33,9 @@ console.log('HitzBira shared navigation:',unified,'interior pages');
 for(const f of await fs.readdir('batu')){
  if(/\.(html|js|css)$/.test(f))await put('batu/'+f,await read('batu/'+f));
 }
+// The guest tour uses the same pure validation and state transitions as the gateway.
+const flow=await read('supabase/functions/hb-student-session/workflow.js');
+await put('batu/ikasgela-flow.js','window.HBClassFlow=(()=>{'+flow.replaceAll('export function ','function ').replace(/export \{[^}]+\};/,'')+'return {clean,transition,studentView,day,levels}})();');
 await put('index.html',(await read('batu/index.html')).replace('<head>','<head>\n'+boot));
 await put('manifest.webmanifest',await read('brand/manifest.webmanifest'));
 await makeIcons('dist');

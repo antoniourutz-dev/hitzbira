@@ -23,7 +23,7 @@ window.HBSchool=async function(root,cloud){
  function clearURL(){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=''}
  const canLeave=()=>!dirty||confirm('Gorde gabeko aldaketak galduko dira. Irten?');
  root.hidden=false;
- root.innerHTML='<div class="hb-tools"><nav aria-label="Administrazioa">'+control('students','Ikasleak')+control('bank','Ulermen-probak')+'</nav>'+control('refresh','Eguneratu')+'</div><p id="hbNotice" role="status" aria-live="polite"></p><div id="hbClass"></div>';
+ root.innerHTML='<div class="hb-tools"><nav aria-label="Administrazioa">'+control('students','Ikasleak')+'<a href="/#ikasgela/irakaslea">Ikasgela · Planak eta zuzenketak →</a>'+control('bank','Ulermen-probak')+'</nav>'+control('refresh','Eguneratu')+'</div><p id="hbNotice" role="status" aria-live="polite"></p><div id="hbClass"></div>';
  const body=q('#hbClass');
  async function reload(tab,id){
   const n=++version;
@@ -54,7 +54,7 @@ window.HBSchool=async function(root,cloud){
    '<small>3–24 karaktere. Ez da posta elektronikorik behar.</small>'+assignment+'<div class="pair">'+password()+'</div><p>Eman sarbide-datuak ikasleari modu pribatuan. Bere kontuan alda dezake pasahitza.</p>'+submit('Sortu ikaslea')+'</form>';return;
   }
   area.innerHTML='<section class="card"><p class="eyebrow">IKASLEAREN FITXA</p><h2>'+esc(p.name)+' <small>@'+esc(p.username)+'</small></h2>'+
-   (p.active?'<form data-op="Assign">'+assignment+'<p>Esleitutako maila hurrengo sarreran aplikatuko da. Ikasleak beste maila bat ere landu dezake.</p>'+submit('Gorde esleipena')+'</form>'+
+   (p.active?'<a href="/#ikasgela/plan-'+esc(p.id)+'">Ikasketa plana esleitu →</a><form data-op="Assign">'+assignment+'<p>Esleitutako maila hurrengo sarreran aplikatuko da. Ikasleak beste maila bat ere landu dezake.</p>'+submit('Gorde esleipena')+'</form>'+
     (p.legacy?'<details><summary>Pasahitza berreskuratu</summary><form data-op="Recovery"><p>Kontu honek posta pertsonala erabiltzen du. Ikasleak esteka jasoko du pasahitz berria ezartzeko.</p>'+submit('Bidali esteka')+'</form></details>':
     '<details><summary>Pasahitza berrezarri</summary><form data-op="Reset"><p>Aurreko pasahitzak ez du balioko. Eman berria zuzenean ikasleari.</p><div class="pair">'+password()+'</div>'+submit('Aldatu pasahitza')+'</form></details>'):'<p>Kontua ez dago aktibo.</p>')+
    '</section><div id="hbReport" aria-live="polite"></div>';

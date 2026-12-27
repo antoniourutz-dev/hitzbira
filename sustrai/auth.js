@@ -262,6 +262,7 @@
      const name=document.createElement('span');name.className='sustrai-account-user';name.textContent=label;
      trigger.append(avatar,name);
      const menu=document.createElement('div');menu.id='sustrai-account-menu';menu.className='sustrai-account-menu';menu.hidden=true;
+     menu.append(menuItem('a','Ikasgela',a=>{a.href='/#ikasgela'}));
      menu.append(menuItem('a','Nire espazioa',a=>{a.href='/mi-espacio/'}));
      if(state.profile.school)menu.append(menuItem('a','Ikaslearen kontua sortu',a=>{a.href='/admin/#berria'}));
      else if(state.profile.admin)menu.append(menuItem('button','Ikaslearen kontua sortu',b=>{b.onclick=()=>{closeAccountMenu();openDialog('signup')}}));

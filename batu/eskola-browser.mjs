@@ -126,6 +126,35 @@ export async function checkWriting(ctx,origin){
   await q('#htPreview').click();await q('#htSend').click();
   assert.equal(await p.evaluate(()=>testCalls.length),3);await sizes();
   await p.goto(oldURL);assert.match(await q('#tw-body').inputValue(),/Arduradun agurgarriak/);
+  // Entire journey stays in the guest sandbox. No external accounts or mutations.
+  await p.goto(origin+'/#ikasgela/irakaslea');
+  await q('.cl-bright').click();await q('#clFeedback').waitFor();
+  await q('[name=strength]').fill('Proposamen ona.');
+  await q('[name=note]').fill('Begiratu baldintza.');
+  await q('[name=next]').fill('Osatu beste adibide bat.');
+  await q('#clFeedback .cl-btn').click();await q('.cl-feedback').waitFor();
+  await q('.cl-switch a').first().click();await q('.cl-bright').click();
+  await q('[name=gap1]').fill('banu');await q('#clText').fill('Denbora gehiago banu, zurekin entrenatuko nuke.');
+  await q('.cl-check input').check();await q('#clResponse .cl-btn').click();await q('.cl-sent').waitFor();
+  assert.equal(await q('.cl-attempt').count(),2);
+  await q('.cl-switch a').last().click();await q('.cl-bright').click();
+  await q('[name=strength]').fill('Baldintza ondo erabili duzu.');
+  await q('[name=note]').fill('Orain ondo dago.');
+  await q('[name=next]').fill('Idatzi lagunari.');
+  await q('[name=verdict]').selectOption('done');
+  await q('#clFeedback .cl-btn').click();await q('.cl-done').waitFor();
+  await q('[data-gela=reinforce]').click();await q('#clBuild').waitFor();
+  assert.match(await q('textarea[data-field=brief]').inputValue(),/Idatzi lagunari/);
+  await q('.cl-switch a').last().click();await q('a[href="#ikasgela/plan"]').click();
+  await q('#clTarget').selectOption('2');await q('#clLevel').selectOption('C2');
+  await q('#clBuild [type=submit]').click();await q('#clRows').waitFor();
+  assert.equal(await q('#clRows a').count(),9);
+  await q('.cl-switch a').first().click();await q('#clDemo').selectOption('demo2');
+  await q('#clRows a').first().waitFor();
+  assert.equal(await q('#clRows a').count(),3);
+  assert.match(await q('#clRows').innerText(),/C2/);
+  await sizes();
+  console.log('HB_CLASSROOM_UI review, correction, second delivery, approval, reinforcement and cohort OK');
   assert.deepEqual(errors,[]);
   console.log('HB_ESKOLA_UI meaning filters, 7 C1 steps, draft analysis, simulation, split clock, expiry, copy and 4 sizes OK');
  }finally{await p.close()}
