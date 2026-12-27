@@ -103,3 +103,18 @@
 .cl .cl-instruction ol{padding-left:22px}
 .cl .cl-instruction li{margin:8px 0}
 .cl .cl-instruction li::marker{font-weight:bold;color:#086759}
+.cl .cl-cohort{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #dbe3da;padding:12px 0}
+.cl .cl-cohort code{background:#e5f4ec;font:700 18px/1.3 monospace;letter-spacing:1px;padding:8px;user-select:all;border-radius:8px}
+.cl #clGroup .cl-line{align-items:flex-end}
+.cl #clGroup label{margin:0;flex:1;min-width:min(100%,230px)}
+.cl #clGroup .cl-line button{margin-bottom:7px;min-height:48px}
+.cl #clGroupMsg{color:#085549;font-weight:650}
+.cl #clFilterLevel{width:auto;max-width:100%;margin:0;font-size:15px;min-height:38px;padding:7px 10px}
+.cl .cl-jump,.cl .cl-step{margin:-8px 0 18px}
+.cl :is(#clFeedback,#clResponse){scroll-margin-top:16px}
+.cl #clTasks summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cl #clTasks summary:before{content:'＋';color:#086759}
+.cl #clTasks details[open] summary:before{content:'−'}
+.cl #clTasks summary span{flex:1}
+.cl #clTasks summary small{font-weight:550;margin:0}
+@media(min-width:781px){.cl .cl-line.cl-jump{display:none}}
