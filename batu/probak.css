@@ -29,3 +29,59 @@
  .hb-exam .hb-passage{max-height:55dvh;overflow:auto}
  #hbPaper label{gap:9px;padding:11px;font-size:16px}
 }
+.hb-trail,.hb-import{margin:18px 0 32px;padding:clamp(20px,3.8vw,42px);border:1px solid #c9ded4;border-radius:24px;background:linear-gradient(112deg,#eef8ef,#dfefe8);color:#103832}
+.hb-trail{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(18px,4vw,58px);align-items:center}
+.hb-trail h2{margin:10px 0;font:700 clamp(26px,3.5vw,44px)/1.12 var(--serif)}
+.hb-trail p,.hb-collection p,.hb-source-note p{font-size:17px;line-height:1.55;overflow-wrap:anywhere}
+.hb-route{padding:22px;border-radius:18px;background:#fffcf4;box-shadow:0 4px 12px #19453908}
+.hb-route p{font:500 20px/1.45 var(--serif);margin:12px 0}
+.hb-levels,.hb-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hb-levels a.back{margin:0 0 0 auto}
+.hb-collection{max-width:1120px;margin:26px auto 110px}
+.hb-collection .resource,.hb-filters>*,.hb-trail>*,.hb-collection .resource div,.hb-trail a{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.hb-collection label.primary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;cursor:pointer;background:#075e53;color:white;border-radius:14px;font-weight:700}
+.hb-import:focus-within label{outline:3px solid #b46530;outline-offset:3px}
+#hbFile{position:absolute;height:1px;width:1px;opacity:0}
+#hbTracks .resource div{display:grid;gap:6px}
+.hb-collection #hbFind,#hbKind,#hbPaper textarea{font:500 17px/1.4 var(--s-font-ui);padding:12px 14px;border:1px solid #96b5ab;border-radius:13px;background:white;color:#163d34}
+.hb-collection #hbFind{flex:1;min-width:min(100%,210px)}
+#hbLeft[aria-pressed=true]{color:white;background:#075e53}
+#hbPaper textarea{width:100%;margin-top:12px}
+#hbPaper textarea:disabled{color:#193c31;opacity:1}
+.hb-source-note{margin-top:14px;padding:12px 16px;border:1px solid #d5e0dc;border-radius:14px;background:white}
+.hb-source-note summary{font-weight:680;cursor:pointer}
+.hb-source-note a,.hb-source-note button,.hb-evidence{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.hb-source #track{display:block;width:100%;min-width:0;margin:16px 0}
+.hb-source #clip:not(:empty){display:block;margin:10px 0}
+.hb-exam .rail{flex-wrap:wrap}
+.hb-source-note button{margin-right:8px}
+#hbScore:not(:empty)+button{margin-top:14px}
+@media(max-width:740px){
+ .hb-trail{grid-template-columns:minmax(0,1fr);padding:18px}
+ .hb-route{padding:16px}
+ .hb-levels a.back{margin-left:0}
+ .hb-trail p,.hb-collection p,.hb-source-note p{font-size:16px}
+ .hb-levels a{min-height:42px}
+ .hb-source-note{padding:10px}
+}
+#clTrack{display:block;width:100%;margin:16px 0 6px}.cl-practice{color:#00675b;text-decoration:underline}
+.hb-home-links{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 22px}
+.hb-home-links #clBanner,.hb-home-links .hb-resume{margin:0;min-width:0}
+.hb-resume{display:flex;align-items:center;gap:14px;border:1px solid #c9ded6;border-radius:16px;padding:14px 20px;background:#eff7f3;color:#075e53}
+.hb-resume span{flex:1;min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.hb-resume small{font-size:14px;color:#405f5c}
+.hb-resume svg{flex:none}
+.hb-resume:hover{border-color:#237764;background:#e2f1e8}
+#hbCategory{display:none}
+@media(max-width:680px){
+ .hb-home-links{gap:8px;margin:8px 0 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hb-home-links #clBanner,.hb-home-links .hb-resume{align-items:flex-start;padding:12px;gap:6px;line-height:1.32;font-size:15px}
+ .hb-home-links #clBanner svg,.hb-home-links .hb-resume svg{display:none}
+ .hb-home-links #clBanner small,.hb-home-links .hb-resume small{font-size:13px}
+ #content #hbFilters{display:none}
+ #hbCategory{display:block;width:100%;margin:12px 0 18px;font:600 16px var(--s-font-ui);padding:12px;border:1px solid #96b5ab;border-radius:12px;background:white;color:#163d34}
+ #content .hb-find{margin-bottom:4px;gap:4px}
+ #content .hb-find button{font-size:14px;min-height:40px;padding:7px 10px}
+ #content #hbDeep{margin:4px 0}
+ #content #hbDeep:not(.has-query) a.back{display:none}
+}

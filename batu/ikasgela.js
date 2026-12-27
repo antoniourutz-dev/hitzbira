@@ -2,6 +2,8 @@
 // Each level offers a grammar drill, a change of audience and an independent production.
 function HBClassBank(level){
  const read=HBZubiak.find(z=>z.level===level);
+ const path=HBAhotsak.find(u=>u.level===level);
+ const listen={kind:'custom',lesson:path.audio.id,title:'Entzun eta idatzi · '+path.audio.title,brief:'Entzun pasartea eta egin ulermen-galderak. Irakurri «'+path.reading.title+'». Itzuli hona eta idatzi zure erantzuna.\n\n'+path.prompt+'\n\n'+path.reading.source,goal:path.goal};
  const end={
   A1:['Lagun bati gonbita','Gonbidatu lagun bat igandean parkera. Esan zer ordutan, non eta zer eramango duzun. Galdetu ea etorriko den.','Ordua, lekua eta galdera bat idatzi ditut.'],
   A2:['Plan aldaketa','Euria dela eta, azoka lekuz aldatu dute. Azaldu lagunari lehengo plana, aldaketa eta nola joango zareten.','Lehen eta orain bereizi ditut. Arrazoia eta beste aukera bat eman ditut.'],
@@ -16,7 +18,7 @@ function HBClassBank(level){
   items:c.recall.map(r=>({prompt:r.replace(/\[.*?\]/,'_____'),key:r.match(/\[(.+?)\]/)[1],why:c.why}))
  }));
  return [drills[0],{kind:'read',title:read.title,brief:read.source+'\n\n'+read.tasks[0].lead,goal:read.tasks[0].check},
-  {kind:'write',title:end[0],brief:end[1],goal:end[2]},...drills.slice(1)];
+  {kind:'write',title:end[0],brief:end[1],goal:end[2]},listen,...drills.slice(1)];
 }
 function HBGela({cloud,show,root,esc,I,say,go}){
  const {day,clean,transition,studentView,levels}=HBClassFlow;
@@ -414,6 +416,7 @@ function HBGela({cloud,show,root,esc,I,say,go}){
      '<p class="cl-muted">Bidaltzean irakasleak bertsio hau irakurriko du. Berriro bidaltzeko, itxaron haren erantzunari.</p><button class="cl-btn">Bidali irakasleari →</button></form>';
    }
    const late=waiting(t)&&t.due<now();
+   const recording=HBAhotsak.find(u=>u.audio.id===t.lesson)?.audio;
    const nextWork=rows.filter(v=>v.id!==t.id&&(staff?v.state==='sent':waiting(v)));
    const tab=tabs.get([cloud.user()?.id||demoStudent,userRole(staff)].join('/'));
    const next=nextWork.find(v=>v.batch===t.batch&&v.student_id===t.student_id)||
@@ -422,15 +425,22 @@ function HBGela({cloud,show,root,esc,I,say,go}){
     next?'<div class="cl-step">'+a(linkTo(next),(staff?'Hurrengoa zuzendu':'Hurrengo ataza')+' · '+esc(next.title)+' →','cl-alt')+'</div>':'';
    view.innerHTML='<div class="cl-heading"><div><small>'+esc([person,t.level,t.plan].filter(Boolean).join(' · '))+'</small><h1>'+esc(t.title)+'</h1></div>'+status(t,staff)+'</div>'+
     ((!guest&&!writing&&!review&&t.state!=='done')?'<div class="cl-line cl-step">'+button('check','Eguneratu ↻','cl-link')+'</div>':'')+
-    jump+'<div class="cl-columns"><aside class="cl-box"><small>'+esc(kinds[t.kind])+' · '+t.step+'. URRATSA</small><h2>Egitekoa</h2><div class="cl-text">'+esc(t.brief)+'</div>'+
+    jump+'<div class="cl-columns"><aside class="cl-box"><small>'+esc(kinds[t.kind])+' · '+t.step+'. URRATSA</small><h2>Egitekoa</h2>'+
+    (recording?'<audio id="clTrack" controls aria-label="Entzun pasartea" preload="metadata"></audio><small>'+esc(recording.by)+' · '+a('#proba/'+recording.id,'Entzun eta landu ↗','cl-practice')+'</small>':'')+'<div class="cl-text">'+esc(t.brief)+'</div>'+
     '<div class="cl-hint"><b>Ikasteko helburua</b><p>'+esc(t.goal)+'</p></div><p><strong>Epea · </strong>'+date(t)+' · 23:59</p>'+
     (late?'<p class="cl-alert">Epea pasatu da. Oraindik bidal daiteke.</p>':'')+
     (staff&&waiting(t)?'<details><summary>Luzatu epea</summary><form id="clExtend"><label>Data berria<input required type="date" min="'+(late?now():new Date(Date.parse(t.due)+86400000).toISOString().slice(0,10))+'" name="due"></label><button class="cl-alt">Epea gorde</button></form></details>':'')+
-    guidance()+(t.lesson?a('#esaldia/'+t.lesson,'Landu adibide batekin →'):'')+
+    guidance()+(recording?'':t.lesson?a('#esaldia/'+t.lesson,'Landu adibide batekin →'):'')+
     (t.kind==='write'?'<p><a class="cl-link" href="/idazlanak/tailerra/?tutorea='+t.level+'" target="_blank" rel="noopener">Idazketa tailerra ↗</a></p>':'')+
     (staff&&!last?t.items.map(x=>'<p>'+esc(x.prompt)+' · '+esc(x.key)+'</p>').join(''):'')+'</aside>'+
     '<div>'+ (last?'<section class="cl-box"><h2>Entregak eta iritzia</h2>'+t.attempts.map(history).reverse().join('')+'</section>':'')+
     (review?teacherForm():writing?studentForm():'<section class="cl-box"><h3>'+(staff&&waiting(t)?'Ikaslearen zain':t.state==='sent'?'Zure lana bidali da':'Lana amaituta')+'</h3><p>'+(staff&&waiting(t)?'Entregatutako bertsioak bakarrik ikus ditzakezu.':t.state==='sent'?'Irakasleak lana zuzendu ondoren, hemen agertuko da haren iritzia.':'Jarraitu ikasketa planarekin.')+'</p>'+a(dest(staff),'Itzuli ikasgelara →')+'</section>')+'</div></div>';
+   if(recording){
+    const player=q('Track'),practice=room.querySelector('.cl-practice');
+    practice.target='_blank';practice.rel='noopener';practice.onclick=()=>player.pause();
+    HBClips.mount(player,recording);
+    player.ontimeupdate=()=>{if(!player.paused&&player.currentTime>=recording.end){player.pause();player.currentTime=recording.start}};
+   }
    const check=room.querySelector('[data-gela=check]');
    if(check){
     check.onclick=()=>page(arg);

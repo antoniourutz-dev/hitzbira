@@ -8,7 +8,7 @@ export async function layoutChecks(p,origin){
   ['#koadernoak','.sk-cover'],['#ariketak','.h-band'],['#ariketak/17','.h-item'],['#irakaslea/14.34b','#yrPanel'],
   ['idazlanak/tailerra/?eskola=','.ik-grid'],['idazlanak/tailerra/?eskola=c7-1','#ikForm'],['idazlanak/tailerra/?simulazioa=C1','.ik-grid'],['#exam','.exams'],['#notes','.stat'],['#bidea','.wb-step'],['#lanak','.wb-covers'],
   ['#unitatea/aurkeztu','.wb-contrast'],['#sendotu/B1','.sr-row'],['#sendotu/aurkeztu','.sr-track'],
-  ['#testua/B1','.wb-reading'],['#idatzi/B1','#wb-text'],['#write','.hb-compose #draft'],['#talk','.hb-compose #record'],['#lab','#sys'],['#listen','.feature'],['#path','.tile'],['#city','[data-act=cityLevel]'],
+  ['#testua/B1','.wb-reading'],['#idatzi/B1','#wb-text'],['#write','.hb-compose #draft'],['#talk','.hb-compose #record'],['#lab','#sys'],['#listen','.hb-trail'],['#listen/C1','.hb-trail'],['#bilduma','.hb-import'],['#proba/ahots-b2','#hbPaper'],['#path','.tile'],['#city','[data-act=cityLevel]'],
   ...['irakurmena/','idazlanak/','ahozkoa/','idazlanak/tailerra/','gramatika/','gramatika/ibilbidea/',
    'ariketak/','baliabideak/','azterketak/','ivap/','habe/','mi-espacio/','jokoak/','jokoak/teusk/',
    'jokoak/mintzakats/','jokoak/zinok/','jokoak/gurutzegramak/','aditzak/','irakurgaia.html','admin/','admin/gurutzegramak/'].map(path=>[path,'.hb-top'])

@@ -23,7 +23,7 @@ for(const name of await fs.readdir('dist',{recursive:true})){
  if(name==='aditzak/index.html')html=html.replace('<head>',"<head><script>if(new URLSearchParams(location.search).has('atala'))location.replace('/batu/#lab')</script>");
  if(html.includes('class="site-header"')&&html.includes('class="site-nav"')){
    html=html.replace(/<a class="site-brand"[^>]*>[\s\S]*?<\/a>/,brand)
-     .replace('</head>','<link rel="stylesheet" href="/batu/shell.css?v=33">\n<link rel="stylesheet" href="/batu/pantailak.css?v=1">\n<script defer src="/batu/shell.js?v=33"></script>\n</head>')
+     .replace('</head>','<link rel="stylesheet" href="/batu/shell.css?v=34">\n<link rel="stylesheet" href="/batu/pantailak.css?v=1">\n<script defer src="/batu/shell.js?v=33"></script>\n</head>')
      .replace(/(<meta name="theme-color" content=")[^"]+/, '$1#fbfaf6');
    unified++;
  }
@@ -33,6 +33,7 @@ console.log('HitzBira shared navigation:',unified,'interior pages');
 for(const f of await fs.readdir('batu')){
  if(/\.(html|js|css)$/.test(f))await put('batu/'+f,await read('batu/'+f));
 }
+await fs.cp('batu/ahotsak','dist/batu/ahotsak',{recursive:true});
 // The guest tour uses the same pure validation and state transitions as the gateway.
 const flow=await read('supabase/functions/hb-student-session/workflow.js');
 await put('batu/ikasgela-flow.js','window.HBClassFlow=(()=>{'+flow.replaceAll('export function ','function ').replace(/export \{[^}]+\};/,'')+'return {clean,transition,studentView,day,levels}})();');
@@ -79,6 +80,7 @@ for(const file of ['index.html','batu/index.html']){
  }
 }
 console.log('HITZBIRA release',rev,'static files',files.length,'icons and entry points OK');
+execFileSync('node',['tests/hb-entzun.cjs'],{stdio:'inherit'});
 execFileSync('node',['tests/hb-user.cjs'],{stdio:'inherit'});
 execFileSync('node',['tests/hb-school.mjs'],{stdio:'inherit'});
 execFileSync('node',['tests/hb-live.cjs'],{stdio:'inherit'});

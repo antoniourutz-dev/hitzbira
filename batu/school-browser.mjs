@@ -12,6 +12,22 @@ export async function schoolChecks(p,origin){
   }
  };
  await p.click('#sustrai-auth-close');
+ await open('listen/C1','.hb-trail');await size();
+ await p.locator('.hb-trail a[href="#proba/ahots-c1"]').click();
+ await p.locator('#hbSegment:enabled').waitFor();
+ assert(await p.locator('#track').evaluate(el=>el.currentTime>=64&&el.duration>118));
+ for(let i=0;i<4;i++)await p.check('[name=q'+i+'][value="0"]');
+ await p.click('#hbSubmit button');await p.locator('#hbScore h2').waitFor();
+ assert.equal(await p.locator('.hb-evidence').count(),4);
+ await p.locator('#hbScore a[href="#proba/hari-c1"]').click();
+ await p.locator('.hb-passage').waitFor();
+ for(let i=0;i<4;i++)await p.check('[name=q'+i+'][value="1"]');
+ await p.click('#hbSubmit button');await p.locator('#hbScore a[href="#lotu/C1"]').click();
+ await p.fill('#draft','Emaitzek ez dute hori esan nahi.');await p.click('[data-act=compare]');await p.locator('#check').waitFor();
+ await open('bilduma','.hb-import');
+ await p.locator('#hbFile').setInputFiles({name:'invalid.zip',mimeType:'application/zip',buffer:Buffer.from('bad')});
+ await p.locator('#hbFileStatus').filter({hasText:'Ezin'}).waitFor();
+ console.log('HB_ENTZUN_UI audio bounds, evidence buttons, reading to writing and invalid file OK');
  await open('audio/0','#track');await size();
  await p.click('#hbSubmit button');assert.equal(await p.locator('#hbScore h2').count(),0);
  await p.check('[name=q0][value="1"]');await p.reload();await p.locator('#track').waitFor();

@@ -39,7 +39,7 @@ body[data-hb] :is(.hb-sheet,.hb-context,.hb-banner,.hb-row,.hb-work,.hb-bridge) 
 @media(max-width:1030px){
  body header.site-header.hb-top{--s-header-h:64px;gap:8px}
  .hb-top .brand{margin-right:auto}
- body header.hb-top :is(#tabs,#hbGlobalTabs){position:fixed;inset:auto 0 0;z-index:48;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--s-line);gap:0;box-sizing:border-box}
+ body header.hb-top :is(#tabs,#hbGlobalTabs){position:fixed;inset:auto 0 0;z-index:48;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) repeat(2,minmax(0,1.22fr));padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--s-line);gap:0;box-sizing:border-box}
  .hb-top :is(#tabs,#hbGlobalTabs) a{min-width:0;display:flex;flex-direction:column;gap:5px;min-height:54px;font-size:clamp(9px,2.52vw,12px);letter-spacing:-.025em}
  .hb-top :is(#tabs,#hbGlobalTabs) a svg{display:block;width:21px;height:21px}
  .hb-top :is(#tabs,#hbGlobalTabs) a[aria-current]{background:var(--s-primary-soft);border-radius:13px}

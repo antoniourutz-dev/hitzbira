@@ -225,6 +225,7 @@ function HBOrriak({g,B,D,db,root,store,show,back,esc,link,btn,I,canSave,save,tod
   for(const r of HBEsaldiak)add('#esaldia/'+r.lesson,r.level,'bizia',r.title,r.where+' · '+r.context,r.lesson,r.why,...r.lines);
   probak.texts.forEach(t=>add('#proba/'+t.id,t.level,'text',t.title,t.questions.length+' galdera · A / B / C',t.source));
   D.media.forEach(([lv,t],i)=>add('#audio/'+i,lv,'audio',t,'A / B / C · Entzun eta erantzun'));
+  HBAhotsak.forEach(({level,audio,reading})=>add('#proba/'+audio.id,level,'audio',audio.title,'Entzun eta idatzi · '+reading.title+' · '+audio.by));
   HBIrratia.forEach(t=>add('#proba/'+t.id,t.level,'audio',t.title,'Euskadi Irratia · '+t.questions.length+' galdera'));
   probak.mediations.forEach((t,i)=>add('#bitartekotza/'+i,t.level,'med',t.title,'HEO · '+(t.oral?'Ahozkoa':'Idatzizkoa')+' · '+t.lead,'EOI',t.text));
   for(const [url,t,info] of [['#berbetan','Mintzamena','Gemini Live · Elkarrizketa'],['/idazlanak/tailerra/','Idazlan Tailerra','Idazmena · Plangintza, zuzenketa eta berridazketa'],['/baliabideak/','Aditzen taulak','Aditzak · jokabidea eta adizkiak · conjugaciones'],['#lab','Hizkuntza-laborategia','Aditzak eta deklinabidea'],['#bidea','Nire ibilbidea','Akatsak, errepasoa eta maila'],['#exam','Azterketak','HABE, IVAP, EGA, HEO eta EOI']])add(url,'','lab',t,info);
