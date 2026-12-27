@@ -1,0 +1,376 @@
+'use strict';
+// Each level offers a grammar drill, a change of audience and an independent production.
+function HBClassBank(level){
+ const read=HBZubiak.find(z=>z.level===level);
+ const end={
+  A1:['Lagun bati gonbita','Gonbidatu lagun bat igandean parkera. Esan zer ordutan, non eta zer eramango duzun. Galdetu ea etorriko den.','Ordua, lekua eta galdera bat idatzi ditut.'],
+  A2:['Plan aldaketa','Euria dela eta, azoka lekuz aldatu dute. Azaldu lagunari lehengo plana, aldaketa eta nola joango zareten.','Lehen eta orain bereizi ditut. Arrazoia eta beste aukera bat eman ditut.'],
+  B1:['Ibilaldia antolatu','Idatzi elkarteari mezu bat. Kontatu aurreko ibilaldian izandako arazo bat eta proposatu bi hobekuntza hurrengorako.','Gertakaria iraganean eman dut. Hobekuntza bakoitzaren zergatia azaldu dut.'],
+  B2:['Herriko zerbitzuak','Idatzi udalari gutun formal bat zaintza zerbitzuaren ordutegia zabaltzeko. Kontatu kasu bat, azaldu ondorioa eta egin bi eskaera arrazoitu. 200 hitz inguruko praktika.','Agurra eta eskaerak formalak dira. Kausa, ondorioa eta proposamena ondo lotu ditut.'],
+  C1:['Etxebizitza eta datuak','Idatzi herriko aldizkarirako iritzi artikulua. Nola erabili behar dira etxebizitzen datuak udal erabakiak hartzeko? Eman tesia, kontrako argudio bat eta erantzuna. 300 hitz inguruko praktika.','Datua eta iritzia bereizi ditut. Aurkako ikuspegia landu dut eta amaierak tesiari erantzuten dio.'],
+  C2:['Artxiboaren etorkizuna','Ondare arloko aditu gisa, egin txosten bat udal batzordearentzat. Azaldu ahozko artxiboa zabaltzearen aukerak eta mugak. Alderatu bi bide eta proposatu ebaluazio irizpideak. 350 hitz inguruko praktika.','Termino zehatzak erabili ditut. Arriskuak, salbuespenak eta erabakiaren ondorioak bereizi ditut.']
+ }[level];
+ const drills=HBEsaldiak.filter(c=>c.level===level).map(c=>({
+  kind:'exercise',title:c.title,lesson:c.lesson,goal:'Bi hutsuneak bete ditut eta forma bera beste egoera batean erabili dut.',
+  brief:c.context+'\n\n'+c.task,
+  items:c.recall.map(r=>({prompt:r.replace(/\[.*?\]/,'_____'),key:r.match(/\[(.+?)\]/)[1],why:c.why}))
+ }));
+ return [drills[0],{kind:'read',title:read.title,brief:read.source+'\n\n'+read.tasks[0].lead,goal:read.tasks[0].check},
+  {kind:'write',title:end[0],brief:end[1],goal:end[2]},...drills.slice(1)];
+}
+function HBGela({cloud,show,root,esc,I,say,go}){
+ const {day,clean,transition,studentView,levels}=HBClassFlow;
+ const now=()=>day(new Date()),plus=n=>new Date(Date.parse(now())+n*86400000).toISOString().slice(0,10);
+ const guest=!cloud.user(),profile=cloud.profile?.()||{},teacher=!!(profile.school||profile.teacher);
+ const kinds={exercise:'Gramatika',read:'Irakurri eta moldatu',write:'Idazlana',custom:'Nire ataza'};
+ const titles={open:'Egiteko',sent:'Bidalita',revise:'Berridazteko',done:'Zuzenduta'};
+ const notices={same:'Sartu aldaketaren bat berriz bidali aurretik.',changed:'Lana aldatu egin da. Eguneratu azken bertsioa ikusteko.',invalid:'Berrikusi eremuak eta epeak.',denied:'Ez duzu sarbiderik. Egiaztatu kontua eta taldea.',offline:'Ezin izan da zerbitzariarekin konektatu. Saiatu berriro.'};
+ const ndate=d=>{
+  const [y,m,n]=day(new Date(d)).split('-');
+  return (y!==now().slice(0,4)?y+' · ':'')+['urt.','ots.','mar.','api.','mai.','eka.','uzt.','abu.','ira.','urr.','aza.','abe.'][+m-1]+' '+Number(n);
+ };
+ const when=d=>ndate(d)+' · '+new Intl.DateTimeFormat('eu-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}).format(new Date(d));
+ const a=(href,text,style='cl-link')=>'<a class="'+style+'" href="'+esc(href)+'">'+text+'</a>';
+ const button=(act,text,style='cl-btn')=>'<button type="button" class="'+style+'" data-gela="'+esc(act)+'">'+text+'</button>';
+ const opt=(id,t,selected=false)=>'<option value="'+esc(id)+'" '+(selected?'selected':'')+'>'+esc(t)+'</option>';
+ const userRole=s=>s?'irakaslea':'ikaslea';
+ const dest=(s,id='')=>'#ikasgela/'+userRole(s)+(id?'-'+id:'');
+ const waiting=t=>['revise','open'].includes(t.state);
+ const status=(t,staff)=>'<span class="cl-tag cl-'+t.state+'">'+(staff&&t.state==='sent'?'Zuzentzeko':titles[t.state])+'</span>';
+ const date=t=>'<span class="'+(waiting(t)&&t.due<=now()?'cl-alert':'')+'">'+(waiting(t)&&t.due<now()?'Epez kanpo · ':t.due===now()?'Gaur · ':'')+ndate(t.due)+'</span>';
+ const sorted=(list,staff)=>[...list].sort((a,b)=>{
+  const order=staff?['sent','revise','open','done']:['revise','open','sent','done'];
+  return order.indexOf(a.state)-order.indexOf(b.state)||a.due.localeCompare(b.due)||a.step-b.step;
+ });
+ const local=new Map(),sample=[],people=[{id:'demo1',group:null,name:'Ane',cohort:'Itsasoa',level:'B2'},{id:'demo2',group:null,name:'Iker',cohort:'Itsasoa',level:'B2'}];
+ let demoStudent='demo1',serial=0;
+ const read=k=>{try{return JSON.parse((guest?local.get(k):cloud.storage.getItem(k))||'null')}catch{return null}};
+ const save=(k,v)=>{if(guest){local.set(k,JSON.stringify(v));return true}
+  if(!cloud.canSaveStories())return false;
+  cloud.storage.setItem(k,JSON.stringify(v));return true};
+ const clear=k=>guest?local.delete(k):cloud.storage.removeItem(k);
+ function example(b,staff){
+  if(b.op==='assign'){
+   for(const p of b.targets)for(const [i,t] of b.tasks.entries()){
+    if(sample.some(r=>r.batch===b.batch&&r.step===i+1&&r.student_id===p.id))continue;
+    sample.push({...clean(t,now()),id:crypto.randomUUID(),student_id:p.id,author:'Maialen',state:'open',step:i+1,level:b.level,plan:b.plan,batch:b.batch,attempts:[],version:1});
+   }
+   demoStudent=b.targets[0].id;return {ok:true};
+  }
+  const list=sample.filter(t=>staff||t.student_id===demoStudent);
+  if(b.op==='list')return {teacher:true,people:staff?people:[],list};
+  const item=list.find(t=>t.id===b.id);if(!item)return {error:'denied'};
+  if(b.op!=='open'){
+   const patch=transition(item,b,staff);if(patch.error)return patch;
+   Object.assign(item,patch);demoStudent=item.student_id;
+  }
+  return {row:staff?item:studentView(item)};
+ }
+ if(guest){
+  example({op:'assign',targets:[people[0]],level:'B2',plan:'Aste honetan',batch:'demo',tasks:HBClassBank('B2').slice(0,3).map((t,i)=>({...t,due:plus(1+2*i)}))},true);
+  example({op:'submit',id:sample[0].id,body:'Kaixo, Maddi! Denbora gehiago badut, zurekin entrenatuko nuke. Larunbatean paseo bat emango dugu?',answers:['banu','badut'],version:1},false);
+ }
+ async function request(b,staff){
+  if(guest)return example(b,staff);
+  try{
+   const {data,error}=await cloud.student('schoolClassroom',{...b,side:staff?'teacher':'student'});
+   if(error||!data)return {error:error?.context?.status===403?'denied':'offline'};
+   return data;
+  }catch{return {error:'offline'}}
+ }
+ const feedbackKey=t=>'sustrai-gela-feedback-'+t.id;
+ const unread=t=>['revise','done'].includes(t.state)&&read(feedbackKey(t))!==t.version;
+ const banner=()=>'<a id="clBanner" href="#ikasgela">'+I('book',22)+'<span><b>'+(teacher?'Irakaslearen gela':'Ikasgela')+'</b><small>'+(guest?'Probatu ikaslearen eta irakaslearen ikuspegiak':teacher?'Planak, epeak eta zuzenketak':'Nire atazak, epeak eta zuzenketak')+'</small></span>'+I('arrow',18)+'</a>';
+ async function refresh(){
+  const target=document.getElementById('clBanner');
+  if(guest||!target||!cloud.student)return;
+  const r=await request({op:'list'},teacher);
+  if(!target.isConnected||!r.list)return;
+  const next=sorted(r.list,teacher).find(t=>teacher?t.state==='sent':waiting(t));
+  if(!teacher&&r.list.some(unread))target.querySelector('small').textContent='Irakaslearen iritzi berriak · '+r.list.filter(unread).length;
+  else if(next)target.querySelector('small').textContent=(teacher?'Zuzentzeko':titles[next.state])+' · '+next.title+' · '+ndate(next.due);
+  else if(r.list.length)target.querySelector('small').textContent=r.list.filter(t=>t.state==='done').length+' zuzenduta · '+r.list.length+' ataza';
+ }
+ async function page(arg=''){
+  const staff=arg==='irakaslea'||arg.startsWith('irakaslea-')||arg.startsWith('plan')||(!arg&&teacher);
+  const token=++serial;
+  show('<section class="cl" id="clRoom" aria-busy="true"><p role="status">Ikasgela kargatzen…</p></section>');
+  const room=document.getElementById('clRoom'),q=id=>room.querySelector('#cl'+id);
+  const active=()=>room.isConnected&&token===serial;
+  const id=arg.slice(userRole(staff).length+1);
+  const builder=arg.startsWith('plan');
+  const [data,detail]=await Promise.all([request({op:'list'},staff),id&&!builder?request({op:'open',id},staff):null]);
+  if(!active())return;
+  room.setAttribute('aria-busy','false');
+  if(!data.list||detail?.error){
+   room.innerHTML='<div class="cl-box"><h2>Ikasgela</h2><p>'+esc(notices[data.error||detail?.error]||notices.offline)+'</p>'+a('#ikasgela','Itzuli ikasgelara')+' · '+a('#home','Hasiera')+'</div>';return;
+  }
+  const rows=sorted(data.list,staff),students=data.people;
+  const label=t=>students.find(x=>x.id===t.student_id&&(!t.group_id||x.group===t.group_id))?.name||'Ikaslea';
+  const switches=data.teacher?'<div class="cl-switch">'+[false,true].map(s=>a(dest(s),s?'Irakaslea':'Ikaslea',s===staff?'cl-active':'')).join('')+'</div>':'';
+  const demo=guest?'<div class="cl-demo"><div><b>Proba gela</b> · Fikziozko datuak. Aldaketak orria berriz kargatu arte soilik gordetzen dira.</div><button class="cl-link" data-act="login">Saioa hasi →</button></div>':'';
+  const login=guest&&!staff?'<select id="clDemo" aria-label="Probako ikaslea">'+people.map(x=>opt(x.id,x.name,demoStudent===x.id)).join('')+'</select>':'';
+  room.innerHTML=demo+'<div class="cl-bar">'+a(detail||builder?dest(staff):'#home',I('back',16)+(detail||builder?'Ikasgela':'Gaur'))+'<div class="cl-line">'+login+switches+'</div></div><div id="clView"></div><p id="clMsg" role="alert" hidden></p>';
+  if(q('Demo'))q('Demo').onchange=e=>{demoStudent=e.target.value;page('ikaslea')};
+  const view=q('View'),warn=text=>{q('Msg').hidden=false;q('Msg').textContent=text;q('Msg').scrollIntoView({block:'nearest'})};
+  let busy=false;
+  async function send(b,success){
+   if(busy)return;
+   busy=true;q('Msg').hidden=true;
+   const locks=[...view.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)')];
+   locks.forEach(el=>el.disabled=true);view.setAttribute('aria-busy','true');
+   const r=await request(b,staff);busy=false;
+   if(!active())return;
+   view.setAttribute('aria-busy','false');locks.forEach(el=>el.disabled=false);
+   if(r.error){warn(notices[r.error]||notices.offline);return}
+   success(r);
+  }
+  const linkTo=t=>dest(staff,t.id);
+  function dashboard(){
+   const todo=rows.filter(t=>staff?t.state==='sent':waiting(t)),next=todo[0];
+   const pending=rows.filter(t=>staff?waiting(t):t.state==='sent'),done=rows.filter(t=>t.state==='done');
+   const fresh=staff?null:rows.find(unread);
+   const action=staff?'Zuzendu':next?.state==='revise'?'Berridatzi':'Hasi lanean';
+   const manage=guest?'':staff?data.manager?a('/admin/','Ikasleak eta taldeak ↗'):a('/idazlanak/tailerra/?irakaslea=1','Taldeak kudeatu ↗'):!cloud.internal?.()?a('/idazlanak/tailerra/?taldeak=1','Sartu talde batean ↗'):'';
+   view.innerHTML='<div class="cl-heading"><div><small>IKASGELA · '+(staff?'IRAKASLEA':'IKASLEA')+'</small><h1>'+(staff?'Nire ikasgela':'Nire atazak')+'</h1></div><div class="cl-line">'+manage+(staff?a('#ikasgela/plan','＋ Plana edo ataza','cl-btn'):'')+'</div></div>'+
+    (fresh?a(linkTo(fresh),'<span><b>Irakaslearen iritzi berria</b> · '+esc(fresh.title)+'</span><strong>Irakurri →</strong>','cl-new'):'')+
+    '<section class="cl-feature"><div><small>'+(staff?'ZUZENTZEKO':'HURRENGO URRATSA')+'</small><h2>'+esc(next?next.title:staff?'Dena egunean':pending.length?'Irakaslearen zain':'Dena eginda')+'</h2><p>'+esc(next?[(staff?label(next):next.author),next.level,kinds[next.kind],ndate(next.due)].filter(Boolean).join(' · '):staff?'Esleitu ataza bat edo prestatu aste osoko plana.':pending.length?'Zure lana bidalita dago. Hemen ikusiko duzu irakaslearen erantzuna.':'Bitartean, zure erritmoan jarrai dezakezu.')+'</p>'+
+    (next?a(linkTo(next),action+' →','cl-bright'):!staff?a('#practice','Jarraitu ikasten →','cl-bright'):'')+'</div><div class="cl-meter" style="--pct:'+Math.round(done.length/Math.max(1,rows.length)*100)+'%"><div><strong>'+done.length+' / '+rows.length+'</strong><span>zuzenduta</span></div></div></section>'+
+    '<div class="cl-bar"><h2>'+(staff?'Jarraipena':'Ikasketa plana')+'</h2>'+button('reload','Eguneratu ↻','cl-link')+'</div>'+
+    '<div class="cl-tools"><div id="clFilters" class="cl-line">'+[['all','Denak',rows],['todo',staff?'Zuzentzeko':'Egiteko',todo],['pending',staff?'Ikaslearen zain':'Bidalita',pending],['done','Zuzenduta',done]].map(([k,t,v])=>button(k,t+' · '+v.length,'cl-chip')).join('')+'</div>'+
+    (staff?'<input id="clSearch" aria-label="Bilatu" placeholder="Ikaslea, taldea edo ataza">':'')+'</div><div id="clRows"></div>';
+   let filter='all';
+   function paint(){
+    const term=q('Search')?.value.trim().toLowerCase()||'';
+    const list=({all:rows,todo,pending,done})[filter].filter(t=>[t.title,t.plan,t.level,label(t),students.find(p=>p.id===t.student_id&&(!t.group_id||t.group_id===p.group))?.cohort].join(' ').toLowerCase().includes(term));
+    for(const b of q('Filters').children)b.setAttribute('aria-pressed',String(b.dataset.gela===filter));
+    q('Rows').innerHTML=list.map(t=>a(linkTo(t),'<div class="cl-num">'+t.step+'</div><div class="cl-main"><small>'+esc([staff?label(t):t.author,t.plan,t.level].filter(Boolean).join(' · '))+'</small><b>'+esc(t.title)+'</b></div><div class="cl-info">'+(!staff&&unread(t)?'<b class="cl-alert">Berria</b>':'')+status(t,staff)+date(t)+'</div>'+I('arrow',17),'cl-row')).join('')||
+     '<div class="cl-box"><h3>'+(rows.length?'Ez dago emaitzarik':'Oraindik ez dago atazarik')+'</h3><p>'+(rows.length?'Aldatu iragazkia.':staff?'Hasi mailako plan batekin edo prestatu zure ariketa.':'Irakasleak esleitutako lanak hemen agertuko dira.')+'</p></div>';
+   }
+   q('Filters').onclick=e=>{if(e.target.dataset.gela){filter=e.target.dataset.gela;paint()}};
+   if(q('Search'))q('Search').oninput=paint;
+   room.querySelector('[data-gela=reload]').onclick=()=>page(arg);paint();
+  }
+  function planner(){
+   if(!students.length){
+    view.innerHTML='<div class="cl-box"><h2>Lehenik, gehitu ikasleak</h2><p>Ikasleak taldean daudenean esleitu ahal izango dituzu lanak.</p>'+a(data.manager?'/admin/#berria':'/idazlanak/tailerra/?irakaslea=1','Taldeak kudeatu →','cl-btn')+'</div>';return;
+   }
+   const groups=new Map();
+   students.forEach(p=>{const key=p.group||p.cohort;if(key){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}});
+   const options=[...students.map(p=>({name:[p.name,p.level,p.cohort].filter(Boolean).join(' · '),members:[p]})),
+    ...[...groups.values()].map(g=>({name:'Taldea · '+g[0].cohort+' ('+g.length+')',members:g}))];
+   const start=Math.max(0,students.findIndex(p=>p.id===arg.slice(5)));
+   const key='sustrai-gela-planner-'+(arg.slice(5)||'new');
+   const previous=read(key);
+   const target=previous?options.findIndex(x=>JSON.stringify(x.members.map(m=>[m.id,m.group]))===JSON.stringify(previous.ids)):start;
+   const selected=target>=0?target:start;
+   const suggested=i=>{const lv=options[i].members.map(m=>m.level);return lv[0]&&lv.every(l=>l===lv[0])?lv[0]:'B2'};
+   let plan=target>=0&&previous?.tasks?previous:{batch:crypto.randomUUID(),level:suggested(selected),tasks:[],plan:''};
+   const task=(x,i)=>({...x,due:plus(2*(i+1))});
+   function reset(level){
+    plan.level=level;plan.plan='Ulertu eta idatzi';plan.tasks=HBClassBank(level).slice(0,3).map(task);
+   }
+   if(!plan.tasks.length)reset(plan.level);
+   view.innerHTML='<div class="cl-heading"><div><small>IRAKASLEA · PLANGINTZA</small><h1>Plana edo ataza</h1></div></div>'+
+    '<form id="clBuild"><section class="cl-box"><h2>1. Norentzat?</h2><div class="cl-fields"><label>Ikaslea edo taldea<select id="clTarget">'+options.map((o,i)=>opt(i,o.name,i===selected)).join('')+'</select></label><label>Maila<select id="clLevel">'+levels.map(l=>opt(l,l,l===plan.level)).join('')+'</select></label></div>'+
+    '<p id="clAudience"></p><div class="cl-line">'+button('preset','Mailako plana erabili','cl-alt')+button('empty','Nire ataza sortu','cl-alt')+'</div></section>'+
+    '<section class="cl-box"><h2>2. Zer landuko dute?</h2><label>Planaren izena<input id="clName" maxlength="120" minlength="2" required></label>'+
+    '<p>Aldatu enuntziatuak, irizpideak eta epeak. Ataza bakarra ere bidal dezakezu.</p><div id="clTasks"></div><div class="cl-line"><select id="clBank" aria-label="Ariketa aukeratu"></select>'+button('add','＋ Gehitu','cl-alt')+'</div></section>'+
+    '<section class="cl-box"><h2>3. Egiaztatu eta esleitu</h2><p id="clSummary"></p><p>Epeak Madrilgo orduan amaitzen dira, egunaren amaieran. Berandu bidalitako lanetan atzerapena adieraziko da.</p><button class="cl-btn" type="submit">Esleitu plana →</button></section></form>';
+   const members=()=>options[+q('Target').value].members;
+   function summary(){
+    const m=members();
+    q('Audience').textContent=m.map(p=>p.name+(p.level?' · '+p.level:'')).join(', ')+(m.some(p=>p.level&&p.level!==plan.level)?' · Beste maila bateko materiala esleituko duzu.':'');
+    q('Summary').textContent=m.length+' ikasle · '+plan.level+' · '+plan.tasks.length+' ataza ikasle bakoitzeko · '+m.length*plan.tasks.length+' lan guztira';
+   }
+   const persist=()=>{plan.ids=members().map(p=>[p.id,p.group]);save(key,plan);summary()};
+   const blank=()=>({kind:'custom',brief:'',title:'',goal:''});
+   const textarea=(t,f,n,label,rows=3)=>'<label>'+label+'<textarea rows="'+rows+'" required data-field="'+f+'" maxlength="'+n+'">'+esc(t[f])+'</textarea></label>';
+   let edited=!!previous;
+   function paint(open=0){
+    q('Level').value=plan.level;q('Name').value=plan.plan;
+    q('Bank').innerHTML=opt('custom','Nire ataza')+opt('gap','Nire hutsune ariketa')+HBClassBank(plan.level).map((t,i)=>opt(i,kinds[t.kind]+' · '+t.title)).join('');
+    q('Tasks').innerHTML=plan.tasks.map((t,i)=>'<details data-index="'+i+'" '+(i===open?'open':'')+'><summary><span>'+ (i+1)+'. '+esc(t.title||kinds[t.kind])+'</span><small>'+esc(t.due)+'</small></summary>'+
+     '<div class="cl-fields"><label>Izenburua<input required minlength="2" maxlength="140" data-field="title" value="'+esc(t.title)+'"></label><label>Epea<input required type="date" min="'+now()+'" data-field="due" value="'+esc(t.due)+'"></label></div>'+
+     textarea(t,'brief',6000,'Enuntziatua',5)+(t.items?t.items.map((x,j)=>'<div class="cl-hint" data-item="'+j+'"><b>'+(j+1)+'. ariketa</b>'+textarea(x,'prompt',500,'Esaldia · idatzi _____ hutsunean',2)+textarea(x,'key',180,'Erantzun onartuak · bereizi / ikurrarekin',1)+textarea(x,'why',600,'Zergatia edo adibidea',2)+'</div>').join('')+'<small>Gakoa bidali ondoren erakutsiko da.</small>':'')+
+     textarea(t,'goal',600,'Ikasleak egiaztatu beharrekoa',2)+'<div class="cl-line">'+(i?button('up','↑ Aurreratu','cl-link'):'')+(plan.tasks.length>1?button('remove','Kendu','cl-link'):'')+'</div></details>').join('');
+    q('Build').querySelector('[data-gela=add]').disabled=plan.tasks.length>=12;summary();
+   }
+   function replace(custom=false){
+    if(edited&&!confirm('Prestatu duzun zirriborroa ordeztu?')){q('Level').value=plan.level;return}
+    reset(q('Level').value);
+    if(custom){plan.tasks=[task(blank(),0)];plan.plan='Nire ataza'}
+    edited=false;paint();persist();
+   }
+   q('Build').oninput=e=>{
+    const f=e.target.dataset.field,d=e.target.closest('details');
+    if(f&&d){
+     const t=plan.tasks[+d.dataset.index],item=e.target.closest('[data-item]');
+     if(item)t.items[+item.dataset.item][f]=e.target.value;
+     else t[f]=e.target.value;
+     if(f==='due')d.querySelector('summary small').textContent=e.target.value;
+     if(f==='title')d.querySelector('summary span').textContent=(+d.dataset.index+1)+'. '+e.target.value;
+    }else if(e.target===q('Name'))plan.plan=e.target.value;
+    else return;
+    edited=true;persist();
+   };
+   q('Target').onchange=()=>{
+    if(!edited)reset(suggested(+q('Target').value));
+    paint();persist();
+   };
+   q('Level').onchange=()=>{if(!edited)reset(q('Level').value);else plan.level=q('Level').value;paint();persist()};
+   q('Build').onclick=e=>{
+    const act=e.target.closest('button')?.dataset.gela;
+    if(!act)return;
+    if(act==='preset'||act==='empty')return replace(act==='empty');
+    let index=+e.target.closest('details')?.dataset.index;
+    if(act==='add'){
+     const choice=q('Bank').value;index=plan.tasks.length;
+     const extra=choice==='gap'?{kind:'exercise',title:'Hutsunea bete',brief:'Osatu esaldia eta idatzi beste adibide bat.',goal:'Beste esaldi batean ere erabili dut.',items:[{prompt:'',key:'',why:''}]}:choice==='custom'?blank():HBClassBank(plan.level)[+choice];
+     plan.tasks.push(task(extra,index));
+    }else if(act==='remove'){plan.tasks.splice(index,1);index=Math.max(0,index-1)}
+    else if(act==='up'){const [item]=plan.tasks.splice(index,1);plan.tasks.splice(--index,0,item)}
+    else return;
+    edited=true;paint(index);persist();q('Tasks').children[index].scrollIntoView({block:'nearest'});
+   };
+   q('Build').addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true);
+   q('Build').onsubmit=e=>{
+    e.preventDefault();
+    const bad=plan.tasks.findIndex(t=>!clean(t,now()));
+    if(bad>=0){q('Tasks').children[bad].open=true;return warn((bad+1)+'. ataza · '+notices.invalid)}
+    if(plan.plan.trim().length<2)return warn('Idatzi planaren izena.');
+    if(members().length>100||members().length*plan.tasks.length>500)return warn('Gehienez 100 ikasle eta 500 lan aldi berean.');
+    if(!confirm('Esleitu «'+plan.plan+'»?\n'+q('Audience').textContent+'\n'+q('Summary').textContent))return;
+    persist();
+    send({op:'assign',batch:plan.batch,level:plan.level,plan:plan.plan,tasks:plan.tasks,targets:members().map(p=>({id:p.id,group:p.group}))},r=>{
+     clear(key);say(r.repeat?'Plana lehendik esleituta dago.':'Plana esleituta.');go('ikasgela/irakaslea');
+    });
+   };
+   paint();
+  }
+  function work(t){
+   const last=t.attempts.at(-1),review=staff&&t.state==='sent',writing=!staff&&waiting(t);
+   if(!staff&&unread(t))save(feedbackKey(t),t.version);
+   const person=staff?label(t):rows.find(x=>x.id===t.id)?.author;
+   const key='sustrai-gela-'+userRole(staff)+'-'+t.id+'-'+t.attempts.length+'-'+t.state;
+   const draft=read(key)||{};
+   function history(attempt,i){
+    const f=attempt.feedback;
+    const answers=attempt.answers.map((x,j)=>'<div class="cl-hint"><b>'+esc(t.items[j].prompt)+'</b><p>'+esc(x.value)+' · '+(x.correct?'✓ Ongi':'Berrikusi → '+esc(x.key))+'</p>'+esc(x.why)+'</div>').join('');
+    return '<details class="cl-attempt" '+(attempt===last?'open':'')+'><summary>'+ (i+1)+'. bertsioa · '+when(attempt.time)+(attempt.late?' · Epez kanpo':'')+'</summary>'+
+     answers+'<div class="cl-text" '+(attempt===last?'id="clOriginal"':'')+'>'+esc(attempt.body)+'</div>'+
+     (f?'<div class="cl-feedback"><small>IRAKASLEAREN IRITZIA · '+when(f.time)+'</small><h3>'+ (f.verdict==='done'?'Lana osatuta':'Berrikusi eta bidali berriz')+'</h3><b>Ondo egina</b><p>'+esc(f.strength)+'</p>'+(f.quote?'<blockquote>'+esc(f.quote)+'</blockquote>':'')+'<b>Zuzenketa eta arrazoia</b><p>'+esc(f.note)+'</p><b>Hurrengo urratsa</b><p>'+esc(f.next)+'</p></div>':'')+'</details>';
+   }
+   function teacherForm(){
+    return '<form id="clFeedback" class="cl-box"><h2>Zuzendu eta itzuli</h2><p>Aukeratu pasarte bat ikaslearen testuan eta azaldu nola hobetu.</p>'+
+     button('quote','Hautatutako zatia aipatu','cl-alt')+'<div id="clQuote" class="cl-text"></div>'+button('drop','Kendu aipua','cl-link')+
+     '<label>Zer egin du ondo?<textarea name="strength" rows="2" required minlength="2" maxlength="900" placeholder="Aipatu adibide zehatz bat.">'+esc(draft.strength)+'</textarea></label>'+
+     '<label>Zer zuzendu eta zergatik?<textarea name="note" rows="4" required minlength="3" maxlength="2600" placeholder="Azaldu irizpidea eta eman pista bat.">'+esc(draft.note)+'</textarea></label>'+
+     '<label>Hurrengo urratsa<textarea name="next" rows="2" required minlength="3" maxlength="1000" placeholder="Zer egin behar du orain ikasleak?">'+esc(draft.next)+'</textarea></label>'+
+     '<label>Erabakia<select name="verdict">'+(t.attempts.length<30?opt('revise','Berridazteko eskatu',draft.verdict!=='done'):'')+opt('done','Ontzat eman eta amaitu',draft.verdict==='done')+'</select></label>'+
+     '<label id="clRedate">Epe berria<input type="date" name="due" min="'+now()+'" value="'+esc(draft.due>=now()?draft.due:plus(3))+'"></label><p class="cl-muted" id="clSave"></p><button class="cl-btn">Itzuli ikasleari →</button></form>';
+   }
+   function guidance(){
+    if(staff)return '';
+    const advice={
+     A1:['Esan nor zaren eta zertarako idazten duzun.','Eman datu bat esaldi bakoitzean.','Egin galdera labur bat.','Kaixo, Miren! Bihar libre zaude?'],
+     A2:['Azaldu aurreko plana.','Erabili «baina» aldaketa aurkezteko eta «horregatik» ondorioa emateko.','Proposatu beste aukera bat.','Euria ari du. Horregatik, barruan elkartuko gara.'],
+     B1:['Azaldu gertatu zena denbora markatzaile batekin.','Lotu arazoa eta arrazoia. Gehitu adibide bat.','Egin eskaera zehatz bat.','Iaz berandu iritsi ginen, bidea itxita zegoelako.'],
+     B2:['Egokitu agurra eta helburua hartzaileari.','Eman arrazoi bakoitzari adibide bat. Bereizi ondorioa eta kontrastea.','Eskatu ekintza zehatz bat eta eskertu arreta.','Ordutegia luzatu dute. Hala ere, askok ezin dute zerbitzua erabili.'],
+     C1:['Kokatu eztabaida eta argitu zure jarrera.','Landu kontrako argudioa zuzen. Bereizi besteren iritzia eta zeurea.','Itzuli hasierako auzira ondorio berri batekin.','Neurriak baditu abantailak. Horrek ez du esan nahi, ordea, arazoa konpondu denik.'],
+     C2:['Zehaztu aztergaiaren irismena eta hartzailearen beharrak.','Bereizi ebidentzia, interpretazioa eta muga. Erabili termino berak kontzeptu bererako.','Lotu gomendioa baldintza eta ebaluazio irizpide bati.','Datuok joera bat iradokitzen dute, baina ez dute kausa bakarra egiaztatzen.']
+    }[t.level];
+    const steps=t.kind==='read'?['Nori zuzentzen zaio testu berria? Zer jakin behar du?','Azpimarratu datu nagusiak eta baldintzak. Itxi iturria eta azaldu zeure hitzekin.','Egiaztatu zenbakiak eta salbuespenak jatorrizkoarekin.']:t.kind==='exercise'?['Irakurri esaldi osoa hutsunea bete aurretik.','Aldatu pertsona, denbora edo egoera. Zer aldatu behar duzu aditzean?','Idatzi beste adibide bat eta azaldu zure aukera.']:advice.slice(0,3);
+    return '<details class="cl-instruction"><summary>Nola egin? · 3 urrats</summary><ol>'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(t.kind==='write'?'<b>Adibidea</b><blockquote>'+esc(advice[3])+'</blockquote>':'')+'</details>';
+   }
+   function studentForm(){
+    const items=t.items.map((x,i)=>'<label>'+esc(x.prompt)+'<input name="gap'+i+'" value="'+esc(draft['gap'+i]??last?.answers[i]?.value)+'" required maxlength="180" autocomplete="off"></label>').join('');
+    return '<form id="clResponse" class="cl-box"><h2>'+(last?'Zure bertsio berria':'Zure erantzuna')+'</h2>'+items+
+     '<label>'+(items?'Orain, erabili ikasitakoa zeure hitzekin':'Idatzi hemen')+'<textarea id="clText" rows="'+(t.kind==='write'?13:6)+'" name="body" required lang="eu" maxlength="16000">'+esc(draft.body??last?.body)+'</textarea></label>'+
+     '<div class="cl-bar"><small id="clWords"></small><small id="clSave"></small></div>'+
+     (t.kind==='write'?'<details><summary>Tailerreko testua ekarri</summary><p>Aukeratutako zirriborroaren kopia bakarrik ekarriko da. Jatorrizkoa tailerrean geratuko da.</p><select aria-label="Zirriborroa" id="clImport"></select>'+button('import','Kopiatu','cl-alt')+'</details>':'')+
+     '<label class="cl-check"><input type="checkbox" required><span>'+esc(t.goal)+'</span></label>'+
+     '<p class="cl-muted">Bidaltzean irakasleak bertsio hau irakurriko du. Berriro bidaltzeko, itxaron haren erantzunari.</p><button class="cl-btn">Bidali irakasleari →</button></form>';
+   }
+   const late=waiting(t)&&t.due<now();
+   view.innerHTML='<div class="cl-heading"><div><small>'+esc([person,t.level,t.plan].filter(Boolean).join(' · '))+'</small><h1>'+esc(t.title)+'</h1></div>'+status(t,staff)+'</div>'+
+    '<div class="cl-columns"><aside class="cl-box"><small>'+esc(kinds[t.kind])+' · '+t.step+'. URRATSA</small><h2>Egitekoa</h2><div class="cl-text">'+esc(t.brief)+'</div>'+
+    '<div class="cl-hint"><b>Ikasteko helburua</b><p>'+esc(t.goal)+'</p></div><p><strong>Epea · </strong>'+date(t)+' · 23:59</p>'+
+    (late?'<p class="cl-alert">Epea pasatu da. Oraindik bidal daiteke.</p>':'')+
+    (staff&&waiting(t)?'<details><summary>Luzatu epea</summary><form id="clExtend"><label>Data berria<input required type="date" min="'+(late?now():new Date(Date.parse(t.due)+86400000).toISOString().slice(0,10))+'" name="due"></label><button class="cl-alt">Epea gorde</button></form></details>':'')+
+    guidance()+(t.lesson?a('#esaldia/'+t.lesson,'Landu adibide batekin →'):'')+
+    (t.kind==='write'?'<p><a class="cl-link" href="/idazlanak/tailerra/?tutorea='+t.level+'" target="_blank" rel="noopener">Idazketa tailerra ↗</a></p>':'')+
+    (staff&&!last?t.items.map(x=>'<p>'+esc(x.prompt)+' · '+esc(x.key)+'</p>').join(''):'')+'</aside>'+
+    '<div>'+ (last?'<section class="cl-box"><h2>Entregak eta iritzia</h2>'+t.attempts.map(history).reverse().join('')+'</section>':'')+
+    (review?teacherForm():writing?studentForm():'<section class="cl-box"><h3>'+(staff&&waiting(t)?'Ikaslearen zain':t.state==='sent'?'Zure lana bidali da':'Lana amaituta')+'</h3><p>'+(staff&&waiting(t)?'Entregatutako bertsioak bakarrik ikus ditzakezu.':t.state==='sent'?'Irakasleak lana zuzendu ondoren, hemen agertuko da haren iritzia.':'Jarraitu ikasketa planarekin.')+'</p>'+a(dest(staff),'Itzuli ikasgelara →')+'</section>')+'</div></div>';
+   if(staff&&t.state==='done'){
+    const box=document.createElement('section');box.className='cl-box';
+    box.innerHTML='<h3>Finkatu ikasitakoa</h3><p>Prestatu beste ataza bat azken gomendioa abiapuntu hartuta. Esleitu aurretik aldatu ahal izango duzu.</p>'+button('reinforce','Errefortzua prestatu →','cl-alt');
+    view.querySelector('.cl-columns>div').append(box);
+    box.querySelector('button').onclick=()=>{
+     const k='sustrai-gela-planner-'+t.student_id;
+     if(read(k)&&!confirm('Ikasle honentzako planaren zirriborroa ordeztu?'))return;
+     const stored=save(k,{batch:crypto.randomUUID(),ids:[[t.student_id,t.group_id||null]],level:t.level,plan:'Errefortzua',tasks:[
+      {kind:'custom',title:('Berriz saiatu · '+t.title).slice(0,140),brief:'Landu gomendio hau beste egoera batean.\n\n'+last.feedback.next,goal:'Aurreko iritzia kontuan hartu dut eta hobekuntza azaldu dut.',due:plus(3),lesson:t.lesson}
+     ]});
+     if(stored)go('ikasgela/plan-'+t.student_id);else warn('Ezin izan da zirriborroa gorde.');
+    };
+   }
+   const update=(b,after)=>send({...b,id:t.id,version:t.version},r=>{if(after)after();page(arg)});
+   if(q('Extend'))q('Extend').onsubmit=e=>{e.preventDefault();update({op:'extend',due:e.target.elements.due.value},()=>say('Epea luzatuta.'))};
+   const form=q('Response')||q('Feedback');if(!form)return;
+   if(!guest&&!cloud.canSaveStories())q('Save').textContent='Gordetze automatikoa ez dago erabilgarri.';
+   let quote=draft.quote||'';
+   const capture=()=>Object.fromEntries(new FormData(form));
+   function persist(){
+    const ok=save(key,{...capture(),quote});
+    q('Save').textContent=ok?(guest?'Proba · Saio honetan':'Zirriborro pribatua'):'Ezin izan da gorde. Kopiatu testua irten aurretik.';
+   }
+   if(review){
+    const paint=()=>{
+     q('Quote').textContent=quote;room.querySelector('[data-gela=drop]').hidden=!quote;
+     const revise=form.elements.verdict.value==='revise';
+     q('Redate').hidden=!revise;form.elements.due.required=revise;form.elements.due.disabled=!revise;
+    };
+    let fragment='';
+    const select=()=>{
+     const s=window.getSelection();
+     if(s.rangeCount&&q('Original').contains(s.anchorNode)&&q('Original').contains(s.focusNode))fragment=s.toString().trim();
+    };
+    q('Original').onpointerup=select;q('Original').onkeyup=select;
+    room.querySelector('[data-gela=quote]').onclick=()=>{
+     select();
+     if(!fragment||fragment.length>400||!last.body.includes(fragment))return warn('Hautatu gehienez 400 karaktere azken bertsioan.');
+     quote=fragment;paint();persist();
+    };
+    room.querySelector('[data-gela=drop]').onclick=()=>{quote='';paint();persist()};
+    paint();form.oninput=()=>{paint();persist()};
+    form.onsubmit=e=>{
+     e.preventDefault();const d=capture();
+     if(!confirm((d.verdict==='revise'?'Itzuli lana berridazteko?':'Amaitu zuzenketa?')+' · '+person))return;
+     update({...d,quote,op:'review'},()=>{clear(key);say('Iritzia bidalita.')});
+    };
+   }else{
+    const words=()=>{q('Words').textContent=(q('Text').value.trim().match(/\S+/g)||[]).length+' hitz'};
+    words();form.oninput=e=>{
+     if(e.target.type!=='checkbox')form.querySelector('[type=checkbox]').checked=false;
+     words();persist();
+    };
+    if(q('Import')){
+     const drafts=(cloud.studyKeys?.()||[]).filter(k=>k.startsWith('sustrai-tailerra-doc-')).map(read).filter(x=>x?.body&&!x.sent);
+     q('Import').innerHTML=drafts.length?drafts.map((d,i)=>opt(i,d.title||d.body.slice(0,32))).join(''):opt('','Ez dago zirriborrorik');
+     const take=room.querySelector('[data-gela=import]');take.disabled=!drafts.length;
+     take.onclick=()=>{const text=drafts[+q('Import').value].body;if(text.length>16000)return warn('Testua luzeegia da. Gehienez 16.000 karaktere.');
+      if(!q('Text').value||confirm('Hemen duzun testua ordeztu?')){q('Text').value=text;form.querySelector('[type=checkbox]').checked=false;words();persist()}};
+    }
+    form.onsubmit=e=>{
+     e.preventDefault();const d=capture();
+     if(!confirm('Bidali bertsio hau irakasleari?'))return;
+     update({op:'submit',body:d.body,answers:t.items.map((_,i)=>d['gap'+i])},()=>{clear(key);say('Lana bidalita.')});
+    };
+   }
+  }
+  if(builder)planner();else if(detail)work(detail.row);else dashboard();
+ }
+ return {banner,refresh,page};
+}

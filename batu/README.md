@@ -32,3 +32,7 @@ The hb-irakasle Supabase function requires JWT verification, the two 20261226 mi
 Full reviews for B2, C1 and C2 now return a qualitative observation for every writing criterion. C2 mediation uses a different set and requires the source with the prompt. Terra is the default final review. The optional Luna draft review has the same output format and uses the same daily review quota. Both versions in retry may now have up to 5,200 characters each. No automatic escalation or second paid pass. Cached input pricing is applied to usage before rounding up to microdollars.
 
 See [the evaluation](../docs/HABE_TUTOR_2026-12-26.md) for costs, limits of the sample and practice material. Run node tests/hb-tutor.cjs for offline regression tests. No real API calls are made by CI.
+
+## Ikasgela
+
+See [the classroom guide](../docs/IKASGELA.md) for role boundaries, assignment, reviews and practice. Deploy the hb_ikasgela migration before hb-student-session. The build reuses the pure workflow module for the guest tour.

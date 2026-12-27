@@ -1,3 +1,4 @@
+import {classroom} from './classroom.js';
 import {schoolAPI} from './school.js';
 /* HitzBira student account gateway. No privileged key is sent to the browser. */
 const BASE=Deno.env.get("SUPABASE_URL"), SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), ANON=Deno.env.get("SUPABASE_ANON_KEY"), ROLE="hitzbira_isolated", RELEASE="hb-1.2-e461f43";
@@ -66,7 +67,9 @@ async function student(b,req,origin){
  const manager=assignment.manager===true;
  if(assignment.reset_at&&jwtClaims((req.headers.get("authorization")||"").slice(7)).iat<Math.floor(Date.parse(assignment.reset_at)/1000))return deny();
  if(typeof b.action==="string"&&b.action.startsWith("school")){
-  const result=await school.run(b,u,manager);
+  const result=b.action==='schoolClassroom'
+   ?await classroom({admin,params},b,{id,manager,internal:true})
+   :await school.run(b,u,manager);
   return result.error==="denied"?deny():reply(result);
  }
  const profile=()=>({id,name:p.display_name,email:u.email,active:true,admin:manager,school:manager,teacher:false,
@@ -101,6 +104,14 @@ async function legacySchool(b,req,origin){
  if(!r.ok)return deny();
  const user=await r.json();
  if(user.role!=='authenticated'||!user.id||!user.email_confirmed_at||user.is_anonymous)return deny();
+ if(b.action==='schoolClassroom'){
+  const [p]=await admin('/rest/v1/sr_app_profiles?'+params({select:'active',user_id:'eq.'+user.id}));
+  if(!p?.active)return deny();
+  const role=await fetch(BASE+'/rest/v1/rpc/sr_is_teacher',{method:'POST',headers:{apikey:ANON,Authorization:token,'Content-Type':'application/json'},body:'{}'});
+  if(!role.ok)return deny();
+  const result=await classroom({admin,params},b,{id:user.id,teacher:(await role.json())===true});
+  return result.error==='denied'?deny():response(200,result,origin);
+ }
  const assignment=await school.role(user.id);
  if(!assignment.legacy)return b.action==='schoolPlacement'?response(200,{},origin):deny();
  const [profile]=await admin('/rest/v1/sr_app_profiles?'+params({select:'active',user_id:'eq.'+user.id}));
