@@ -65,6 +65,8 @@ assert(!existsSync('dist/laborategia/app.js')&&!existsSync('dist/laborategia/sty
 assert(!(await read('dist/batu/app.js')).includes('/laborategia/'));
 const worker=await read('batu/worker.txt');
 const runtimeFiles=(await fs.readdir('dist',{recursive:true})).filter(p=>!p.startsWith('admin/')&&/\.(?:html|css|js|json|webmanifest|ico|svg|png|woff2?|webp|b64)$/.test(p)&&p!=='sw.js');
+// Only the two public recordings are part of the application cache.
+runtimeFiles.push('batu/ahotsak/1.mp3','batu/ahotsak/2.mp3');
 const files=[...new Set(runtimeFiles.flatMap(p=>p.endsWith('index.html')?['/'+p,'/'+p.slice(0,-10)]:['/'+p]))].sort();
 await put('sw.js',worker.replace('__FILES__',JSON.stringify(files)).replace('__VERSION__',rev));
 for(const file of JSON.parse(await read('dist/manifest.webmanifest')).icons){

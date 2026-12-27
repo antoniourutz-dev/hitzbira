@@ -15,7 +15,7 @@ function HBProbak({D,root,db,store,cloud,canSave,parse,esc,lines,back,link,btn,r
    questions:[['Zeren mende dago maiatzean hastea?','Auzo elkartea desegitearen','Oinezkoen ibilbidea prest egotearen','Beste autobus bat erostearen',1,'«Baldin eta» egiturak bete beharreko baldintza ezartzen du.'],['Zer neurtu nahi du elkarteak?','Bidaia osoan ematen den denbora','Gidarien atsedenaldiak','Autobusaren batez besteko abiadura soilik',0,'Geltokirainoko tarteak ibilgailuan irabazitako denbora jan dezake.'],['Zer erabaki dute behin betiko?','Bi geltokiak kentzea','Aldaketa abuztuan egitea','Oraindik ez dute azken erabakia hartu',2,'Probaren ondoren hartuko litzateke erabakia. Ez nahasi proposamena eta erabakia.']]}
  ].map((t,i)=>({...t,id:'read'+i,kind:'reading',questions:t.questions.map(([prompt,a,b,c,answer,why])=>({prompt,options:[a,b,c],answer,why}))}));
  texts.push(...HBZubiak,...HBIrakurgaiak,...HBAhotsak.map(x=>x.reading));
- const collection=HBPrivateAudio({show,root,esc,link,back,run,go,cloud});
+ const collection=HBPrivateAudio({show,root,esc,link,back,run,go,cloud,say});
  const current=(lv)=>HBAhotsak.find(x=>x.level===lv)||HBAhotsak[0];
  function nextTask(level){
   const u=current(level),audio='#proba/'+u.audio.id,reading='#proba/'+u.reading.id;
@@ -84,7 +84,7 @@ function HBProbak({D,root,db,store,cloud,canSave,parse,esc,lines,back,link,btn,r
   const draft='sustrai-proba-draft-'+t.id,progress=t.local?t.session.get('draft-'+t.id):parse(store.getItem(draft),{});
   const free=t.local&&qs[0].answer===-1;
   const answers=progress?.rev===(t.revision||'local1')&&progress.answers?.length===qs.length?progress.answers:Array(qs.length).fill(null);
-  const extra=t.by?'<details class="hb-source-note"><summary>Jatorria eta lizentzia</summary><p>'+link(t.credit,esc(t.by),'back')+' · '+esc(t.range)+' · MP3 mono, 24 kHz. Pasartea eta laburpena egokituta. '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0','back')+'</p></details>':t.credit?'<p>'+link(t.credit,'Euskadi Irratia · EITB','back')+' · '+(t.end?'00:00 – '+Math.floor(t.end/60)+':'+String(Math.floor(t.end%60)).padStart(2,'0'):'Saio osoa')+'</p>':t.strategy?'<details><summary>Irakurtzeko estrategia</summary><p>'+esc(t.strategy)+'</p></details>':'';
+  const extra=t.by?'<details class="hb-source-note"><summary>Jatorria eta lizentzia</summary><p>'+link(t.credit,esc(t.by),'back')+' · '+esc(t.range)+' · MP3 mono, 24 kHz. Pasartea eta laburpena egokituta. '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0','back')+'</p></details>':t.local?'':t.credit?'<p>'+link(t.credit,'Euskadi Irratia · EITB','back')+' · '+(t.end?'00:00 – '+Math.floor(t.end/60)+':'+String(Math.floor(t.end%60)).padStart(2,'0'):'Saio osoa')+'</p>':t.strategy?'<details><summary>Irakurtzeko estrategia</summary><p>'+esc(t.strategy)+'</p></details>':'';
   const fmt=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
   const control=audio?'<audio id="track" aria-label="Entzungaia" controls preload="metadata"'+(t.by?'':' src="'+esc(t.source)+'"')+'></audio><div class="rail">'+(t.by?'<button type="button" class="soft tiny" id="hbSegment">Pasartea · '+fmt(t.start)+' – '+fmt(t.end)+'</button>':'')+btn('rewind','−10 s','soft tiny')+btn('speed','0,8×','soft tiny')+btn('speed','1×','soft tiny','1')+btn('bookmark','Markatu','soft tiny')+btn('frommark','Errepikatu','soft tiny')+'</div><small id="clip" role="status"></small>':'<div class="hb-passage" tabindex="0">'+lines(t.source)+'</div>';
   show(back(origin,title)+'<div class="hb-exam"><section class="paper hb-source">'+uiTitle(t.title,t.level+' · '+title)+'<p>'+(audio&&t.strategy?esc(t.strategy):audio?'Irakurri galderak. Entzun behin ideia nagusia ulertzeko eta bigarrenez xehetasunak egiaztatzeko.':'Irakurri pasartea eta bilatu aukera bakoitza frogatzeko aztarnak.')+'</p>'+control+extra+
@@ -180,7 +180,7 @@ function HBProbak({D,root,db,store,cloud,canSave,parse,esc,lines,back,link,btn,r
     result.querySelector('button').onclick=()=>jump(Math.max(0,answers.findIndex((a,i)=>a!==key[i].answer)));
     result.focus();result.scrollIntoView({block:'center'});
     if(t.local){
-     t.session.delete('draft-'+t.id);t.session.set('done-'+t.id,free?'Eredua ikusita':right+'/'+total);return;
+     t.session.delete('draft-'+t.id);t.session.set('done-'+t.id,free?'Eredua ikusita':right+'/'+total);t.remember();return;
     }
     if(t.follow){
      const ref=document.createElement('details');ref.className='hb-source-note';

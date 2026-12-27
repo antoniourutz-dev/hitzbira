@@ -85,3 +85,10 @@
  #content #hbDeep{margin:4px 0}
  #content #hbDeep:not(.has-query) a.back{display:none}
 }
+.hb-remember{display:flex;align-items:center;gap:12px;line-height:1.45;cursor:pointer;margin:12px 0 20px;font-size:15px;color:#24534c}
+.hb-remember input{width:20px;height:20px;flex-shrink:0;accent-color:#00675b}
+@media(max-width:540px){
+ #content .hb-levels{display:grid;grid-template-columns:1.45fr repeat(6,minmax(0,1fr));gap:4px}
+ #content .hb-levels a{padding:9px 0;justify-content:center;letter-spacing:-.3px;min-height:44px}
+ #content .hb-levels a.back{grid-column:1/-1;justify-self:start}
+}

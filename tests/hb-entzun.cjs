@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const {HBAhotsak,HBReadCollection}=Function(['entzunbidea','bilduma'].map(n=>fs.readFileSync('batu/'+n+'.js','utf8')).join('\n')+';return {HBAhotsak,HBReadCollection}')();
+const {HBAhotsak,HBReadCollection,HBCompletion}=Function(['entzunbidea','bilduma'].map(n=>fs.readFileSync('batu/'+n+'.js','utf8')).join('\n')+';return {HBAhotsak,HBReadCollection,HBCompletion}')();
 const levels=['A1','A2','B1','B2','C1','C2'];
 assert.deepEqual(HBAhotsak.map(x=>x.level),levels);
 const ids=new Set();
@@ -29,7 +29,14 @@ const pack=(id='demo',filename='demo.mp3',answer=1)=>new Blob([entry('hitzbira.j
 ]}))),entry(filename,Buffer.from('local test'))]);
 (async()=>{
  const [local]=await HBReadCollection(pack());assert.equal(local.file.size,10);
- assert.equal(local.questions[0].answer,1);
+ assert.equal(local.questions[0].answer,1);assert(local.search.includes('hasiera'));
+ const items=new Map(),storage={getItem:k=>items.get(k),setItem:(k,v)=>items.set(k,v),removeItem:k=>items.delete(k)};
+ const a=await HBCompletion([local],'a',storage),b=await HBCompletion([local],'b',storage);
+ const session=new Map([['done-demo','1/1'],['draft-demo','Private']]);
+ a.save(session);assert.equal(items.size,0);
+ a.save(session,true);assert.equal(a.read(),'1');assert.equal(b.read(),null);
+ assert.deepEqual([...items.values()],['1']);assert.match([...items.keys()][0],/^hb-listened-1-[a-f0-9]{64}$/);
+ a.forget();a.save(session);assert.equal(items.size,0);
  for(const bad of [pack().slice(0,20),pack().slice(0,-1),pack('../demo'),pack('demo','../bad.mp3'),pack('demo','demo.mp3',8)])await assert.rejects(()=>HBReadCollection(bad));
  console.log('HB_ENTZUN',count,'public questions, six classroom routes, evidence bounds and local ZIP checks OK');
 })().catch(err=>{console.error(err);process.exit(1)});
