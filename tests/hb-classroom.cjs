@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const dir='../supabase/functions/hb-student-session/';
-const code=['esaldiak','zubiak','ikasgela'].map(f=>fs.readFileSync('batu/'+f+'.js','utf8')).join('\n');
+const code=['esaldiak','zubiak','entzunbidea','ikasgela'].map(f=>fs.readFileSync('batu/'+f+'.js','utf8')).join('\n');
 const bank=Function(code+';return HBClassBank;')();
 (async()=>{
  const {classroom}=await import(dir+'classroom.js');
@@ -10,7 +10,7 @@ const bank=Function(code+';return HBClassBank;')();
  assert.equal(day(new Date('2027-01-02T23:15:00Z')),'2027-01-03');
  assert.equal(day(new Date('2027-07-02T22:15:00Z')),'2027-07-03');
  for(const level of levels){
-  const blocks=bank(level);assert.equal(blocks.length,26);
+  const blocks=bank(level);assert.equal(blocks.length,27);
   for(const t of blocks)assert(clean({...t,due:'2099-12-26'},'2026-12-26'),t.title);
  }
  const rows=[],tables={hb_classwork:rows,hb_school_roster:[{user_id:staff.id,manager:true},{user_id:other.id,legacy:true}],hb_registered_accounts:[{user_id:p.id,enabled:true,username:'Ane'}],sr_groups:[{id:group,name:'B2',teacher_id:teacher.id,archived:false}],sr_group_members:[{user_id:p.id,group_id:group}],sr_app_profiles:[p,other,staff,teacher].map((a,i)=>({display_name:'profile'+i,user_id:a.id,active:true}))};
@@ -69,5 +69,5 @@ const bank=Function(code+';return HBClassBank;')();
  tables.sr_groups[0].archived=true;
  assert.equal((await api(p,{op:'list'})).list.length,3);
  assert.equal((await teach({op:'open',id:rows.at(-1).id},teacher)).error,'denied');
- console.log('HB_CLASSROOM 6 levels, 156 activities, targeted plans, ownership, deadlines, drafts, conflicts, revision, archive OK');
+ console.log('HB_CLASSROOM 6 levels, 162 activities, targeted plans, ownership, deadlines, drafts, conflicts, revision, archive OK');
 })().catch(err=>{console.error(err);process.exit(1)});

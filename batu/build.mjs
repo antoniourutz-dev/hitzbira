@@ -23,7 +23,7 @@ for(const name of await fs.readdir('dist',{recursive:true})){
  if(name==='aditzak/index.html')html=html.replace('<head>',"<head><script>if(new URLSearchParams(location.search).has('atala'))location.replace('/batu/#lab')</script>");
  if(html.includes('class="site-header"')&&html.includes('class="site-nav"')){
    html=html.replace(/<a class="site-brand"[^>]*>[\s\S]*?<\/a>/,brand)
-     .replace('</head>','<link rel="stylesheet" href="/batu/shell.css?v=33">\n<link rel="stylesheet" href="/batu/pantailak.css?v=1">\n<script defer src="/batu/shell.js?v=33"></script>\n</head>')
+     .replace('</head>','<link rel="stylesheet" href="/batu/shell.css?v=34">\n<link rel="stylesheet" href="/batu/pantailak.css?v=1">\n<script defer src="/batu/shell.js?v=33"></script>\n</head>')
      .replace(/(<meta name="theme-color" content=")[^"]+/, '$1#fbfaf6');
    unified++;
  }
@@ -33,6 +33,7 @@ console.log('HitzBira shared navigation:',unified,'interior pages');
 for(const f of await fs.readdir('batu')){
  if(/\.(html|js|css)$/.test(f))await put('batu/'+f,await read('batu/'+f));
 }
+await fs.cp('batu/ahotsak','dist/batu/ahotsak',{recursive:true});
 // The guest tour uses the same pure validation and state transitions as the gateway.
 const flow=await read('supabase/functions/hb-student-session/workflow.js');
 await put('batu/ikasgela-flow.js','window.HBClassFlow=(()=>{'+flow.replaceAll('export function ','function ').replace(/export \{[^}]+\};/,'')+'return {clean,transition,studentView,day,levels}})();');
@@ -64,6 +65,8 @@ assert(!existsSync('dist/laborategia/app.js')&&!existsSync('dist/laborategia/sty
 assert(!(await read('dist/batu/app.js')).includes('/laborategia/'));
 const worker=await read('batu/worker.txt');
 const runtimeFiles=(await fs.readdir('dist',{recursive:true})).filter(p=>!p.startsWith('admin/')&&/\.(?:html|css|js|json|webmanifest|ico|svg|png|woff2?|webp|b64)$/.test(p)&&p!=='sw.js');
+// Only the two public recordings are part of the application cache.
+runtimeFiles.push('batu/ahotsak/1.mp3','batu/ahotsak/2.mp3');
 const files=[...new Set(runtimeFiles.flatMap(p=>p.endsWith('index.html')?['/'+p,'/'+p.slice(0,-10)]:['/'+p]))].sort();
 await put('sw.js',worker.replace('__FILES__',JSON.stringify(files)).replace('__VERSION__',rev));
 for(const file of JSON.parse(await read('dist/manifest.webmanifest')).icons){
@@ -79,6 +82,7 @@ for(const file of ['index.html','batu/index.html']){
  }
 }
 console.log('HITZBIRA release',rev,'static files',files.length,'icons and entry points OK');
+execFileSync('node',['tests/hb-entzun.cjs'],{stdio:'inherit'});
 execFileSync('node',['tests/hb-user.cjs'],{stdio:'inherit'});
 execFileSync('node',['tests/hb-school.mjs'],{stdio:'inherit'});
 execFileSync('node',['tests/hb-live.cjs'],{stdio:'inherit'});

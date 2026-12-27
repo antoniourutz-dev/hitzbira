@@ -10,7 +10,7 @@ const temp=await fs.mkdtemp(join(tmpdir(),'batu-test-'));
 execFileSync('npm',['install','--prefix',temp,'--ignore-scripts','--no-fund','--no-audit','--silent','@sparticuz/chromium@133.0.0','playwright-core@1.50.1'],{timeout:100000,stdio:'inherit'});
 const mod=createRequire(join(temp,'check.cjs'));
 const {chromium}=mod('playwright-core'),bin=mod('@sparticuz/chromium');
-const mime={'.png':'image/png','.ico':'image/x-icon','.webmanifest':'application/manifest+json','.html':'text/html;charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff'};
+const mime={'.mp3':'audio/mpeg','.png':'image/png','.ico':'image/x-icon','.webmanifest':'application/manifest+json','.html':'text/html;charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff'};
 const server=createServer(async (req,res)=>{
  const rel=new URL(req.url,'http://localhost').pathname;
  const path=join(resolve('dist'),rel.endsWith('/')?rel+'index.html':rel);
@@ -61,7 +61,7 @@ try{
    await p.setViewportSize({width:w,height:w===1440?950:844});
    await at('home','.hero');await p.evaluate(()=>document.fonts.ready);await sized();
    console.log('BATU_SCREEN',w,await p.locator('.hero').boundingBox());
-   for(const [h,s] of [['lib','.g-open'],['sakon','.sk-card'],['koadernoak','.sk-cover'],['ariketak','.h-band'],['ariketak/17','.h-item'],['irakaslea/14.34b','#yrPanel article'],['koadernoak/18','.sk-line'],['fitxa/sakon-6.3.8.2','.sk-view'],['bizi/nori','#mStage'],['atal','.m-index'],['atal/4.11','.m-list'],['fitxa/argi-4.11.3','#mReg'],['erronka/EGA','.m-focus'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.feature'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
+   for(const [h,s] of [['lib','.g-open'],['sakon','.sk-card'],['koadernoak','.sk-cover'],['ariketak','.h-band'],['ariketak/17','.h-item'],['irakaslea/14.34b','#yrPanel article'],['koadernoak/18','.sk-line'],['fitxa/sakon-6.3.8.2','.sk-view'],['bizi/nori','#mStage'],['atal','.m-index'],['atal/4.11','.m-list'],['fitxa/argi-4.11.3','#mReg'],['erronka/EGA','.m-focus'],['fitxa/kontzesioa-c1','.g-drill'],['practice','.resource'],['city','[data-act=cityLevel]'],['lab','#sys'],['listen','.hb-trail'],['exam','.exams'],['notes','.stat'],['path','.tile']]){await at(h,s);await sized()}
  }
  await p.setViewportSize({width:390,height:844});
  await at('home','.hero');
