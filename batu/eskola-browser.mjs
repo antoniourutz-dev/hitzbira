@@ -137,7 +137,9 @@ export async function checkWriting(ctx,origin){
   await q('[name=gap1]').fill('banu');await q('#clText').fill('Denbora gehiago banu, zurekin entrenatuko nuke.');
   await q('.cl-check input').check();await q('#clResponse .cl-btn').click();await q('.cl-sent').waitFor();
   assert.equal(await q('.cl-attempt').count(),2);
+  assert.match(await q('.cl-step').innerText(),/Hurrengo ataza/);
   await q('.cl-switch a').last().click();await q('.cl-bright').click();
+  assert.match(await q('#clFeedback .cl-hint').innerText(),/Osatu beste adibide bat/);
   await q('[name=strength]').fill('Baldintza ondo erabili duzu.');
   await q('[name=note]').fill('Orain ondo dago.');
   await q('[name=next]').fill('Idatzi lagunari.');
@@ -146,13 +148,34 @@ export async function checkWriting(ctx,origin){
   await q('[data-gela=reinforce]').click();await q('#clBuild').waitFor();
   assert.match(await q('textarea[data-field=brief]').inputValue(),/Idatzi lagunari/);
   await q('.cl-switch a').last().click();await q('a[href="#ikasgela/plan"]').click();
-  await q('#clTarget').selectOption('2');await q('#clLevel').selectOption('C2');
+  await q('#clTarget').selectOption('2');
+  for(const [level,title] of Object.entries({A1:'Lagun bati gonbita',A2:'Plan aldaketa',B1:'Ibilaldia antolatu',B2:'Herriko zerbitzuak',C1:'Etxebizitza eta datuak',C2:'Artxiboaren etorkizuna'})){
+   await q('#clLevel').selectOption(level);
+   assert.equal(await q('#clTasks details').count(),3);
+   assert.equal(await q('#clTasks [data-field=title]').last().inputValue(),title);
+   assert.match(await q('#clSummary').innerText(),/6 lan/);
+  }
+  await sizes();
   await q('#clBuild [type=submit]').click();await q('#clRows').waitFor();
   assert.equal(await q('#clRows a').count(),9);
+  await q('#clFilterLevel').selectOption('C2');
+  assert.equal(await q('#clRows a').count(),6);
+  assert.equal(await q('.cl-meter strong').innerText(),'0 / 6');
+  await q('#clSearch').fill('Iker');
+  assert.equal(await q('#clFilters [data-gela=all]').innerText(),'Denak · 3');
+  await q('#clRows a').first().click();
+  await q('.cl-bar a[href="#ikasgela/irakaslea"]').first().click();
+  assert.equal(await q('#clFilterLevel').inputValue(),'C2');
+  assert.equal(await q('#clRows a').count(),3);
   await q('.cl-switch a').first().click();await q('#clDemo').selectOption('demo2');
   await q('#clRows a').first().waitFor();
   assert.equal(await q('#clRows a').count(),3);
   assert.match(await q('#clRows').innerText(),/C2/);
+  await q('#clRows a').first().click();await q('#clText').fill('Nire lehen zirriborroa');
+  await q('.cl-bar a[href="#ikasgela/ikaslea"]').first().click();
+  assert.match(await q('.cl-bright').innerText(),/Jarraitu/);
+  await q('.cl-bright').click();
+  assert.equal(await q('#clText').inputValue(),'Nire lehen zirriborroa');
   await sizes();
   console.log('HB_CLASSROOM_UI review, correction, second delivery, approval, reinforcement and cohort OK');
   assert.deepEqual(errors,[]);

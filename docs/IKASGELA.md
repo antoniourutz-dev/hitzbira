@@ -17,11 +17,11 @@ Los exámenes, la práctica oral, el tutor de IA y el itinerario personal siguen
 
 ## Para el profesor
 
-1. Abre [Irakaslea](https://hitzbira.vercel.app/#ikasgela/irakaslea). El responsable del centro usa las cuentas y cohortes de Kudeaketa. Un profesor del taller usa sus grupos activos. Para crear uno, abre el panel del taller y facilita el código a los alumnos.
-2. En **Plana edo ataza**, selecciona una persona o un grupo. Si hay un nivel común registrado, se propone ese nivel. Si no consta o hay niveles distintos se usa B2 como punto de partida editable. La selección no cambia el nivel del perfil.
+1. Abre [Irakaslea](https://hitzbira.vercel.app/#ikasgela/irakaslea). El responsable del centro usa las cuentas y cohortes de Kudeaketa. Un profesor del taller usa sus grupos activos. Para crear uno, entra en **Nire taldeak**, pulsa **Sortu taldea** y facilita el código en privado. Cuando se hayan unido los alumnos, abre el plan para ver la lista actualizada.
+2. En **Plana edo ataza**, selecciona una persona o un grupo. Si hay un nivel común registrado, se propone ese nivel. Si falta el nivel de un alumno, se consulta su último plan en ese grupo. Si falta información o hay varios niveles, elige el nivel antes de continuar. La selección no cambia el nivel del perfil.
 3. **Mailako plana erabili** prepara tres pasos con fechas iniciales a dos, cuatro y seis días. Incluye práctica gramatical, reformulación para otro lector y producción propia. Hay 24 ejercicios de gramática, una tarea de lectura y una redacción por nivel. **Nire ataza sortu** permite empezar con una consigna propia. El selector inferior añade tareas, incluidos ejercicios de huecos con soluciones alternativas y una explicación.
 4. Adapta el criterio de cada paso y revisa destinatarios y fechas antes de pulsar **Esleitu plana**. Cada alumno recibe una copia individual. La composición del grupo se toma al asignar. El límite por operación es de 12 pasos, 100 alumnos y 500 tareas en total.
-5. En **Zuzentzeko** abre la entrega y selecciona un fragmento, si procede. Describe un acierto concreto, qué cambiar y por qué, y qué debe intentar después. Para pedir una nueva versión elige **Berridazteko eskatu** con un plazo. Para terminar elige **Ontzat eman eta amaitu**. La devolución se publica al confirmar.
+5. Filtra por nivel, nombre, grupo o tarea. La vista conserva los filtros al volver de una entrega. En **Zuzentzeko** abre la entrega y selecciona un fragmento, si procede. Describe un acierto concreto, qué cambiar y por qué, y qué debe intentar después. Para pedir una nueva versión elige **Berridazteko eskatu** con un plazo. Para terminar elige **Ontzat eman eta amaitu**. La devolución se publica al confirmar.
 6. **Errefortzua prestatu** convierte la recomendación de una tarea finalizada en un borrador de actividad para ese alumno. Revísalo antes de asignarlo.
 
 Ejemplo de devolución de B2
@@ -32,10 +32,10 @@ Ejemplo de devolución de B2
 
 ## Para el alumno
 
-Entra en [Ikaslea](https://hitzbira.vercel.app/#ikasgela/ikaslea). Si tu profesor te dio un código del taller, pulsa **Sartu talde batean**. Las cuentas del centro reciben las tareas de su profesor directamente.
+Entra en [Ikaslea](https://hitzbira.vercel.app/#ikasgela/ikaslea). Si tu profesor te dio un código del taller, pulsa **Sartu talde batean** e introduce el código sin salir del aula. Las cuentas del centro reciben las tareas de su profesor directamente.
 
 - **Egiteko** muestra el trabajo pendiente. Lee el objetivo, abre **Nola egin?** y prueba el ejemplo. Responde y comprueba el criterio antes de enviar.
-- **Bidali irakasleari** entrega la versión que has revisado. Los ejercicios cerrados muestran las alternativas y la explicación al entregar. El profesor revisa la producción propia.
+- **Bidali irakasleari** entrega la versión que has revisado. Los ejercicios cerrados muestran las alternativas y la explicación al entregar. El profesor revisa la producción propia. **Hurrengo ataza** abre la siguiente actividad sin pasar por la lista.
 - **Bidalita** significa que el profesor puede leerla. El último día se admite hasta las 23:59, hora de Madrid. Más tarde queda marcada como entrega tardía. El profesor puede ampliar un plazo abierto.
 - **Berridazteko** abre una copia editable junto a los comentarios. Los intentos anteriores se conservan. Modifica tu respuesta y entrégala de nuevo.
 - **Zuzenduta** conserva la devolución final. Las novedades aparecen dentro de HitzBira al volver a abrir el aula o pulsar **Eguneratu**.
@@ -44,4 +44,4 @@ Entra en [Ikaslea](https://hitzbira.vercel.app/#ikasgela/ikaslea). Si tu profeso
 
 El servidor determina la identidad, el rol, el grupo y la propiedad de cada entrega. El navegador no tiene acceso directo a la tabla de aula. Los comentarios en preparación y el trabajo sin enviar usan el almacenamiento privado de la cuenta. Las tareas se asignan por lotes y las entregas y correcciones comprueban la versión antes de guardar. La demostración usa las mismas reglas de transición, sin hacer peticiones de aula.
 
-Pruebas reproducibles con datos ficticios mediante node tests/hb-classroom.cjs, node tests/hb-school.mjs y las comprobaciones del navegador en batu/eskola-browser.mjs. El recorrido cubre planificación, entrega, devolución, nueva versión, aprobación, refuerzo y asignación a grupo. No se asignaron ejercicios a alumnos reales como prueba.
+Pruebas reproducibles con datos ficticios mediante node tests/hb-classroom.cjs, node tests/hb-school.mjs y las comprobaciones del navegador en batu/eskola-browser.mjs. El recorrido cubre planificación, entrega, devolución, nueva versión, aprobación, refuerzo y asignación a grupo. También se ha probado el circuito con dos cuentas de prueba autenticadas, un docente y un alumno, en grupos aislados. Se emplearon textos ficticios sin asignar tareas a usuarios existentes.

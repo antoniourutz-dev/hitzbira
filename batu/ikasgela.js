@@ -43,7 +43,10 @@ function HBGela({cloud,show,root,esc,I,say,go}){
   return order.indexOf(a.state)-order.indexOf(b.state)||a.due.localeCompare(b.due)||a.step-b.step;
  });
  const local=new Map(),sample=[],people=[{id:'demo1',group:null,name:'Ane',cohort:'Itsasoa',level:'B2'},{id:'demo2',group:null,name:'Iker',cohort:'Itsasoa',level:'B2'}];
- let demoStudent='demo1',serial=0;
+ const tabs=new Map();
+ let demoStudent='demo1',serial=0,summaryCache,observer;
+ const remember=(staff,data)=>{if(!guest&&data.list)summaryCache={staff,data,at:Date.now(),uid:cloud.user()?.id}};
+ const recent=staff=>!guest&&summaryCache?.staff===staff&&summaryCache.uid===cloud.user()?.id&&Date.now()-summaryCache.at<60000?summaryCache.data:null;
  const read=k=>{try{return JSON.parse((guest?local.get(k):cloud.storage.getItem(k))||'null')}catch{return null}};
  const save=(k,v)=>{if(guest){local.set(k,JSON.stringify(v));return true}
   if(!cloud.canSaveStories())return false;
@@ -86,12 +89,14 @@ function HBGela({cloud,show,root,esc,I,say,go}){
   if(guest||!target||!cloud.student)return;
   const r=await request({op:'list'},teacher);
   if(!target.isConnected||!r.list)return;
+  remember(teacher,r);
   const next=sorted(r.list,teacher).find(t=>teacher?t.state==='sent':waiting(t));
   if(!teacher&&r.list.some(unread))target.querySelector('small').textContent='Irakaslearen iritzi berriak · '+r.list.filter(unread).length;
   else if(next)target.querySelector('small').textContent=(teacher?'Zuzentzeko':titles[next.state])+' · '+next.title+' · '+ndate(next.due);
   else if(r.list.length)target.querySelector('small').textContent=r.list.filter(t=>t.state==='done').length+' zuzenduta · '+r.list.length+' ataza';
  }
- async function page(arg=''){
+ async function page(arg='',saved=null){
+  observer?.abort();observer=new AbortController();
   const staff=arg==='irakaslea'||arg.startsWith('irakaslea-')||arg.startsWith('plan')||(!arg&&teacher);
   const token=++serial;
   show('<section class="cl" id="clRoom" aria-busy="true"><p role="status">Ikasgela kargatzen…</p></section>');
@@ -99,12 +104,16 @@ function HBGela({cloud,show,root,esc,I,say,go}){
   const active=()=>room.isConnected&&token===serial;
   const id=arg.slice(userRole(staff).length+1);
   const builder=arg.startsWith('plan');
-  const [data,detail]=await Promise.all([request({op:'list'},staff),id&&!builder?request({op:'open',id},staff):null]);
+  // A fresh, owner-checked detail is always required. The summary is only navigation metadata.
+  const reuse=id&&!builder?recent(staff):null;
+  const [data,detail]=saved?[saved.data,saved.detail]:await Promise.all([
+   reuse||request({op:'list'},staff),id&&!builder?request({op:'open',id},staff):null]);
   if(!active())return;
   room.setAttribute('aria-busy','false');
   if(!data.list||detail?.error){
    room.innerHTML='<div class="cl-box"><h2>Ikasgela</h2><p>'+esc(notices[data.error||detail?.error]||notices.offline)+'</p>'+a('#ikasgela','Itzuli ikasgelara')+' · '+a('#home','Hasiera')+'</div>';return;
   }
+  if(!reuse&&!saved)remember(staff,data);
   const rows=sorted(data.list,staff),students=data.people;
   const label=t=>students.find(x=>x.id===t.student_id&&(!t.group_id||x.group===t.group_id))?.name||'Ikaslea';
   const switches=data.teacher?'<div class="cl-switch">'+[false,true].map(s=>a(dest(s),s?'Irakaslea':'Ikaslea',s===staff?'cl-active':'')).join('')+'</div>':'';
@@ -119,41 +128,141 @@ function HBGela({cloud,show,root,esc,I,say,go}){
    busy=true;q('Msg').hidden=true;
    const locks=[...view.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled)')];
    locks.forEach(el=>el.disabled=true);view.setAttribute('aria-busy','true');
+   const sendButton=view.querySelector('form button:not([type=button])');
+   const original=sendButton?.textContent;
+   if(sendButton)sendButton.textContent='Gordetzen…';
    const r=await request(b,staff);busy=false;
+   if(sendButton)sendButton.textContent=original;
    if(!active())return;
    view.setAttribute('aria-busy','false');locks.forEach(el=>el.disabled=false);
-   if(r.error){warn(notices[r.error]||notices.offline);return}
+   if(r.error){
+    warn(notices[r.error]||notices.offline);
+    if(r.error==='changed'){
+     const retry=document.createElement('button');retry.type='button';retry.className='cl-alt';retry.textContent='Eguneratu';
+     retry.onclick=()=>page(arg);q('Msg').append(' ',retry);
+    }
+    return;
+   }
    success(r);
   }
   const linkTo=t=>dest(staff,t.id);
+  async function groupPanel(){
+   const panel=q('Group'),db=cloud.client();
+   if(panel.childElementCount)return;
+   const message=(s)=>{const el=q('GroupMsg');if(el)el.textContent=s};
+   if(!staff){
+    panel.innerHTML='<h2>Sartu talde batean</h2><p>Idatzi irakaslearen kodea. Taldeko irakasleak zure izena, helbide elektronikoa, ikasketa jarduera eta entregatutako lanak ikusi ahal izango ditu. Zirriborroak pribatuak dira.</p>'+
+      '<form class="cl-line" id="clJoin"><label>Taldearen kodea<input required name="code" maxlength="20" autocomplete="off" autocapitalize="characters"></label><button class="cl-btn">Sartu taldean</button></form><p id="clGroupMsg" role="status"></p>'+
+      '<div id="clJoined"></div>'+a('/idazlanak/tailerra/?taldeak=1','Nire taldeak kudeatu ↗');
+    const joined=async()=>{
+     const {data:groups,error}=await db.rpc('sr_my_groups');
+     if(active()&&!error&&Array.isArray(groups))q('Joined').innerHTML=groups.map(g=>'<div class="cl-cohort"><strong>'+esc(g.name)+'</strong><span>'+esc(g.teacher)+'</span></div>').join('');
+    };
+    joined().catch(()=>message(notices.offline));
+    q('Join').onsubmit=async e=>{
+     e.preventDefault();const form=e.currentTarget,submit=form.querySelector('button');
+     const code=form.elements.code.value.trim();if(!code)return;
+     submit.disabled=true;message('Kodea egiaztatzen…');
+     try{
+      const {data:g,error}=await db.rpc('sr_join_group',{p_code:code});
+      if(!active())return;
+      if(error||!g)return message('Egiaztatu kodea irakaslearekin.');
+      form.reset();message('Taldean zaude · '+g.name+'. Eguneratu atazak irakasleak plana esleitzean.');joined().catch(()=>{});
+     }catch{message(notices.offline)}finally{submit.disabled=false}
+    };
+    return;
+   }
+   panel.innerHTML='<h2>Nire taldeak</h2><p>Sortu taldea eta eman kodea ikasleei modu pribatuan. Ikasleak sartu ondoren, eguneratu zerrenda plana esleitu aurretik.</p><div id="clOwned"></div>'+
+    '<form class="cl-line" id="clCreate"><label>Talde berriaren izena<input name="group" placeholder="B2 · Asteazkena" minlength="2" maxlength="80" required></label><button class="cl-btn">Sortu taldea</button></form><p id="clGroupMsg" role="status"></p>'+
+    a('/idazlanak/tailerra/?irakaslea=1','Idazlanen panela ↗');
+   async function load(){
+    const {data:g,error}=await db.from('sr_groups').select('id,name,join_code').eq('teacher_id',cloud.user().id).eq('archived',false);
+    if(!active())return;
+    if(error)return message(notices.offline);
+    q('Owned').innerHTML=g.map((v,i)=>'<div class="cl-cohort"><strong>'+esc(v.name)+'</strong><span>'+students.filter(p=>p.group===v.id).length+' ikasle</span><code>'+esc(v.join_code)+'</code>'+button('copy'+i,'Kodea kopiatu','cl-alt')+'</div>').join('');
+    g.forEach((v,i)=>{q('Owned').querySelector('[data-gela=copy'+i+']').onclick=async()=>{
+     try{await navigator.clipboard.writeText(v.join_code);message('Kodea kopiatuta.')}catch{message('Hautatu eta kopiatu kodea.')}
+    }});
+   }
+   q('Create').onsubmit=async e=>{
+    e.preventDefault();const form=e.currentTarget,submit=form.querySelector('button'),name=form.elements.group.value.trim();
+    if(name.length<2)return message('Idatzi taldearen izena.');
+    submit.disabled=true;message('Taldea sortzen…');
+    try{
+     const {error}=await db.from('sr_groups').insert({name});
+     if(!active())return;
+     if(error)return message('Ezin izan da taldea sortu. Egiaztatu izena.');
+     form.reset();await load();message('Taldea sortuta. Partekatu kodea zure ikasleekin.');
+    }catch{message(notices.offline)}finally{submit.disabled=false}
+   };
+   await load().catch(()=>message(notices.offline));
+  }
   function dashboard(){
-   const todo=rows.filter(t=>staff?t.state==='sent':waiting(t)),next=todo[0];
-   const pending=rows.filter(t=>staff?waiting(t):t.state==='sent'),done=rows.filter(t=>t.state==='done');
-   const fresh=staff?null:rows.find(unread);
-   const action=staff?'Zuzendu':next?.state==='revise'?'Berridatzi':'Hasi lanean';
-   const manage=guest?'':staff?data.manager?a('/admin/','Ikasleak eta taldeak ↗'):a('/idazlanak/tailerra/?irakaslea=1','Taldeak kudeatu ↗'):!cloud.internal?.()?a('/idazlanak/tailerra/?taldeak=1','Sartu talde batean ↗'):'';
-   view.innerHTML='<div class="cl-heading"><div><small>IKASGELA · '+(staff?'IRAKASLEA':'IKASLEA')+'</small><h1>'+(staff?'Nire ikasgela':'Nire atazak')+'</h1></div><div class="cl-line">'+manage+(staff?a('#ikasgela/plan','＋ Plana edo ataza','cl-btn'):'')+'</div></div>'+
+   const hasDraft=t=>t.state==='open'&&!!read('sustrai-gela-ikaslea-'+t.id+'-0-open')?.body;
+   const tabId=[cloud.user()?.id||demoStudent,userRole(staff)].join('/');
+   const lastTab=tabs.get(tabId)||{};
+   function overview(pool){
+    const todo=pool.filter(t=>staff?t.state==='sent':waiting(t)),next=todo[0];
+    const pending=pool.filter(t=>staff?waiting(t):t.state==='sent'),done=pool.filter(t=>t.state==='done');
+    const fresh=staff?null:pool.find(unread);
+    const action=staff?'Zuzendu':next?.state==='revise'?'Berridatzi':next&&hasDraft(next)?'Jarraitu':'Hasi lanean';
+    q('Overview').innerHTML=pool.length||!rows.length?
     (fresh?a(linkTo(fresh),'<span><b>Irakaslearen iritzi berria</b> · '+esc(fresh.title)+'</span><strong>Irakurri →</strong>','cl-new'):'')+
-    '<section class="cl-feature"><div><small>'+(staff?'ZUZENTZEKO':'HURRENGO URRATSA')+'</small><h2>'+esc(next?next.title:staff?'Dena egunean':pending.length?'Irakaslearen zain':'Dena eginda')+'</h2><p>'+esc(next?[(staff?label(next):next.author),next.level,kinds[next.kind],ndate(next.due)].filter(Boolean).join(' · '):staff?'Esleitu ataza bat edo prestatu aste osoko plana.':pending.length?'Zure lana bidalita dago. Hemen ikusiko duzu irakaslearen erantzuna.':'Bitartean, zure erritmoan jarrai dezakezu.')+'</p>'+
-    (next?a(linkTo(next),action+' →','cl-bright'):!staff?a('#practice','Jarraitu ikasten →','cl-bright'):'')+'</div><div class="cl-meter" style="--pct:'+Math.round(done.length/Math.max(1,rows.length)*100)+'%"><div><strong>'+done.length+' / '+rows.length+'</strong><span>zuzenduta</span></div></div></section>'+
+    '<section class="cl-feature"><div><small>'+(staff?'ZUZENTZEKO':'HURRENGO URRATSA')+'</small><h2>'+esc(next?next.title:staff?!students.length?'Gonbidatu ikasleak':'Dena egunean':!rows.length?'Ongi etorri':pending.length?'Irakaslearen zain':'Dena eginda')+'</h2><p>'+esc(next?[(staff?label(next):next.author),next.level,kinds[next.kind],ndate(next.due)].filter(Boolean).join(' · '):staff?!students.length?'Gehitu ikasleak lehen plana esleitzeko.':'Esleitu ataza bat edo prestatu aste osoko plana.':!rows.length?inline?'Sartu irakaslearen kodearekin. Zure atazak hemen agertuko dira.':'Irakasleak plana esleitzean, hemen ikusiko duzu.':pending.length?'Zure lana bidalita dago. Hemen ikusiko duzu irakaslearen erantzuna.':'Bitartean, zure erritmoan jarrai dezakezu.')+'</p>'+
+    (next?a(linkTo(next),action+' →','cl-bright'):!staff?a('#practice','Jarraitu ikasten →','cl-bright'):'')+'</div><div class="cl-meter" style="--pct:'+Math.round(done.length/Math.max(1,pool.length)*100)+'%"><div><strong>'+done.length+' / '+pool.length+'</strong><span>zuzenduta</span></div></div></section>':'';
+    return {all:pool,todo,pending,done};
+   }
+   const inline=!guest&&!(data.manager&&staff)&&!cloud.internal?.()&&!!cloud.client?.();
+   const manage=guest?'':data.manager&&staff?a('/admin/','Ikasleak eta taldeak ↗'):inline?button('group',staff?'Nire taldeak':'Sartu talde batean','cl-link'):'';
+   view.innerHTML='<div class="cl-heading"><div><small>IKASGELA · '+(staff?'IRAKASLEA':'IKASLEA')+'</small><h1>'+(staff?'Nire ikasgela':'Nire atazak')+'</h1></div><div class="cl-line">'+manage+(staff?a('#ikasgela/plan','＋ Plana edo ataza','cl-btn'):'')+'</div></div>'+
+    (inline?'<section class="cl-box" id="clGroup" hidden></section>':'')+
+    '<div id="clOverview"></div>'+
     '<div class="cl-bar"><h2>'+(staff?'Jarraipena':'Ikasketa plana')+'</h2>'+button('reload','Eguneratu ↻','cl-link')+'</div>'+
-    '<div class="cl-tools"><div id="clFilters" class="cl-line">'+[['all','Denak',rows],['todo',staff?'Zuzentzeko':'Egiteko',todo],['pending',staff?'Ikaslearen zain':'Bidalita',pending],['done','Zuzenduta',done]].map(([k,t,v])=>button(k,t+' · '+v.length,'cl-chip')).join('')+'</div>'+
+    '<div class="cl-tools"><div id="clFilters" class="cl-line">'+[['all','Denak'],['todo',staff?'Zuzentzeko':'Egiteko'],['pending',staff?'Ikaslearen zain':'Bidalita'],['done','Zuzenduta']].map(([k,t])=>button(k,t,'cl-chip')).join('')+'</div>'+
+    (new Set(rows.map(t=>t.level)).size>1?'<select aria-label="Iragazi mailaren arabera" id="clFilterLevel">'+opt('','Maila guztiak')+levels.filter(l=>rows.some(t=>t.level===l)).map(l=>opt(l,l)).join('')+'</select>':'')+
     (staff?'<input id="clSearch" aria-label="Bilatu" placeholder="Ikaslea, taldea edo ataza">':'')+'</div><div id="clRows"></div>';
-   let filter='all';
+   if(inline){
+    const toggle=room.querySelector('[data-gela=group]');
+    toggle.setAttribute('aria-controls','clGroup');toggle.setAttribute('aria-expanded','false');
+    toggle.onclick=()=>{q('Group').hidden=!q('Group').hidden;toggle.setAttribute('aria-expanded',String(!q('Group').hidden));if(!q('Group').hidden)groupPanel()};
+    if(!rows.length&&(!staff||!students.length))toggle.click();
+   }
+   let filter=lastTab.filter||'all';
+   if(q('FilterLevel')&&rows.some(t=>t.level===lastTab.level))q('FilterLevel').value=lastTab.level;
+   if(q('Search'))q('Search').value=lastTab.term||'';
+   for(const b of q('Filters').children)b.dataset.label=b.textContent;
    function paint(){
     const term=q('Search')?.value.trim().toLowerCase()||'';
-    const list=({all:rows,todo,pending,done})[filter].filter(t=>[t.title,t.plan,t.level,label(t),students.find(p=>p.id===t.student_id&&(!t.group_id||t.group_id===p.group))?.cohort].join(' ').toLowerCase().includes(term));
-    for(const b of q('Filters').children)b.setAttribute('aria-pressed',String(b.dataset.gela===filter));
-    q('Rows').innerHTML=list.map(t=>a(linkTo(t),'<div class="cl-num">'+t.step+'</div><div class="cl-main"><small>'+esc([staff?label(t):t.author,t.plan,t.level].filter(Boolean).join(' · '))+'</small><b>'+esc(t.title)+'</b></div><div class="cl-info">'+(!staff&&unread(t)?'<b class="cl-alert">Berria</b>':'')+status(t,staff)+date(t)+'</div>'+I('arrow',17),'cl-row')).join('')||
+    const lv=q('FilterLevel')?.value;
+    tabs.set(tabId,{filter,level:lv,term:q('Search')?.value});
+    const pool=rows.filter(t=>!lv||lv===t.level).filter(t=>!term||[t.title,t.plan,t.level,label(t),students.find(p=>p.id===t.student_id&&(!t.group_id||t.group_id===p.group))?.cohort].join(' ').toLowerCase().includes(term));
+    const buckets=overview(pool),list=buckets[filter];
+    for(const b of q('Filters').children){
+     b.setAttribute('aria-pressed',String(b.dataset.gela===filter));
+     b.textContent=b.dataset.label+' · '+buckets[b.dataset.gela].length;
+    }
+    q('Rows').innerHTML=list.map(t=>a(linkTo(t),'<div class="cl-num">'+t.step+'</div><div class="cl-main"><small>'+esc([staff?label(t):t.author,t.plan,t.level].filter(Boolean).join(' · '))+'</small><b>'+esc(t.title)+'</b></div><div class="cl-info">'+(!staff&&unread(t)?'<b class="cl-alert">Berria</b>':!staff&&hasDraft(t)?'<b>Jarraitu</b>':'')+status(t,staff)+date(t)+'</div>'+I('arrow',17),'cl-row')).join('')||
      '<div class="cl-box"><h3>'+(rows.length?'Ez dago emaitzarik':'Oraindik ez dago atazarik')+'</h3><p>'+(rows.length?'Aldatu iragazkia.':staff?'Hasi mailako plan batekin edo prestatu zure ariketa.':'Irakasleak esleitutako lanak hemen agertuko dira.')+'</p></div>';
    }
    q('Filters').onclick=e=>{if(e.target.dataset.gela){filter=e.target.dataset.gela;paint()}};
    if(q('Search'))q('Search').oninput=paint;
+   if(q('FilterLevel'))q('FilterLevel').onchange=paint;
    room.querySelector('[data-gela=reload]').onclick=()=>page(arg);paint();
+   // Update on return from the other tab without wiping a search, a code or a form.
+   if(!guest){
+    const started=Date.now();
+    document.addEventListener('visibilitychange',async()=>{
+     if(!active()||document.hidden||Date.now()-started<3500||q('Search')?.value||q('FilterLevel')?.value||q('Group')?.hidden===false||filter!=='all')return;
+     const incoming=await request({op:'list'},staff);
+     if(active()&&incoming.list&&!q('Search')?.value&&!q('FilterLevel')?.value&&q('Group')?.hidden!==false&&filter==='all'&&JSON.stringify(data)!==JSON.stringify(incoming)){
+      remember(staff,incoming);page(arg,{data:incoming,detail:null});
+     }
+    },{signal:observer.signal});
+   }
   }
   function planner(){
    if(!students.length){
-    view.innerHTML='<div class="cl-box"><h2>Lehenik, gehitu ikasleak</h2><p>Ikasleak taldean daudenean esleitu ahal izango dituzu lanak.</p>'+a(data.manager?'/admin/#berria':'/idazlanak/tailerra/?irakaslea=1','Taldeak kudeatu →','cl-btn')+'</div>';return;
+    view.innerHTML='<div class="cl-box"><h2>Lehenik, gehitu ikasleak</h2><p>Ikasleak taldean daudenean esleitu ahal izango dituzu lanak.</p>'+a(data.manager?'/admin/#berria':'#ikasgela/irakaslea','Taldeak kudeatu →','cl-btn')+'</div>';return;
    }
    const groups=new Map();
    students.forEach(p=>{const key=p.group||p.cohort;if(key){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}});
@@ -164,15 +273,17 @@ function HBGela({cloud,show,root,esc,I,say,go}){
    const previous=read(key);
    const target=previous?options.findIndex(x=>JSON.stringify(x.members.map(m=>[m.id,m.group]))===JSON.stringify(previous.ids)):start;
    const selected=target>=0?target:start;
-   const suggested=i=>{const lv=options[i].members.map(m=>m.level);return lv[0]&&lv.every(l=>l===lv[0])?lv[0]:'B2'};
+   const recommended=m=>m.level||rows.filter(t=>t.student_id===m.id&&(!m.group||m.group===t.group_id))
+    .sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))[0]?.level||'';
+   const suggested=i=>{const lv=options[i].members.map(recommended);return lv[0]&&lv.every(l=>l===lv[0])?lv[0]:''};
    let plan=target>=0&&previous?.tasks?previous:{batch:crypto.randomUUID(),level:suggested(selected),tasks:[],plan:''};
    const task=(x,i)=>({...x,due:plus(2*(i+1))});
    function reset(level){
-    plan.level=level;plan.plan='Ulertu eta idatzi';plan.tasks=HBClassBank(level).slice(0,3).map(task);
+    plan.level=level;plan.plan='Ulertu eta idatzi';plan.tasks=level?HBClassBank(level).slice(0,3).map(task):[];
    }
    if(!plan.tasks.length)reset(plan.level);
    view.innerHTML='<div class="cl-heading"><div><small>IRAKASLEA · PLANGINTZA</small><h1>Plana edo ataza</h1></div></div>'+
-    '<form id="clBuild"><section class="cl-box"><h2>1. Norentzat?</h2><div class="cl-fields"><label>Ikaslea edo taldea<select id="clTarget">'+options.map((o,i)=>opt(i,o.name,i===selected)).join('')+'</select></label><label>Maila<select id="clLevel">'+levels.map(l=>opt(l,l,l===plan.level)).join('')+'</select></label></div>'+
+    '<form id="clBuild"><section class="cl-box"><h2>1. Norentzat?</h2><div class="cl-fields"><label>Ikaslea edo taldea<select id="clTarget">'+options.map((o,i)=>opt(i,o.name,i===selected)).join('')+'</select></label><label>Maila<select id="clLevel" required><option disabled value="">Aukeratu maila</option>'+levels.map(l=>opt(l,l,l===plan.level)).join('')+'</select></label></div>'+
     '<p id="clAudience"></p><div class="cl-line">'+button('preset','Mailako plana erabili','cl-alt')+button('empty','Nire ataza sortu','cl-alt')+'</div></section>'+
     '<section class="cl-box"><h2>2. Zer landuko dute?</h2><label>Planaren izena<input id="clName" maxlength="120" minlength="2" required></label>'+
     '<p>Aldatu enuntziatuak, irizpideak eta epeak. Ataza bakarra ere bidal dezakezu.</p><div id="clTasks"></div><div class="cl-line"><select id="clBank" aria-label="Ariketa aukeratu"></select>'+button('add','＋ Gehitu','cl-alt')+'</div></section>'+
@@ -180,15 +291,20 @@ function HBGela({cloud,show,root,esc,I,say,go}){
    const members=()=>options[+q('Target').value].members;
    function summary(){
     const m=members();
-    q('Audience').textContent=m.map(p=>p.name+(p.level?' · '+p.level:'')).join(', ')+(m.some(p=>p.level&&p.level!==plan.level)?' · Beste maila bateko materiala esleituko duzu.':'');
+    if(!plan.level){q('Audience').textContent='Aukeratu maila ikasleari edo taldeari egokitutako plana ikusteko.';return}
+    const source=m.every(p=>p.level===plan.level)?'Esleitutako maila':suggested(+q('Target').value)===plan.level?'Azken plana':'Aukeratutako maila';
+    q('Audience').textContent=source+' · '+plan.level+' · '+m.map(p=>p.name).join(', ')+(m.some(p=>p.level&&p.level!==plan.level)?' · Beste maila bateko materiala esleituko duzu.':'');
     q('Summary').textContent=m.length+' ikasle · '+plan.level+' · '+plan.tasks.length+' ataza ikasle bakoitzeko · '+m.length*plan.tasks.length+' lan guztira';
    }
-   const persist=()=>{plan.ids=members().map(p=>[p.id,p.group]);save(key,plan);summary()};
+   const persist=()=>{plan.edited=edited;plan.ids=members().map(p=>[p.id,p.group]);save(key,plan);summary()};
    const blank=()=>({kind:'custom',brief:'',title:'',goal:''});
    const textarea=(t,f,n,label,rows=3)=>'<label>'+label+'<textarea rows="'+rows+'" required data-field="'+f+'" maxlength="'+n+'">'+esc(t[f])+'</textarea></label>';
-   let edited=!!previous;
-   function paint(open=0){
+   let edited=!!previous?.edited||(!!previous?.tasks?.length&&previous.edited===undefined);
+   function paint(open=-1){
+    for(const box of q('Build').querySelectorAll('section:not(:first-child), #clAudience + div'))box.hidden=!plan.level;
+    q('Name').required=!!plan.level;
     q('Level').value=plan.level;q('Name').value=plan.plan;
+    if(!plan.level){q('Tasks').replaceChildren();summary();return}
     q('Bank').innerHTML=opt('custom','Nire ataza')+opt('gap','Nire hutsune ariketa')+HBClassBank(plan.level).map((t,i)=>opt(i,kinds[t.kind]+' · '+t.title)).join('');
     q('Tasks').innerHTML=plan.tasks.map((t,i)=>'<details data-index="'+i+'" '+(i===open?'open':'')+'><summary><span>'+ (i+1)+'. '+esc(t.title||kinds[t.kind])+'</span><small>'+esc(t.due)+'</small></summary>'+
      '<div class="cl-fields"><label>Izenburua<input required minlength="2" maxlength="140" data-field="title" value="'+esc(t.title)+'"></label><label>Epea<input required type="date" min="'+now()+'" data-field="due" value="'+esc(t.due)+'"></label></div>'+
@@ -200,7 +316,7 @@ function HBGela({cloud,show,root,esc,I,say,go}){
     if(edited&&!confirm('Prestatu duzun zirriborroa ordeztu?')){q('Level').value=plan.level;return}
     reset(q('Level').value);
     if(custom){plan.tasks=[task(blank(),0)];plan.plan='Nire ataza'}
-    edited=false;paint();persist();
+    edited=false;paint(custom?0:-1);persist();
    }
    q('Build').oninput=e=>{
     const f=e.target.dataset.field,d=e.target.closest('details');
@@ -218,7 +334,11 @@ function HBGela({cloud,show,root,esc,I,say,go}){
     if(!edited)reset(suggested(+q('Target').value));
     paint();persist();
    };
-   q('Level').onchange=()=>{if(!edited)reset(q('Level').value);else plan.level=q('Level').value;paint();persist()};
+   q('Level').onchange=()=>{
+    if(q('Level').value===plan.level)return;
+    if(edited&&plan.tasks.length&&plan.tasks.every(t=>t.kind==='custom')){plan.level=q('Level').value;paint(0);persist();return}
+    replace();
+   };
    q('Build').onclick=e=>{
     const act=e.target.closest('button')?.dataset.gela;
     if(!act)return;
@@ -240,13 +360,14 @@ function HBGela({cloud,show,root,esc,I,say,go}){
     if(bad>=0){q('Tasks').children[bad].open=true;return warn((bad+1)+'. ataza · '+notices.invalid)}
     if(plan.plan.trim().length<2)return warn('Idatzi planaren izena.');
     if(members().length>100||members().length*plan.tasks.length>500)return warn('Gehienez 100 ikasle eta 500 lan aldi berean.');
+    if(!plan.level||!plan.tasks.length)return warn('Aukeratu maila eta ataza bat.');
     if(!confirm('Esleitu «'+plan.plan+'»?\n'+q('Audience').textContent+'\n'+q('Summary').textContent))return;
     persist();
     send({op:'assign',batch:plan.batch,level:plan.level,plan:plan.plan,tasks:plan.tasks,targets:members().map(p=>({id:p.id,group:p.group}))},r=>{
-     clear(key);say(r.repeat?'Plana lehendik esleituta dago.':'Plana esleituta.');go('ikasgela/irakaslea');
+     tabs.delete([cloud.user()?.id||demoStudent,userRole(true)].join('/'));clear(key);say(r.repeat?'Plana lehendik esleituta dago.':'Plana esleituta.');go('ikasgela/irakaslea');
     });
    };
-   paint();
+   paint(previous?.tasks?.length===1?0:-1);
   }
   function work(t){
    const last=t.attempts.at(-1),review=staff&&t.state==='sent',writing=!staff&&waiting(t);
@@ -293,8 +414,15 @@ function HBGela({cloud,show,root,esc,I,say,go}){
      '<p class="cl-muted">Bidaltzean irakasleak bertsio hau irakurriko du. Berriro bidaltzeko, itxaron haren erantzunari.</p><button class="cl-btn">Bidali irakasleari →</button></form>';
    }
    const late=waiting(t)&&t.due<now();
+   const nextWork=rows.filter(v=>v.id!==t.id&&(staff?v.state==='sent':waiting(v)));
+   const tab=tabs.get([cloud.user()?.id||demoStudent,userRole(staff)].join('/'));
+   const next=nextWork.find(v=>v.batch===t.batch&&v.student_id===t.student_id)||
+    nextWork.find(v=>(!tab?.level||v.level===tab.level)&&(!tab?.term||v.student_id===t.student_id));
+   const jump=review||writing?'<div class="cl-line cl-jump">'+button('jump',review?'Zuzendu ↓':last?'Berridatzi ↓':'Erantzun ↓','cl-alt')+'</div>':
+    next?'<div class="cl-step">'+a(linkTo(next),(staff?'Hurrengoa zuzendu':'Hurrengo ataza')+' · '+esc(next.title)+' →','cl-alt')+'</div>':'';
    view.innerHTML='<div class="cl-heading"><div><small>'+esc([person,t.level,t.plan].filter(Boolean).join(' · '))+'</small><h1>'+esc(t.title)+'</h1></div>'+status(t,staff)+'</div>'+
-    '<div class="cl-columns"><aside class="cl-box"><small>'+esc(kinds[t.kind])+' · '+t.step+'. URRATSA</small><h2>Egitekoa</h2><div class="cl-text">'+esc(t.brief)+'</div>'+
+    ((!guest&&!writing&&!review&&t.state!=='done')?'<div class="cl-line cl-step">'+button('check','Eguneratu ↻','cl-link')+'</div>':'')+
+    jump+'<div class="cl-columns"><aside class="cl-box"><small>'+esc(kinds[t.kind])+' · '+t.step+'. URRATSA</small><h2>Egitekoa</h2><div class="cl-text">'+esc(t.brief)+'</div>'+
     '<div class="cl-hint"><b>Ikasteko helburua</b><p>'+esc(t.goal)+'</p></div><p><strong>Epea · </strong>'+date(t)+' · 23:59</p>'+
     (late?'<p class="cl-alert">Epea pasatu da. Oraindik bidal daiteke.</p>':'')+
     (staff&&waiting(t)?'<details><summary>Luzatu epea</summary><form id="clExtend"><label>Data berria<input required type="date" min="'+(late?now():new Date(Date.parse(t.due)+86400000).toISOString().slice(0,10))+'" name="due"></label><button class="cl-alt">Epea gorde</button></form></details>':'')+
@@ -303,6 +431,18 @@ function HBGela({cloud,show,root,esc,I,say,go}){
     (staff&&!last?t.items.map(x=>'<p>'+esc(x.prompt)+' · '+esc(x.key)+'</p>').join(''):'')+'</aside>'+
     '<div>'+ (last?'<section class="cl-box"><h2>Entregak eta iritzia</h2>'+t.attempts.map(history).reverse().join('')+'</section>':'')+
     (review?teacherForm():writing?studentForm():'<section class="cl-box"><h3>'+(staff&&waiting(t)?'Ikaslearen zain':t.state==='sent'?'Zure lana bidali da':'Lana amaituta')+'</h3><p>'+(staff&&waiting(t)?'Entregatutako bertsioak bakarrik ikus ditzakezu.':t.state==='sent'?'Irakasleak lana zuzendu ondoren, hemen agertuko da haren iritzia.':'Jarraitu ikasketa planarekin.')+'</p>'+a(dest(staff),'Itzuli ikasgelara →')+'</section>')+'</div></div>';
+   const check=room.querySelector('[data-gela=check]');
+   if(check){
+    check.onclick=()=>page(arg);
+    const started=Date.now();
+    document.addEventListener('visibilitychange',async()=>{
+     if(!active()||document.hidden||Date.now()-started<3500||busy||q('Extend')?.elements.due.value)return;
+     const incoming=await request({op:'open',id:t.id},staff);
+     if(!active()||busy||q('Extend')?.elements.due.value)return;
+     if(incoming.row&&incoming.row.version!==t.version)page(arg,{data,detail:incoming});
+     else if(incoming.error==='denied')page(arg);
+    },{signal:observer.signal});
+   }
    if(staff&&t.state==='done'){
     const box=document.createElement('section');box.className='cl-box';
     box.innerHTML='<h3>Finkatu ikasitakoa</h3><p>Prestatu beste ataza bat azken gomendioa abiapuntu hartuta. Esleitu aurretik aldatu ahal izango duzu.</p>'+button('reinforce','Errefortzua prestatu →','cl-alt');
@@ -316,11 +456,28 @@ function HBGela({cloud,show,root,esc,I,say,go}){
      if(stored)go('ikasgela/plan-'+t.student_id);else warn('Ezin izan da zirriborroa gorde.');
     };
    }
-   const update=(b,after)=>send({...b,id:t.id,version:t.version},r=>{if(after)after();page(arg)});
+   const update=(b,after)=>send({...b,id:t.id,version:t.version},r=>{
+    if(after)after();
+    if(!r.row)return page(arg);
+    const current=data.list.find(v=>v.id===r.row.id);
+    if(current)for(const k of ['version','due','state','submitted_at'])current[k]=r.row[k];
+    page(arg,{data,detail:r});
+   });
    if(q('Extend'))q('Extend').onsubmit=e=>{e.preventDefault();update({op:'extend',due:e.target.elements.due.value},()=>say('Epea luzatuta.'))};
    const form=q('Response')||q('Feedback');if(!form)return;
+   if(review&&t.attempts.length>1){
+    const previous=t.attempts.at(-2).feedback;
+    if(previous){
+     const reminder=document.createElement('div');reminder.className='cl-hint';
+     reminder.innerHTML='<b>Aurrekoan eskatutakoa</b><p>'+esc(previous.next)+'</p>';
+     form.querySelector('h2').after(reminder);
+    }
+   }
+   const goForm=room.querySelector('[data-gela=jump]');
+   if(goForm)goForm.onclick=()=>{form.scrollIntoView({block:'start'});form.querySelector('input:not([type=checkbox]),textarea')?.focus({preventScroll:true})};
    if(!guest&&!cloud.canSaveStories())q('Save').textContent='Gordetze automatikoa ez dago erabilgarri.';
    let quote=draft.quote||'';
+   if(cloud.canSaveStories()&&Object.keys(draft).length)q('Save').textContent='Zirriborroa berreskuratuta';
    const capture=()=>Object.fromEntries(new FormData(form));
    function persist(){
     const ok=save(key,{...capture(),quote});

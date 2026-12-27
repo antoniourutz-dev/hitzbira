@@ -123,7 +123,7 @@
     <div class="sustrai-auth-backdrop"></div>
     <section class="sustrai-auth-card" role="dialog" aria-modal="true" aria-labelledby="sustrai-auth-title">
       <button type="button" id="sustrai-auth-close" class="sustrai-auth-close" aria-label="Itxi">×</button>
-      <p class="sustrai-auth-eyebrow">HitzBira · IKASLEAREN KONTUA</p>
+      <p class="sustrai-auth-eyebrow">HitzBira · IKASGELA</p>
       <h2 id="sustrai-auth-title">Saioa hasi</h2>
       <p id="sustrai-auth-help">Gonbidatu gisa ere jarrai dezakezu. Kontuarekin zure lanak hodeian gordetzen dira, Nire espazioan ikusgai, eta administratzaileak jarraipena egin dezake.</p>
       <form id="sustrai-auth-form">
@@ -177,7 +177,7 @@
      reset:'Erabiltzaile-izenarekin sartzen bazara, eskatu laguntza administratzaileari. Posta elektronikoarekin sartzen bazara, idatzi helbide osoa.',
      recover:'Idatzi gutxienez 8 karaktereko pasahitz berria.'
    })[mode];
-   if(mode==='reset')email.previousElementSibling.textContent='Erabiltzaile-izena edo posta elektronikoa';
+   if(mode==='reset'||mode==='login')email.previousElementSibling.textContent='Erabiltzaile-izena edo posta elektronikoa';
    else email.previousElementSibling.textContent='Erabiltzaile-izena';
    pass.autocomplete=mode==='login'?'current-password':'new-password';
  }
