@@ -21,7 +21,15 @@ async function HBReadCollection(file){
   check(str(t.id,40)&&/^[a-z0-9-]+$/.test(t.id)&&!ids.has(t.id));ids.add(t.id);
   check(str(t.title,200)&&str(t.day,30)&&str(t.type,60)&&Number.isFinite(t.duration)&&t.duration>0&&t.duration<7200);
   check(Array.isArray(t.qs)&&t.qs.length&&t.qs.length<=15&&Array.isArray(t.cues)&&t.cues.length<600);
-  for(const [stamp,line] of t.cues)check(Number.isFinite(stamp)&&stamp>=0&&stamp<t.duration&&str(line,2000));
+  // Two voices can share the same second. Give both lines one playback interval.
+  const grouped=[];
+  for(const [stamp,line] of t.cues){
+   const prev=grouped.at(-1);
+   check(Number.isFinite(stamp)&&stamp>=(prev?.[0]??0)&&stamp<t.duration&&str(line,2000));
+   if(prev?.[0]===stamp)prev[1]+=' — '+line;
+   else grouped.push([stamp,line]);
+  }
+  t.cues=grouped;
   const open=t.qs[0][2]===-1;
   t.questions=t.qs.map(([prompt,options,answer,why,start,stop])=>{
    check(str(prompt)&&str(why,1500)&&Array.isArray(options)&&options.every(x=>str(x))&&(open?answer===-1&&!options.length:options.length===3&&[0,1,2].includes(answer)));

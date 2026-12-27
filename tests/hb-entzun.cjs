@@ -25,11 +25,12 @@ function entry(name,body){
  return Buffer.concat([h,Buffer.from(name),body]);
 }
 const pack=(id='demo',filename='demo.mp3',answer=1)=>new Blob([entry('hitzbira.json',Buffer.from(JSON.stringify({format:'HB-ulermena-1',tracks:[
- {id,title:'Proba',day:'Gaur',type:'Demo',duration:10,cues:[[0,'Hasiera']],qs:[['Galdera',['Bai','Ez','Agian'],answer,'Erantzunaren azalpena',0,8]]}
+ {id,title:'Proba',day:'Gaur',type:'Demo',duration:10,cues:[[0,'Hasiera'],[2,'Ondo?'],[2,'Bai.'],[6,'Amaiera']],qs:[['Galdera',['Bai','Ez','Agian'],answer,'Erantzunaren azalpena',0,8]]}
 ]}))),entry(filename,Buffer.from('local test'))]);
 (async()=>{
  const [local]=await HBReadCollection(pack());assert.equal(local.file.size,10);
  assert.equal(local.questions[0].answer,1);assert(local.search.includes('hasiera'));
+ assert.deepEqual(local.cues,[[0,'Hasiera'],[2,'Ondo? — Bai.'],[6,'Amaiera']]);
  const items=new Map(),storage={getItem:k=>items.get(k),setItem:(k,v)=>items.set(k,v),removeItem:k=>items.delete(k)};
  const a=await HBCompletion([local],'a',storage),b=await HBCompletion([local],'b',storage);
  const session=new Map([['done-demo','1/1'],['draft-demo','Private']]);
