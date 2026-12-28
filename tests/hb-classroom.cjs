@@ -13,7 +13,7 @@ const bank=Function(code+';return HBClassBank;')();
   const blocks=bank(level);assert.equal(blocks.length,27);
   for(const t of blocks)assert(clean({...t,due:'2099-12-26'},'2026-12-26'),t.title);
  }
- const rows=[],tables={hb_classwork:rows,hb_school_roster:[{user_id:staff.id,manager:true},{user_id:other.id,legacy:true}],hb_registered_accounts:[{user_id:p.id,enabled:true,username:'Ane'}],sr_groups:[{id:group,name:'B2',teacher_id:teacher.id,archived:false}],sr_group_members:[{user_id:p.id,group_id:group}],sr_app_profiles:[p,other,staff,teacher].map((a,i)=>({display_name:'profile'+i,user_id:a.id,active:true}))};
+ const rows=[],tables={hb_classroom_panel:[{id:1,landing:"todo",steps:["exercise","read","write"],expanded:false,version:1}],hb_classwork:rows,hb_school_roster:[{user_id:staff.id,manager:true},{user_id:other.id,legacy:true}],hb_registered_accounts:[{user_id:p.id,enabled:true,username:'Ane'}],sr_groups:[{id:group,name:'B2',teacher_id:teacher.id,archived:false}],sr_group_members:[{user_id:p.id,group_id:group}],sr_app_profiles:[p,other,staff,teacher].map((a,i)=>({display_name:'profile'+i,user_id:a.id,active:true}))};
  const admin=async(path,method,body)=>{
   const u=new URL(path,'https://example.test'),table=u.pathname.split('/').pop();
   let selected=tables[table];assert(selected);
@@ -31,6 +31,19 @@ const bank=Function(code+';return HBClassBank;')();
  };
  const api=(user,data,side='student')=>classroom({admin,params:o=>new URLSearchParams(o).toString()}, {...data,side},user);
  const teach=(b,user=staff)=>api(user,b,'teacher');
+ const panel={op:'panelSave',steps:['listen','write'],landing:'all',expanded:true,version:1};
+ for(const actor of [p,teacher]){
+  assert.equal((await teach({...panel,manager:true},actor)).error,'denied');
+  assert.equal((await teach({op:'panelRead'},actor)).error,'denied');
+ }
+ assert.equal((await api(staff,panel)).error,'denied');
+ assert.equal((await teach({op:'panelRead'})).panel.version,1);
+ for(const args of [{steps:[]},{steps:['read','read']},{steps:['unknown']},{landing:'hidden'},{expanded:1},{version:0}])
+  assert.equal((await teach({...panel,...args})).error,'invalid');
+ assert.equal((await teach(panel)).panel.version,2);
+ assert.equal((await teach(panel)).error,'changed');
+ assert.deepEqual((await teach({op:'list'},teacher)).panel.steps,panel.steps);
+ assert(!('panel' in await api(p,{op:'list'})));
  const plan={op:'assign',batch:id(),level:'C1',plan:'Proba',targets:[{id:p.id,group:null},{id:other.id,group:null}],tasks:bank('C1').slice(0,3).map(t=>({...t,due:'2099-12-25'}))};
  assert.equal((await teach(plan,p)).error,'denied');
  assert.equal((await teach(plan,teacher)).error,'denied');

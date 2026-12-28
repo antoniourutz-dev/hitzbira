@@ -1,6 +1,6 @@
 # Ikasgela · Guía del aula de HitzBira
 
-Desde [Gaur](https://hitzbira.vercel.app/#home), abre **Ikasgela**. La sesión determina qué tareas y controles se muestran. Sin iniciar sesión hay una demostración que permite cambiar de papel. Usa únicamente datos ficticios en ella. Los cambios se pierden al recargar la página.
+El profesor entra directamente en su aula desde [Gaur](https://hitzbira.vercel.app/#home). El alumno abre **Ikasgela** o entra en una tarea desde el aviso de la portada. La sesión determina qué tareas y controles se muestran. Sin iniciar sesión hay una demostración que permite cambiar de papel. Usa únicamente datos ficticios en ella. Los cambios se pierden al recargar la página.
 
 ## Qué encontramos en el recorrido
 
@@ -15,11 +15,21 @@ Desde [Gaur](https://hitzbira.vercel.app/#home), abre **Ikasgela**. La sesión d
 
 Los exámenes, la práctica oral, el tutor de IA y el itinerario personal siguen disponibles. Las tareas de aula se entregan por escrito. Los resultados de la práctica libre y las grabaciones no se envían automáticamente al profesor.
 
+## Para la administración del centro
+
+En **Kudeaketa → Irakasleen panela** el responsable del centro puede [configurar la vista de los profesores](https://hitzbira.vercel.app/#ikasgela/panela). Los cambios se aplican al conjunto de profesores de HitzBira. La vista previa muestra el resultado antes de guardar.
+
+- Elige si la bandeja debe mostrar primero las entregas pendientes de corrección o todas las tareas. Cuando no quedan entregas por revisar, se muestra la lista completa.
+- Marca las actividades de la plantilla para nuevos planes. Hay que elegir al menos una entre gramática, lectura, escritura y escucha.
+- Elige si el banco de ejercicios se abre al entrar en un plan. Se puede desplegar en cualquier momento.
+
+Al volver a abrir el panel se usan los ajustes del centro. Las tareas ya asignadas y los borradores conservan su contenido. Estos ajustes no conceden acceso a grupos ni permiten modificar roles. El servidor comprueba la condición de administrador y la versión de la configuración antes de guardar.
+
 ## Para el profesor
 
 1. Abre [Irakaslea](https://hitzbira.vercel.app/#ikasgela/irakaslea). El responsable del centro usa las cuentas y cohortes de Kudeaketa. Un profesor del taller usa sus grupos activos. Para crear uno, entra en **Nire taldeak**, pulsa **Sortu taldea** y facilita el código en privado. Cuando se hayan unido los alumnos, abre el plan para ver la lista actualizada.
 2. En **Plana edo ataza**, selecciona una persona o un grupo. Si hay un nivel común registrado, se propone ese nivel. Si falta el nivel de un alumno, se consulta su último plan en ese grupo. Si falta información o hay varios niveles, elige el nivel antes de continuar. La selección no cambia el nivel del perfil.
-3. **Mailako plana erabili** prepara tres pasos con fechas iniciales a dos, cuatro y seis días. Incluye práctica gramatical, reformulación para otro lector y producción propia. El banco de cada nivel ofrece 24 ejercicios de gramática, una tarea de lectura, una redacción y **Entzun eta idatzi**. Al añadir esta última, el alumno puede escuchar el fragmento en la propia tarea, practicar con preguntas y volver para enviar su texto. Las respuestas de práctica son independientes de la entrega. **Nire ataza sortu** permite empezar con una consigna propia. El selector inferior añade tareas, incluidos ejercicios de huecos con soluciones alternativas y una explicación.
+3. **Mailako plana erabili** propone una secuencia por nivel, con dos días de separación inicial entre plazos. La plantilla inicial incluye práctica gramatical, reformulación para otro lector y producción propia. El banco de cada nivel ofrece 24 ejercicios de gramática, una tarea de lectura, una redacción y **Entzun eta idatzi**. Al añadir esta última, el alumno puede escuchar el fragmento en la propia tarea, practicar con preguntas y volver para enviar su texto. Las respuestas de práctica son independientes de la entrega. **Nire ataza sortu** permite empezar con una consigna propia. Abre **Gehitu beste ariketa bat** y pulsa el tipo que necesitas. En **Neurea** puedes crear un ejercicio de huecos con soluciones alternativas y una explicación.
 4. Adapta el criterio de cada paso y revisa destinatarios y fechas antes de pulsar **Esleitu plana**. Cada alumno recibe una copia individual. La composición del grupo se toma al asignar. El límite por operación es de 12 pasos, 100 alumnos y 500 tareas en total.
 5. Filtra por nivel, nombre, grupo o tarea. La vista conserva los filtros al volver de una entrega. En **Zuzentzeko** abre la entrega y selecciona un fragmento, si procede. Describe un acierto concreto, qué cambiar y por qué, y qué debe intentar después. Para pedir una nueva versión elige **Berridazteko eskatu** con un plazo. Para terminar elige **Ontzat eman eta amaitu**. La devolución se publica al confirmar.
 6. **Errefortzua prestatu** convierte la recomendación de una tarea finalizada en un borrador de actividad para ese alumno. Revísalo antes de asignarlo.
@@ -32,7 +42,7 @@ Ejemplo de devolución de B2
 
 ## Para el alumno
 
-Entra en [Ikaslea](https://hitzbira.vercel.app/#ikasgela/ikaslea). Si tu profesor te dio un código del taller, pulsa **Sartu talde batean** e introduce el código sin salir del aula. Las cuentas del centro reciben las tareas de su profesor directamente.
+Desde [Landu](https://hitzbira.vercel.app/#practice) elige una de las seis áreas o busca cualquier actividad. **Nire atazak** abre las tareas del aula. Entra en [Ikaslea](https://hitzbira.vercel.app/#ikasgela/ikaslea). Si tu profesor te dio un código del taller, pulsa **Sartu talde batean** e introduce el código sin salir del aula. Las cuentas del centro reciben las tareas de su profesor directamente.
 
 - **Egiteko** muestra el trabajo pendiente. Lee el objetivo, abre **Nola egin?** y prueba el ejemplo. Responde y comprueba el criterio antes de enviar.
 - **Bidali irakasleari** entrega la versión que has revisado. Los ejercicios cerrados muestran las alternativas y la explicación al entregar. El profesor revisa la producción propia. **Hurrengo ataza** abre la siguiente actividad sin pasar por la lista.
