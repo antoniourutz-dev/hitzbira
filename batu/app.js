@@ -110,7 +110,7 @@ async function sendToWorkshop(i){
 }
 const gela=HBGela({cloud,show,root,esc,I,say,go});
 function home(){
- if((placement?.school||placement?.teacher)&&location.hash!=='#eguna')return gela.page('irakaslea');
+ if((placement?.school||placement?.schoolTeacher||placement?.teacher)&&location.hash!=='#eguna')return gela.page('irakaslea');
  const i=chapterIndex(),c=Getaria[i],p=readPlan(),w=activityWeek(p),n=due().length,dt=today(),count=db.history.filter(h=>h.d===dt).length;
  const hero='<section class="hero"><div class="copy"><div class="eyebrow"><span class="dot"></span> GETARIA　 /　'+(i+1)+' '+'/'+' 6　 ·　'+esc(db.lv)+'</div><h1>'+esc(c.title)+'</h1><p>'+esc((c.hook))+'</p><div class="rail">'+link('#story/'+i,I('play',16)+(doneChapter()?'Amaierara':db.runs[db.lv+i]?'Jarraitu':'Hasi istorioa'),'primary')+link('#path','Atalak'+I('arrow',16),'plain')+'</div></div></section>';
  const routeLabel='Gaurko plana';
@@ -213,7 +213,7 @@ function practice(){
   ['ibilbidea','repeat','Nire ibilbidea','Akatsak landu eta aurrera egin']
  ];
  const selected=categories.findIndex(([id])=>id===location.hash.split('/')[1]);
- const staff=placement?.teacher||placement?.school;
+ const staff=placement?.schoolTeacher||placement?.teacher||placement?.school;
  const quick=[
   [staff?'#ikasgela/plan':'#ikasgela','book',staff?'Plana prestatu':'Nire atazak',staff?'Atazak esleitu':'Ikasgela'],
   [due().length?'#review':'#daily','repeat',due().length?'Berrikusi':'Eguneko erronka',due().length?due().length+' ariketa':db.lv+' · '+db.minutes+' min'],

@@ -161,6 +161,7 @@ export async function schoolChecks(p,origin){
    if(action==='schoolList')return {data:{list}};
     if(action==='schoolBank')return {data:{list:bank}};
     if(action==='schoolCreate'){list.push({id:'synthetic',name:b.username,username:b.username,level:b.level,cohort:b.cohort,active:true});return {data:{id:'synthetic'}}}
+    if(action==='schoolTeacher'){list[0].teaching_cohort=b.teaching;return {data:{ok:true}}}
     if(action==='schoolAssign'){list[0].level=b.level;return {data:{ok:true}}}
     if(action==='schoolReset'){window.hbMock.reset=true;return {data:{ok:true}}}
     if(action==='schoolReport')return {data:{stats:[{skill:'reading',right:1,total:2}],repairs:[],errors:[],history:[]}};
@@ -175,6 +176,13 @@ export async function schoolChecks(p,origin){
  await p.click('[data-op=Create] [type=submit]');await p.locator('#hbReport progress').waitFor();
  await size();await p.selectOption('[name=level]','B2');await p.click('[data-op=Assign] [type=submit]');
  await p.waitForFunction(()=>window.hbMock.list[0].level==='B2');
+ await p.fill('[name=teaching]','Gorria');
+ p.once('dialog',d=>d.accept());await p.click('[data-op=Teacher] [type=submit]');
+ await p.locator('[data-do=revoke]').waitFor();await size();
+ assert.equal(await p.locator('#hbRoster b').innerText(),'Irakaslea');
+ p.once('dialog',d=>d.accept());await p.click('[data-do=revoke]');
+ await p.locator('[data-op=Assign]').waitFor();
+ assert.equal(await p.locator('#hbRoster b').innerText(),'B2');
  await p.click('#hbStudent summary');
  for(const k of ['password','repeat'])await p.fill('[data-op=Reset] [name='+k+']','synthetic-new');
  p.once('dialog',d=>d.accept());await p.click('[data-op=Reset] [type=submit]');
