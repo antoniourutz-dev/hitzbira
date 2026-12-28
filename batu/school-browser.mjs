@@ -221,4 +221,36 @@ export async function schoolChecks(p,origin){
  assert.equal(await p.locator('#lvMute').isVisible(),false);
  console.log('HB_LIVE synthetic microphone, PCM streaming, caption, playback, mute and end OK');
  console.log('HB_SCHOOL_UI mock create, group, level, password, report, editor and placement OK');
+ await firstClassChecks(p,origin,size);
+}
+
+export async function firstClassChecks(p,origin,size){
+ function teacherFixture(){
+  const profile={active:true,schoolTeacher:true,teacher:false,school:false};
+  const people=['B1','C1'].map((level,i)=>({id:'stu'+i,level,group:null,cohort:'Taldea',name:['Ane','Iker'][i]}));
+  window.SustraiCloud={ready:Promise.resolve(),canSaveStories:()=>true,user:()=>({id:'teach'}),profile:()=>profile,studyKeys:()=>[],storage:sessionStorage,flush(){},internal:()=>true,client:()=>({}),isAdmin:()=>false,
+   student:async(action,b)=>{
+    if(action==='schoolClassroom'&&b.side==='teacher'&&b.op==='list')return {data:{teacher:true,teaching:'Taldea',manager:false,list:[],people}};
+    throw Error('Unexpected request');
+   }};
+ }
+ await p.route('**/auth.js*',r=>r.fulfill({contentType:'application/javascript',body:'('+teacherFixture.toString()+')()'}));
+ await p.goto(origin+'/admin/',{waitUntil:'domcontentloaded'});
+ await p.locator('.cl-roster[open]').waitFor();
+ assert.equal(new URL(p.url()).hash,'#ikasgela/irakaslea');
+ assert.equal(await p.locator('.cl-pupil').count(),2);
+ assert.equal(await p.locator('#clRoom a[href^="/admin"]').count(),0);
+ await size();
+ await p.locator('.cl-pupil').last().click();
+ await p.locator('#clBuild').waitFor();
+ assert.match(await p.locator('#clTarget option:checked').innerText(),/Iker/);
+ assert.equal(await p.locator('#clLevel').inputValue(),'C1');
+ await p.goto(origin+'/#ikasgela/plan-unknown');
+ await p.getByText('Ikaslea ez dago taldean').waitFor();
+ assert.equal(await p.locator('#clBuild').count(),0);
+ await p.goto(origin+'/#home');
+ await p.locator('#clOverview a[href="#ikasgela/plan"]').click();
+ await p.locator('#clTarget').selectOption({index:2});
+ assert.match(await p.locator('#clTarget option:checked').innerText(),/Taldea/);
+ console.log('HB_FIRST_CLASS redirect, roster, personal plan, stale link, group plan OK');
 }

@@ -584,6 +584,11 @@
     s.client = window.SustraiCloud.client();
     $('adminApp').setAttribute('aria-busy', 'false');
     if (!s.client || !window.SustraiCloud.isAdmin()) {
+      const profile = window.SustraiCloud.profile();
+      if (profile?.active && (profile.schoolTeacher || profile.teacher) && !window.SustraiCloud.isAdmin()) {
+        location.replace('/#ikasgela/irakaslea');
+        return;
+      }
       $('restricted').hidden = false;
       $('loginAdmin').onclick = () => window.SustraiCloud.openLogin();
       status('Administratzailearen kontua behar da.');
