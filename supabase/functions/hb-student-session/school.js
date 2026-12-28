@@ -115,7 +115,7 @@ export function schoolAPI({admin,params,BASE,SERVICE,ANON}){
   }
   if(!manager)return deny;
   if(a==='schoolList'){
-   const [users,people,names]=await Promise.all([all(accounts,'user_id,username,enabled'),all(roster,'user_id,cohort,manager,level,assigned_at,reset_at,legacy'),all(profiles,'user_id,display_name,active')]);
+   const [users,people,names]=await Promise.all([all(accounts,'user_id,username,enabled'),all(roster,'user_id,cohort,manager,level,assigned_at,reset_at,legacy,teaching_cohort'),all(profiles,'user_id,display_name,active')]);
    const byId=new Map(people.map(v=>[v.user_id,v])),nameMap=new Map(names.map(v=>[v.user_id,v]));
    for(const v of people)if(v.legacy&&nameMap.has(v.user_id))users.push({user_id:v.user_id,username:'posta-'+v.user_id.slice(0,6),enabled:true});
    return {list:users.filter(v=>!byId.get(v.user_id)?.manager).map(v=>({
@@ -146,7 +146,7 @@ export function schoolAPI({admin,params,BASE,SERVICE,ANON}){
   }
   if(a==='schoolCreate'){
    const assigned=assignment(b);
-   if(!assigned||typeof b.username!=='string'||!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(b.username)||!passwordOK(b.password))return bad;
+   if(!assigned||(b.teacher===true&&!assigned.cohort)||typeof b.username!=='string'||!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(b.username)||!passwordOK(b.password))return bad;
    const email=b.username+'@hitzbira.app';
    const created=await fetch(BASE+'/auth/v1/admin/users',{method:'POST',headers:{apikey:SERVICE,Authorization:'Bearer '+SERVICE,'Content-Type':'application/json'},
     body:JSON.stringify({email,password:b.password,email_confirm:true,user_metadata:{display_name:b.username,role:'student'}})});
@@ -155,7 +155,7 @@ export function schoolAPI({admin,params,BASE,SERVICE,ANON}){
    if(!uuid(id))return {error:'create'};
    try{
     await admin(accounts+'on_conflict=user_id','POST',{user_id:id,email,username:b.username},'resolution=ignore-duplicates,return=minimal');
-    await upsert(roster,{user_id:id,...assigned});
+    await upsert(roster,{user_id:id,...assigned,...(b.teacher===true?{teaching_cohort:assigned.cohort,cohort:''}:{})});
    }catch{return {error:'partial'}}
    return {id};
   }
@@ -163,7 +163,7 @@ export function schoolAPI({admin,params,BASE,SERVICE,ANON}){
   const target=await role(b.id);
   if(target.manager||b.id===u.user_id)return deny;
   if(target.legacy){
-   if(!(await one(profiles,b.id))?.active||!['schoolAssign','schoolRecovery','schoolReport'].includes(a))return deny;
+   if(!(await one(profiles,b.id))?.active||!['schoolAssign','schoolRecovery','schoolReport','schoolTeacher'].includes(a))return deny;
    if(a==='schoolRecovery'){
     const auth=await admin('/auth/v1/admin/users/'+b.id);
     if(auth.id!==b.id||auth.role!=='authenticated'||!auth.email_confirmed_at||auth.deleted_at||!auth.email||auth.email.endsWith('@hitzbira.app'))return deny;
@@ -172,6 +172,17 @@ export function schoolAPI({admin,params,BASE,SERVICE,ANON}){
     return r.ok?ok:{error:'recovery'};
    }
   }else if(!await enrolled(b.id))return deny;
+  if(a==='schoolTeacher'){
+   const group=b.teaching;
+   if(group!==null&&(!valid(group,64)||group!==group.trim()))return bad;
+   if((target.teaching_cohort??null)!==b.previous)return {error:'changed'};
+   if(group!==null&&(await one(profiles,b.id))?.active===false)return deny;
+   // Create a missing roster entry without overwriting existing roles.
+   if(!target.user_id)await admin(roster+'on_conflict=user_id','POST',{user_id:b.id},'resolution=ignore-duplicates,return=minimal');
+   const filters={user_id:'eq.'+b.id,manager:'eq.false',teaching_cohort:b.previous===null?'is.null':'eq.'+b.previous};
+   const rows=await admin(roster+params(filters),'PATCH',{teaching_cohort:group},'return=representation');
+   return rows?.[0]?ok:{error:'changed'};
+  }
   if(a==='schoolAssign'){
    const fields=assignment(b);if(!fields)return bad;
    await upsert(roster,{user_id:b.id,...fields});return ok;

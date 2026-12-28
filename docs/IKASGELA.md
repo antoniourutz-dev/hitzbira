@@ -15,6 +15,12 @@ El profesor entra directamente en su aula desde [Gaur](https://hitzbira.vercel.a
 
 Los exámenes, la práctica oral, el tutor de IA y el itinerario personal siguen disponibles. Las tareas de aula se entregan por escrito. Los resultados de la práctica libre y las grabaciones no se envían automáticamente al profesor.
 
+## Nombrar a un profesor del centro
+
+En [Administración](https://hitzbira.vercel.app/admin/) abre **Kontuak**, selecciona una cuenta, escribe o selecciona en **Irakaslearen taldea** el grupo de sus alumnos y confirma **Egin irakasle**. Para una cuenta nueva, elige **Kontua sortu → Rola → Irakaslea**. El docente debe volver a iniciar sesión.
+
+Cada docente del centro tiene un grupo de enseñanza. El campo **Taldea** de los alumnos debe coincidir con él. El profesor ve su lista de alumnos y solo las entregas de sus propias tareas. **Aldatu taldea** modifica el grupo y **Kendu irakasle-rola** retira esta autorización. El acceso independiente a grupos del taller se mantiene. Las cuentas administradoras se gestionan por separado.
+
 ## Para la administración del centro
 
 En **Kudeaketa → Irakasleen panela** el responsable del centro puede [configurar la vista de los profesores](https://hitzbira.vercel.app/#ikasgela/panela). Los cambios se aplican al conjunto de profesores de HitzBira. La vista previa muestra el resultado antes de guardar.

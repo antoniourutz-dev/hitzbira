@@ -30,7 +30,7 @@ const service=schoolAPI({params:o=>new URLSearchParams(o).toString(),admin:async
  if(path.includes('hb_school_roster'))return [{manager:true}];
  throw Error(path);
 }});
-for(const action of ['schoolBank','schoolSave','schoolCreate','schoolAssign','schoolList','schoolReset','schoolReport','schoolEdit','schoolPublish','schoolUpload']){
+for(const action of ['schoolTeacher','schoolBank','schoolSave','schoolCreate','schoolAssign','schoolList','schoolReset','schoolReport','schoolEdit','schoolPublish','schoolUpload']){
  assert.equal((await service.run({action,id},u,false)).error,'denied');
 }
 assert.equal(calls.length,0);
@@ -61,6 +61,10 @@ try{
  const api=schoolAPI({BASE:'https://mock',params:o=>new URLSearchParams(o).toString(),admin:async(path,method,body)=>{
   const url=new URL(path,'https://mock'),target=url.searchParams.get('user_id')?.slice(3);
   if(path.includes('hb_school_roster')){
+   if(method==='PATCH'){
+    assert.deepEqual(Object.keys(body),['teaching_cohort']);
+    Object.assign(classroom.get(target),body);
+   }
    if(method==='POST')classroom.set(body.user_id,{...classroom.get(body.user_id),...body});
    return [classroom.get(target)];
   }
@@ -84,6 +88,18 @@ try{
   assert.equal(classroom.get(key).cohort,'B');assert.equal(classroom.get(key).level,'C1');
  }
  assert(classroom.get(old).legacy);
+ for(const key of [id,old]){
+  const role={action:'schoolTeacher',id:key,previous:null,teaching:'B'};
+  assert.equal((await api.run({...role,teaching:' '},owner,true)).error,'invalid');
+  assert((await api.run(role,owner,true)).ok);
+  assert.equal(classroom.get(key).teaching_cohort,'B');
+  assert.equal((await api.run(role,owner,true)).error,'changed');
+  assert((await api.run({...role,previous:'B',teaching:'C'},owner,true)).ok);
+  assert.equal(classroom.get(key).teaching_cohort,'C');
+  assert((await api.run({...role,previous:'C',teaching:null},owner,true)).ok);
+  assert.equal(classroom.get(key).teaching_cohort,null);
+ }
+ assert.equal((await api.run({...create,teacher:true,cohort:''},owner,true)).error,'invalid');
  const reset={...create,action:'schoolReset',id};
  assert.equal((await api.run({...reset,id:old},owner,true)).error,'denied');
  assert.equal((await api.run({...reset,username:'other'},owner,true)).error,'denied');

@@ -29,3 +29,4 @@
 #hbSchool .feedback{bottom:12px}
 @media(max-width:850px){#hbSchool .hb-class{grid-template-columns:minmax(0,1fr)}#hbSchool #hbRoster{max-height:260px}}
 @media(max-width:560px){#hbSchool .pair{display:block}#hbSchool .hb-tools>div{justify-content:start}#hbSchool button{padding-inline:11px}#hbSchool fieldset{padding:7px 12px 14px}#hbSchool select{font-size:16px}}
+#hbSchool .hb-teach{border:1px solid #aed7c8;background:#edf7f0;padding:16px;border-radius:16px;margin:12px 0 20px}#hbSchool .hb-teach strong{color:#06574d}#hbSchool .hb-teach p:empty{margin:0}#hbSchool .hb-teach [data-do=revoke]{color:#923d29}

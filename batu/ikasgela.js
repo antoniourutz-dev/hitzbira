@@ -23,7 +23,7 @@ function HBClassBank(level){
 function HBGela({cloud,show,root,esc,I,say,go}){
  const {day,clean,transition,studentView,levels}=HBClassFlow;
  const now=()=>day(new Date()),plus=n=>new Date(Date.parse(now())+n*86400000).toISOString().slice(0,10);
- const guest=!cloud.user(),profile=cloud.profile?.()||{},teacher=!!(profile.school||profile.teacher);
+ const guest=!cloud.user(),profile=cloud.profile?.()||{},teacher=!!(profile.school||profile.schoolTeacher||profile.teacher);
  const kinds={exercise:'Gramatika',read:'Irakurri eta moldatu',write:'Idazlana',custom:'Nire ataza'};
  const titles={open:'Egiteko',sent:'Bidalita',revise:'Berridazteko',done:'Zuzenduta'};
  const notices={same:'Sartu aldaketaren bat berriz bidali aurretik.',changed:'Lana aldatu egin da. Eguneratu azken bertsioa ikusteko.',invalid:'Berrikusi eremuak eta epeak.',denied:'Ez duzu sarbiderik. Egiaztatu kontua eta taldea.',offline:'Ezin izan da zerbitzariarekin konektatu. Saiatu berriro.'};
@@ -220,13 +220,13 @@ function HBGela({cloud,show,root,esc,I,say,go}){
    };
    const tabId=[cloud.user()?.id||demoStudent,userRole(staff)].join('/');
    const lastTab=tabs.get(tabId)||{};
-   const inline=!guest&&!(data.manager&&staff)&&!cloud.internal?.()&&!!cloud.client?.();
+   const inline=!guest&&!(staff&&data.teaching&&!profile.teacher)&&!(data.manager&&staff)&&!cloud.internal?.()&&!!cloud.client?.();
    const manage=guest?'':data.manager&&staff?a('/admin/','Ikasleak')+a('#ikasgela/panela','Panela antolatu'):inline?button('group',staff?'Nire taldeak':'Sartu talde batean','cl-link'):'';
    const canPlan=staff&&students.length;
    const first=staff&&settings.landing==='todo'&&rows.some(t=>t.state==='sent')?'todo':'all';
    let filter=lastTab.filter||first;
    const buckets=[['all','Denak'],['todo',staff?'Zuzentzeko':'Egiteko'],['pending',staff?'Zain':'Bidalita'],['done','Zuzenduta']];
-   view.innerHTML='<div class="cl-heading desk-heading"><div><h1>'+(staff?'Nire ikasgela':'Nire atazak')+'</h1></div><div class="cl-line">'+manage+(canPlan?a('#ikasgela/plan',I('edit',17)+' Plana edo ataza','cl-btn'):'')+'</div></div>'+
+   view.innerHTML='<div class="cl-heading desk-heading"><div><h1>'+(staff?'Nire ikasgela'+(data.teaching?' · '+esc(data.teaching):''):'Nire atazak')+'</h1></div><div class="cl-line">'+manage+(canPlan?a('#ikasgela/plan',I('edit',17)+' Plana edo ataza','cl-btn'):'')+'</div></div>'+
     (inline?'<section class="cl-box" id="clGroup" hidden></section>':'')+'<div id="clOverview"></div>'+
     '<section id="clQueue" '+(rows.length?'':'hidden')+'><div class="cl-bar"><h2>'+(staff?'Atazak':'Ikasketa plana')+'</h2>'+(!guest?button('reload',I('repeat',16)+' Eguneratu','cl-link'):'')+'</div>'+
     '<div class="cl-tools"><div id="clFilters" class="cl-line">'+buckets.map(([k,t])=>button(k,t,'cl-chip')).join('')+'</div>'+
@@ -249,9 +249,9 @@ function HBGela({cloud,show,root,esc,I,say,go}){
     const next=todo[0]||fresh;
     const action=staff?'Zuzendu':next?.state==='done'?'Irakurri':next&&hasDraft(next)?'Jarraitu':next?.state==='revise'?'Berridatzi':'Hasi';
     const caption=staff?'Zuzentzeko · '+todo.length:next?.state==='done'?'Iritzi berria':next?.state==='revise'?'Irakaslearen iritzia · Berridatzi':'Hurrengo ataza';
-    const title=next?next.title:staff?!students.length?'Hasi zure taldea':'Dena egunean':!rows.length?'Ongi etorri':pending.length?'Irakaslearen zain':'Dena eginda';
+    const title=next?next.title:staff?!students.length?data.teaching?'Oraindik ez dago ikaslerik':'Hasi zure taldea':'Dena egunean':!rows.length?'Ongi etorri':pending.length?'Irakaslearen zain':'Dena eginda';
     const detail=next?esc([person(next),next.level,type(next)].filter(Boolean).join(' · '))+(time(next)?' · '+time(next):''):
-     staff?!students.length?'Gehitu ikasleak lehen plana esleitzeko.':pending.length?pending.length+' ataza ikasleen zain.':'Ez dago lanik zuzentzeko.':
+     staff?!students.length?data.teaching?'Eskatu administratzaileari ikasleak talde honetan sartzeko.':'Gehitu ikasleak lehen plana esleitzeko.':pending.length?pending.length+' ataza ikasleen zain.':'Ez dago lanik zuzentzeko.':
      !rows.length?'Irakasleak esleitutako atazak hemen agertuko dira.':pending.length?'Lana bidalita dago. Hemen ikusiko duzu erantzuna.':'Jarraitu zure erritmoan.';
     const meter=all.length?'<div class="cl-meter"><progress value="'+done.length+'" max="'+all.length+'" aria-label="Zuzendutako atazak"></progress><span><strong>'+done.length+' / '+all.length+'</strong> zuzenduta</span></div>':'';
     q('Overview').innerHTML='<section class="cl-feature"><div><small>'+esc(next?caption:staff?'Irakaslea':'Ikaslea')+'</small><h2>'+esc(title)+'</h2><p>'+detail+'</p>'+

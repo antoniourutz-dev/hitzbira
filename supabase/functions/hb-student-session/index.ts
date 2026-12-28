@@ -68,11 +68,11 @@ async function student(b,req,origin){
  if(assignment.reset_at&&jwtClaims((req.headers.get("authorization")||"").slice(7)).iat<Math.floor(Date.parse(assignment.reset_at)/1000))return deny();
  if(typeof b.action==="string"&&b.action.startsWith("school")){
   const result=b.action==='schoolClassroom'
-   ?await classroom({admin,params},b,{id,manager,internal:true})
+   ?await classroom({admin,params},b,{id,manager,internal:true,teaching:assignment.teaching_cohort})
    :await school.run(b,u,manager);
   return result.error==="denied"?deny():reply(result);
  }
- const profile=()=>({id,name:p.display_name,email:u.email,active:true,admin:manager,school:manager,teacher:false,
+ const profile=()=>({id,name:p.display_name,email:u.email,active:true,admin:manager,school:manager,teacher:false,schoolTeacher:!!assignment.teaching_cohort,
    level:assignment.level,cohort:assignment.cohort,assignedAt:assignment.assigned_at});
  const state="/rest/v1/sr_app_state?", results="/rest/v1/sr_app_reading_results?";
  if(b.action==="profile")return reply(profile());
@@ -109,14 +109,15 @@ async function legacySchool(b,req,origin){
   if(!p?.active)return deny();
   const role=await fetch(BASE+'/rest/v1/rpc/sr_is_teacher',{method:'POST',headers:{apikey:ANON,Authorization:token,'Content-Type':'application/json'},body:'{}'});
   if(!role.ok)return deny();
-  const result=await classroom({admin,params},b,{id:user.id,teacher:(await role.json())===true});
+  const enrolled=await school.role(user.id);
+  const result=await classroom({admin,params},b,{id:user.id,teacher:(await role.json())===true,teaching:enrolled.legacy?enrolled.teaching_cohort:null});
   return result.error==='denied'?deny():response(200,result,origin);
  }
  const assignment=await school.role(user.id);
  if(!assignment.legacy)return b.action==='schoolPlacement'?response(200,{},origin):deny();
  const [profile]=await admin('/rest/v1/sr_app_profiles?'+params({select:'active',user_id:'eq.'+user.id}));
  if(!profile?.active)return deny();
- if(b.action==='schoolPlacement')return response(200,{schoolStudent:true,level:assignment.level,cohort:assignment.cohort,assignedAt:assignment.assigned_at},origin);
+ if(b.action==='schoolPlacement')return response(200,{schoolStudent:true,schoolTeacher:!!assignment.teaching_cohort,level:assignment.level,cohort:assignment.cohort,assignedAt:assignment.assigned_at},origin);
  if(!['schoolCatalog','schoolOpen','schoolGrade','schoolLive'].includes(b.action))return deny();
  return response(200,await school.run(b,{user_id:user.id},false),origin);
 }

@@ -6,7 +6,7 @@ export async function classroom({admin,params},b,actor){
  const id=actor.id;
  if(!validId(id))return denied;
  const staff=b.side==='teacher';
- if(staff&&!actor.manager&&!actor.teacher)return denied;
+ if(staff&&!actor.manager&&!actor.teacher&&!actor.teaching)return denied;
  const get=(name,filters)=>admin('/rest/v1/'+name+'?'+params(filters));
  // Presentation defaults have no effect on access, assignment validation or submitted work.
  const panel=async()=> (await get('hb_classroom_panel',{id:'eq.1',select:'landing,steps,expanded,version'}))[0];
@@ -31,24 +31,24 @@ export async function classroom({admin,params},b,actor){
  // School managers use the same enrolled set as the management panel.
  // Workshop teachers only see members of their own active groups.
  async function audience(){
-  if(actor.manager){
+  const result=[];
+  if(actor.manager||actor.teaching){
    const [accounts,roles,profiles]=await Promise.all([
     all('hb_registered_accounts','user_id,username','user_id',{enabled:'eq.true'}),
-    all('hb_school_roster','user_id,manager,legacy,cohort,level','user_id'),
+    all('hb_school_roster','user_id,manager,legacy,cohort,level,teaching_cohort','user_id'),
     all('sr_app_profiles','user_id,display_name,active','user_id')
    ]);
    const byId=new Map(roles.map(v=>[v.user_id,v])),names=new Map(profiles.map(v=>[v.user_id,v]));
    const users=new Map(accounts.map(v=>[v.user_id,v.username]));
    for(const r of roles)if(r.legacy&&names.has(r.user_id))users.set(r.user_id,'');
-   const result=[];
    for(const [uid,name] of users){
     const r=byId.get(uid),p=names.get(uid);
+    if(!actor.manager&&(r?.cohort!==actor.teaching||r.teaching_cohort))continue;
     if(uid!==id&&!r?.manager&&p?.active!==false)result.push({id:uid,name:p?.display_name||name||'Ikaslea',group:null,cohort:r?.cohort||'',level:r?.level||''});
    }
-   return result;
+   if(!actor.teacher)return result;
   }
   const groups=await all('sr_groups','id,name','id',{teacher_id:'eq.'+id,archived:'eq.false'});
-  const result=[];
   for(const g of groups){
    const members=await all('sr_group_members','user_id','user_id',{group_id:'eq.'+g.id});
    for(let i=0;i<members.length;i+=75){
@@ -82,7 +82,7 @@ export async function classroom({admin,params},b,actor){
    }
    for(const r of list){r.author=names.get(r.teacher_id)||'Irakaslea';delete r.teacher_id}
   }
-  return {list,people,teacher:!!(actor.teacher||actor.manager),manager:!!actor.manager,...(defaults?{panel:defaults}:{})};
+  return {list,people,teacher:!!(actor.teacher||actor.manager||actor.teaching),teaching:staff?actor.teaching:undefined,manager:!!actor.manager,...(defaults?{panel:defaults}:{})};
  }
  if(b.op==='assign'&&staff){
   const targets=b.targets;

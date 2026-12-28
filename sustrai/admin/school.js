@@ -11,7 +11,7 @@ window.HBSchool=async function(root,cloud){
   return data;
  };
  let people=[],bank=[],selected='',mode='',version=0,objectURL='',busy=false,dirty=false;
- const q=s=>root.querySelector(s),groups=()=>[...new Set(people.map(p=>p.cohort).filter(Boolean))].sort();
+ const q=s=>root.querySelector(s),groups=()=>[...new Set(people.flatMap(p=>[p.cohort,p.teaching_cohort]).filter(Boolean))].sort();
  const say=(text,bad=false)=>{q('#hbNotice').textContent=text;q('#hbNotice').classList.toggle('alert',bad)};
  const control=(act,title,primary=false)=>'<button type="button" data-do="'+act+'" class="'+(primary?'primary':'soft')+'">'+title+'</button>';
  const submit=title=>'<button class="primary" type="submit">'+title+'</button>';
@@ -23,7 +23,7 @@ window.HBSchool=async function(root,cloud){
  function clearURL(){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=''}
  const canLeave=()=>!dirty||confirm('Gorde gabeko aldaketak galduko dira. Irten?');
  root.hidden=false;
- root.innerHTML='<div class="hb-tools"><nav aria-label="Administrazioa">'+control('students','Ikasleak')+'<a href="/#ikasgela/irakaslea">Ikasgela →</a><a href="/#ikasgela/panela">Irakasleen panela</a>'+control('bank','Ulermen-probak')+'</nav>'+control('refresh','Eguneratu')+'</div><p id="hbNotice" role="status" aria-live="polite"></p><div id="hbClass"></div>';
+ root.innerHTML='<div class="hb-tools"><nav aria-label="Administrazioa">'+control('students','Kontuak')+'<a href="/#ikasgela/irakaslea">Ikasgela →</a><a href="/#ikasgela/panela">Irakasleen panela</a>'+control('bank','Ulermen-probak')+'</nav>'+control('refresh','Eguneratu')+'</div><p id="hbNotice" role="status" aria-live="polite"></p><div id="hbClass"></div>';
  const body=q('#hbClass');
  async function reload(tab,id){
   const n=++version;
@@ -35,30 +35,38 @@ window.HBSchool=async function(root,cloud){
   if(tab==='bank'){bank=items.list;renderBank();if(id)await edit(id);return}
   people=items.list.sort((a,b)=>a.username.localeCompare(b.username,'eu'));
   selected=id==='new'?'':people.find(p=>p.id===id)?.id||people[0]?.id||'';
-  body.innerHTML='<div class="hb-tools"><h2>Ikasleak <small>'+people.length+' · '+groups().length+' talde</small></h2>'+control('add','+ Ikaslea sortu',true)+'</div>'+
-  '<div class="hb-class"><section class="card"><input id="hbSearch" type="search" aria-label="Bilatu ikaslea" placeholder="Izena edo erabiltzailea">'+
+  body.innerHTML='<div class="hb-tools"><h2>Ikasleak eta irakasleak <small>'+people.length+' · '+groups().length+' talde</small></h2>'+control('add','+ Kontua sortu',true)+'</div>'+
+  '<div class="hb-class"><section class="card"><input id="hbSearch" type="search" aria-label="Bilatu kontua" placeholder="Izena edo erabiltzailea">'+
   '<div class="pair"><select id="hbGroup" aria-label="Taldea"><option value="">Talde guztiak</option>'+options(groups())+'</select><select id="hbLevel" aria-label="Maila"><option value="">Maila guztiak</option>'+options(levels)+'</select></div><div id="hbRoster"></div></section><div id="hbStudent"></div></div>';
   for(const s of ['#hbSearch','#hbLevel','#hbGroup'])q(s).oninput=list;
   list();await details();
  }
  function list(){
-  const rows=people.filter(p=>(p.name+' '+p.username).toLowerCase().includes(q('#hbSearch').value.toLowerCase())&&(!q('#hbGroup').value||q('#hbGroup').value===p.cohort)&&(!q('#hbLevel').value||q('#hbLevel').value===p.level));
-  q('#hbRoster').innerHTML=rows.map(p=>'<button class="person" data-user="'+esc(p.id)+'" aria-pressed="'+(selected===p.id)+'"><span><strong>'+esc(p.name)+'</strong><small>@'+esc(p.username)+' · '+esc(p.cohort||'Talderik gabe')+'</small></span><b>'+esc(p.active?p.level||'—':'Itxita')+'</b></button>').join('')||'<p>Ez dago ikaslerik.</p>';
+  const rows=people.filter(p=>(p.name+' '+p.username).toLowerCase().includes(q('#hbSearch').value.toLowerCase())&&(!q('#hbGroup').value||q('#hbGroup').value===(p.teaching_cohort||p.cohort))&&(!q('#hbLevel').value||q('#hbLevel').value===p.level));
+  q('#hbRoster').innerHTML=rows.map(p=>'<button class="person" data-user="'+esc(p.id)+'" aria-pressed="'+(selected===p.id)+'"><span><strong>'+esc(p.name)+'</strong><small>@'+esc(p.username)+' · '+esc(p.teaching_cohort||p.cohort||'Talderik gabe')+'</small></span><b>'+esc(p.active?p.teaching_cohort?'Irakaslea':p.level||'Ikaslea':'Itxita')+'</b></button>').join('')||'<p>Ez dago ikaslerik.</p>';
  }
  async function details(){
   const n=++version,p=who(),area=q('#hbStudent');
   dirty=false;
   const assignment='<div class="pair">'+levelField(p?.level)+field('Taldea','<input name="cohort" list="hbGroups" maxlength="64" placeholder="Aukeratu edo sortu taldea" value="'+esc(p?.cohort)+'"><datalist id="hbGroups">'+options(groups())+'</datalist>')+'</div>';
+  const teaching=p?.teaching_cohort;
+  const teacherField=field('Irakaslearen taldea','<input required name="teaching" list="hbTeachingGroups" maxlength="64" placeholder="Aukeratu edo sortu taldea" value="'+esc(teaching||'')+'"><datalist id="hbTeachingGroups">'+options(groups())+'</datalist>');
+  const roleBox=p&&(p.active||teaching)?'<section class="hb-teach"><strong>'+(teaching?'Irakaslea · '+esc(teaching):'Ikaslea')+'</strong><form data-op="Teacher">'+teacherField+
+   '<p>Talde horretako ikasleei lanak esleitu eta bere entregak zuzendu ahal izango ditu. Ez da administratzaile izango.</p><div class="hb-tools">'+
+   submit(teaching?'Aldatu taldea':'Egin irakasle')+(teaching?control('revoke','Kendu irakasle-rola'):'')+'</div><p class="feedback" role="status"></p></form></section>':'';
   if(!p){
-   area.innerHTML='<form class="card" data-op="Create"><p class="eyebrow">IKASLE BERRIA</p><h2>Kontua sortu</h2>'+field('Erabiltzaile-izena','<input required name="username" minlength="3" maxlength="24" autocapitalize="none" autocomplete="off" placeholder="ane23" pattern="[a-zA-Z0-9][a-zA-Z0-9._\\-]{2,23}">')+
-   '<small>3–24 karaktere. Ez da posta elektronikorik behar.</small>'+assignment+'<div class="pair">'+password()+'</div><p>Eman sarbide-datuak ikasleari modu pribatuan. Bere kontuan alda dezake pasahitza.</p>'+submit('Sortu ikaslea')+'</form>';return;
+   area.innerHTML='<form class="card" data-op="Create"><p class="eyebrow">KONTU BERRIA</p><h2>Kontua sortu</h2>'+field('Erabiltzaile-izena','<input required name="username" minlength="3" maxlength="24" autocapitalize="none" autocomplete="off" placeholder="ane23" pattern="[a-zA-Z0-9][a-zA-Z0-9._\\-]{2,23}">')+
+   '<small>3–24 karaktere. Ez da posta elektronikorik behar.</small>'+field('Rola','<select name="role"><option value="student">Ikaslea</option><option value="teacher">Irakaslea</option></select>')+assignment+'<div class="pair">'+password()+'</div><p>Eman sarbide-datuak ikasleari modu pribatuan. Bere kontuan alda dezake pasahitza.</p>'+submit('Sortu kontua')+'</form>';
+   const create=q('[data-op=Create]');
+   create.elements.role.onchange=()=>{create.elements.cohort.required=create.elements.role.value==='teacher'};
+   return;
   }
-  area.innerHTML='<section class="card"><p class="eyebrow">IKASLEAREN FITXA</p><h2>'+esc(p.name)+' <small>@'+esc(p.username)+'</small></h2>'+
-   (p.active?'<a href="/#ikasgela/plan-'+esc(p.id)+'">Ikasketa plana esleitu →</a><form data-op="Assign">'+assignment+'<p>Esleitutako maila hurrengo sarreran aplikatuko da. Ikasleak beste maila bat ere landu dezake.</p>'+submit('Gorde esleipena')+'</form>'+
+  area.innerHTML='<section class="card"><p class="eyebrow">KONTUAREN FITXA</p><h2>'+esc(p.name)+' <small>@'+esc(p.username)+'</small></h2>'+roleBox+
+   (p.active?(teaching?'':'<a href="/#ikasgela/plan-'+esc(p.id)+'">Ikasketa plana esleitu →</a><form data-op="Assign">'+assignment+'<p>Esleitutako maila hurrengo sarreran aplikatuko da. Ikasleak beste maila bat ere landu dezake.</p>'+submit('Gorde esleipena')+'</form>')+
     (p.legacy?'<details><summary>Pasahitza berreskuratu</summary><form data-op="Recovery"><p>Kontu honek posta pertsonala erabiltzen du. Ikasleak esteka jasoko du pasahitz berria ezartzeko.</p>'+submit('Bidali esteka')+'</form></details>':
     '<details><summary>Pasahitza berrezarri</summary><form data-op="Reset"><p>Aurreko pasahitzak ez du balioko. Eman berria zuzenean ikasleari.</p><div class="pair">'+password()+'</div>'+submit('Aldatu pasahitza')+'</form></details>'):'<p>Kontua ez dago aktibo.</p>')+
    '</section><div id="hbReport" aria-live="polite"></div>';
-  if(!p.active)return;
+  if(!p.active||teaching)return;
   const el=q('#hbReport');el.innerHTML='<p>Bilakaera kargatzen…</p>';
   const d=await api('Report',{id:p.id});if(n!==version)return;
   const skill={listening:'Entzumena',reading:'Irakurmena',grammar:'Gramatika',vocabulary:'Hiztegia',verb:'Aditzak',audio:'Entzumena',verbs:'Aditzak',lexicon:'Hiztegia',declension:'Deklinabidea'};
@@ -135,14 +143,19 @@ window.HBSchool=async function(root,cloud){
   if(v.password&&(v.password!==v.repeat||v.password.trim().length<8||new TextEncoder().encode(v.password).length>72)){
    say('Pasahitzek berdinak izan behar dute (8 karaktere gutxienez eta 72 byte gehienez).',true);return;
   }
+  if(op==='Teacher'||op==='Create'&&v.role==='teacher'){
+   const team=(op==='Teacher'?v.teaching:v.cohort).trim();
+   if(!team)return say('Idatzi taldearen izena.',true);
+   if(!confirm((op==='Teacher'?who().name:v.username)+' · Irakasle izendatu? Taldea: '+team+' · Taldeko ikasleen izenak, mailak eta berari bidalitako lanak ikusi ahal izango ditu.'))return;
+  }
   if(op==='Recovery'&&!confirm(who().name+' · Bidali berreskuratze-esteka?'))return;
   if(op==='Reset'&&!confirm('@'+who().username+' · Pasahitza aldatu?'))return;
   button.disabled=busy=true;say('Gordetzen…');if(err)err.textContent='Gordetzen…';
   try{
-   const data=op==='Save'?await collect(form,v):{id:selected,username:(v.username||who()?.username||'').trim().toLowerCase(),level:v.level,cohort:v.cohort,password:v.password};
+   const data=op==='Teacher'?{id:selected,previous:who().teaching_cohort??null,teaching:v.teaching.trim()}:op==='Save'?await collect(form,v):{id:selected,username:(v.username||who()?.username||'').trim().toLowerCase(),level:v.level,cohort:v.cohort,password:v.password,...(op==='Create'?{teacher:v.role==='teacher'}:{})};
    const result=await api(op,data);
    await reload(mode,op==='Create'?result.id:mode==='students'?selected:null);
-   say(({Recovery:'Berreskuratze-esteka eskatuta.',Reset:'Pasahitza aldatuta.',Assign:'Esleipena gordeta.',Create:'Ikaslea sortuta.',Save:'Proba gordeta.'})[op]);
+   say(({Teacher:'Irakasle-rola gordeta. Berritu saioa.',Recovery:'Berreskuratze-esteka eskatuta.',Reset:'Pasahitza aldatuta.',Assign:'Esleipena gordeta.',Create:'Kontua sortuta.',Save:'Proba gordeta.'})[op]);
   }catch(ex){say(ex.message,true);if(err)err.textContent=ex.message}
   finally{busy=button.disabled=false;if(v.password){form.elements.password.value='';form.elements.repeat.value=''}}
  };
@@ -150,6 +163,11 @@ window.HBSchool=async function(root,cloud){
   const b=e.target.closest('button[data-do],button[data-user]');if(!b||busy)return;
   const action=b.dataset.do;
   try{
+   if(action==='revoke'){
+    const person=who();if(!person?.teaching_cohort||!confirm(person.name+' · Kendu irakasle-rola? Taldeko lanetarako sarbidea galduko du.'))return;
+    busy=true;await api('Teacher',{id:person.id,teaching:null,previous:person.teaching_cohort});
+    await reload('students',person.id);say('Irakasle-rola kenduta.');return;
+   }
    if(action==='sample'){
     if(!canLeave())return;
     busy=true;
