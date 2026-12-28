@@ -162,7 +162,7 @@ export async function checkWriting(ctx,origin){
   assert.equal(await q('#clRows a').count(),6);
   assert.equal(await q('.cl-meter strong').innerText(),'0 / 6');
   await q('#clSearch').fill('Iker');
-  assert.equal(await q('#clFilters [data-gela=all]').innerText(),'Denak · 3');
+  assert.equal(await q('#clFilters [data-gela=all] span').innerText(),'3');
   await q('#clRows a').first().click();
   await q('.cl-bar a[href="#ikasgela/irakaslea"]').first().click();
   assert.equal(await q('#clFilterLevel').inputValue(),'C2');

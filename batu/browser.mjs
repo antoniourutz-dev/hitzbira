@@ -255,6 +255,7 @@ try{
  console.log('BATU_IRAKASLEA 916 entries, private session, filters and JSON roundtrip OK');
  console.log('BATU_SAKON filter, ordering, recall, progress, workshop, transformations, writing and speaking OK');
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'commit'});await p.waitForURL('**/batu/#practice');
+ await p.locator('a[href="#practice/gramatika"]').click();
  await p.locator('a[href="#ariketak"]').first().waitFor();await sized();
  await p.goto(origin+'/laborategia/?aditzak=study&ikasi=lab',{waitUntil:'commit'});await p.waitForURL('**/batu/#lab');
  await p.locator('#sys').waitFor();await sized();

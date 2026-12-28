@@ -1,6 +1,6 @@
 import {clean,studentView,transition,day,field,levels,validId,invalid,denied,changed} from './workflow.js';
 // The gateway supplies the verified identity and roles. No client can choose its own role.
-const meta='id,student_id,group_id,batch,step,plan,level,kind,title,due,state,version,submitted_at,created_at';
+const meta='id,student_id,group_id,batch,step,plan,level,kind,lesson,title,due,state,version,submitted_at,created_at';
 const table='/rest/v1/hb_classwork?';
 export async function classroom({admin,params},b,actor){
  const id=actor.id;
@@ -8,6 +8,19 @@ export async function classroom({admin,params},b,actor){
  const staff=b.side==='teacher';
  if(staff&&!actor.manager&&!actor.teacher)return denied;
  const get=(name,filters)=>admin('/rest/v1/'+name+'?'+params(filters));
+ // Presentation defaults have no effect on access, assignment validation or submitted work.
+ const panel=async()=> (await get('hb_classroom_panel',{id:'eq.1',select:'landing,steps,expanded,version'}))[0];
+ if(b.op==='panelSave'||b.op==='panelRead'){
+  if(!staff||actor.manager!==true)return denied;
+  if(b.op==='panelRead')return {panel:await panel()};
+  const {landing,steps,expanded,version}=b;
+  if(!['todo','all'].includes(landing)||typeof expanded!=='boolean'||!Number.isSafeInteger(version)||version<1||version>=2147483647||
+     !Array.isArray(steps)||!steps.length||steps.length>4||new Set(steps).size!==steps.length||
+     !steps.every(k=>['exercise','read','write','listen'].includes(k)))return invalid;
+  const path='/rest/v1/hb_classroom_panel?'+params({id:'eq.1',version:'eq.'+version});
+  const [saved]=await admin(path,'PATCH',{landing,steps,expanded,version:version+1},'return=representation');
+  return saved?{panel:saved}:changed;
+ }
  async function all(name,select,order,filters={}){
   const rows=[];
   for(let offset=0;;offset+=500){
@@ -46,7 +59,7 @@ export async function classroom({admin,params},b,actor){
   return result;
  }
  const owner=staff?{teacher_id:'eq.'+id}:{student_id:'eq.'+id};
- const people=staff?await audience():[];
+ const [people,defaults]=await Promise.all([staff?audience():[],staff&&b.op==='list'?panel().catch(()=>null):null]);
  const allowed=new Set(people.map(p=>p.id+':'+(p.group||'')));
  let memberships;
  if(!staff&&!actor.internal){
@@ -69,7 +82,7 @@ export async function classroom({admin,params},b,actor){
    }
    for(const r of list){r.author=names.get(r.teacher_id)||'Irakaslea';delete r.teacher_id}
   }
-  return {list,people,teacher:!!(actor.teacher||actor.manager),manager:!!actor.manager};
+  return {list,people,teacher:!!(actor.teacher||actor.manager),manager:!!actor.manager,...(defaults?{panel:defaults}:{})};
  }
  if(b.op==='assign'&&staff){
   const targets=b.targets;

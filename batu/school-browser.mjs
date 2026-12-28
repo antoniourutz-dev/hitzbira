@@ -59,7 +59,7 @@ export async function schoolChecks(p,origin){
  await open('sorta/C2-17','.lib-tabs');await size();
  await open('berbetan','#lvPick');await size();assert.equal(await p.locator('#lvStart').innerText(),'Saioa hasi');
  console.log('HB_LIBURU numeric index, editorial page, workbook choice, production and layouts OK');
- await open('home','.eg-start');
+ await open('home','.desk-more summary');await p.locator('.desk-more>details>summary').click();await p.locator('.eg-start').waitFor();
  await p.fill('.eg-jump input','357');await p.click('.eg-jump button');
  await p.locator('.eg-list a[href="#fitxa/partitiboa"]').waitFor();await size();
  await p.fill('.eg-jump input','§ 3.2.2');await p.click('.eg-jump button');
@@ -149,7 +149,16 @@ export async function schoolChecks(p,origin){
   };
   window.SustraiCloud={ready:Promise.resolve(),headers:async h=>h,canSaveStories:()=>true,storage:sessionStorage,flush(){},profile:()=>profile,user:()=>({id:'mock'}),client:()=>({}),internal:()=>true,isAdmin:()=>true,
    student:async(action,b)=>{
-    if(action==='schoolList')return {data:{list}};
+    if(action==='schoolClassroom'){
+    const panel=JSON.parse(sessionStorage.getItem('mock-panel')||'null')||{version:1,landing:'todo',expanded:false,steps:['exercise','read','write']};
+    if(b.op==='panelRead')return {data:{panel}};
+    if(b.op==='panelSave'){
+     const changed={...b,version:panel.version+1};
+     sessionStorage.setItem('mock-panel',JSON.stringify(changed));return {data:{panel:changed}};
+    }
+    return {data:{teacher:true,manager:true,list:[],people:[{id:'one',group:null,level:'B1',name:'Ane'}],panel}};
+   }
+   if(action==='schoolList')return {data:{list}};
     if(action==='schoolBank')return {data:{list:bank}};
     if(action==='schoolCreate'){list.push({id:'synthetic',name:b.username,username:b.username,level:b.level,cohort:b.cohort,active:true});return {data:{id:'synthetic'}}}
     if(action==='schoolAssign'){list[0].level=b.level;return {data:{ok:true}}}
@@ -183,8 +192,20 @@ export async function schoolChecks(p,origin){
  await p.locator('#hbItems fieldset').nth(2).waitFor();
  assert(await p.locator('input[type=file]').evaluate(el=>el.files[0]?.size>50000));
  assert.equal(await p.inputValue('[name=published]'),'no');
- await p.goto(origin+'/#home');await p.locator('.hero').waitFor();
+ await p.goto(origin+'/#home');await p.locator('#clRoom .desk-heading').waitFor();
  assert((await p.locator('#settings .level').innerText()).includes('A2'));
+ await p.click('a[href="#ikasgela/panela"]');await p.locator('.desk-editor').waitFor();await size();
+ for(const value of ['exercise','read','write'])await p.uncheck('.desk-editor input[value='+value+']');
+ assert(await p.locator('.desk-editor button[type=submit]').isDisabled());
+ await p.check('.desk-editor [value=listen]');await p.check('.desk-editor [value=all]');await p.check('.desk-editor [name=expanded]');
+ await p.click('.desk-editor button[type=submit]');await p.click('a[href="#ikasgela/plan"]');
+ await p.locator('#clBuild').waitFor();assert.equal(await p.locator('#clTasks summary').count(),1);
+ assert.match(await p.locator('#clTasks summary').innerText(),/Entzun eta idatzi/);
+ assert(await p.locator('#clLibrary[open]').isVisible());await size();
+ await p.click('[data-pick=write]');await p.click('[data-gela=add]');
+ assert.equal(await p.locator('#clTasks summary').count(),2);
+ console.log('HB_DESK shared defaults, preview, empty selection, new plan and manual override OK');
+ await open('eguna','.hero');
  await p.route('**/api/elkarrizketa',r=>r.fulfill({json:r.request().method()==='GET'?{ready:true}:{token:'synthetic',setup:{model:'mock'}}}));
  await open('berbetan','#lvPick');await p.click('#lvStart');
  await p.locator('#lvText').getByText('Zer moduz?').waitFor({timeout:8000});

@@ -23,7 +23,7 @@ window.HBSchool=async function(root,cloud){
  function clearURL(){if(objectURL)URL.revokeObjectURL(objectURL);objectURL=''}
  const canLeave=()=>!dirty||confirm('Gorde gabeko aldaketak galduko dira. Irten?');
  root.hidden=false;
- root.innerHTML='<div class="hb-tools"><nav aria-label="Administrazioa">'+control('students','Ikasleak')+'<a href="/#ikasgela/irakaslea">Ikasgela · Planak eta zuzenketak →</a>'+control('bank','Ulermen-probak')+'</nav>'+control('refresh','Eguneratu')+'</div><p id="hbNotice" role="status" aria-live="polite"></p><div id="hbClass"></div>';
+ root.innerHTML='<div class="hb-tools"><nav aria-label="Administrazioa">'+control('students','Ikasleak')+'<a href="/#ikasgela/irakaslea">Ikasgela →</a><a href="/#ikasgela/panela">Irakasleen panela</a>'+control('bank','Ulermen-probak')+'</nav>'+control('refresh','Eguneratu')+'</div><p id="hbNotice" role="status" aria-live="polite"></p><div id="hbClass"></div>';
  const body=q('#hbClass');
  async function reload(tab,id){
   const n=++version;
