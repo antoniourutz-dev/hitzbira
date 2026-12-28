@@ -290,3 +290,11 @@
  .hb-home-links:has(.desk-start) .hb-resume{grid-column:1/-1}
  .hb-home-links:has(.desk-start) .hb-resume span{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
 }
+.cl .cl-roster{margin:20px 0}
+.cl .cl-roster summary{cursor:pointer;font-size:19px;font-weight:750;padding:10px 0}
+.cl .cl-pupil{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 18px;margin:8px 0;background:white;color:#163631;border:1px solid #dbe3da;border-radius:16px}
+.cl .cl-pupil:hover,.cl .cl-pupil:focus-visible{background:#f4faf6;border-color:#237764}
+.cl .cl-pupil span{background:#def2e9;color:#006e5e;padding:8px;border-radius:10px;font-weight:750}
+.cl .cl-pupil b{overflow-wrap:anywhere}
+.cl .cl-pupil strong{color:#006e5e;font-size:14px}
+@media(max-width:520px){.cl .cl-pupil{grid-template-columns:auto 1fr;gap:4px 12px}.cl .cl-pupil span{grid-row:1/3}.cl .cl-pupil strong{grid-column:2}}
