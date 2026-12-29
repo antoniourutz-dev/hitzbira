@@ -1,13 +1,6 @@
 'use strict';
 // Each scene belongs to an existing lesson. Reuse its review queue, storage
 // boundary and writing/recording workspace. Never store raw gap answers or audio.
-// The final task replaces the opening instruction, while the scene stays available.
-function HBSceneContext(r){
- return r.lesson==='aurkeztu'?'Hondartzan zaude. Maialenek ez zaitu ezagutzen.':r.context;
-}
-function HBSceneBrief(r){
- return 'Hasierako egoera · '+HBSceneContext(r)+'\n\nOrain · '+r.task;
-}
 const HBBizia=(()=>{
  const stages=['Aukeratu','Aldatu','Osatu','Erantzun'];
  const list=lv=>HBEsaldiak.filter(r=>r.level===lv);
