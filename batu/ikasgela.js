@@ -91,12 +91,18 @@ function HBGela({cloud,show,root,esc,I,say,go}){
  }
  const feedbackKey=t=>'sustrai-gela-feedback-'+t.id;
  const unread=t=>['revise','done'].includes(t.state)&&read(feedbackKey(t))!==t.version;
-   const hasDraft=t=>{
-    if(!waiting(t))return false;
-    const key='sustrai-gela-ikaslea-'+t.id+'-';
-    if(t.state==='revise')return !!read(key+'editing');
-    return Object.values(read(key+'0-open')||{}).some(v=>typeof v==='string'&&v.trim());
-   };
+ const hasDraft=t=>{
+  if(!waiting(t))return false;
+  const key='sustrai-gela-ikaslea-'+t.id+'-';
+  if(t.state==='revise')return !!read(key+'editing');
+  return Object.values(read(key+'0-open')||{}).some(v=>typeof v==='string'&&v.trim());
+ };
+ function feedbackLinks(list,primary){
+  const fresh=list.filter(t=>t!==primary&&unread(t));
+  if(!fresh.length)return '';
+  const links=fresh.map(t=>a(dest(false,t.id),'<span><b>'+titles[t.state]+'</b> · '+esc(t.title)+'</span><strong>Irakurri →</strong>','cl-new')).join('');
+  return fresh.length===1?links:'<details class="cl-roster hb-feedback"><summary>Iritzi berriak · '+fresh.length+'</summary>'+links+'</details>';
+ }
  async function refresh(){
   const target=document.getElementById('hbToday'),notice=document.getElementById('hbNotice');
   if(guest||teacher||!target||!notice||!cloud.student)return;
@@ -107,14 +113,14 @@ function HBGela({cloud,show,root,esc,I,say,go}){
    return;
   }
   remember(false,r);
-  const rows=sorted(r.list,false),next=rows.find(waiting),fresh=rows.find(t=>t!==next&&unread(t));
+  const rows=sorted(r.list,false),next=rows.find(waiting);
   if(next){
    const action=hasDraft(next)?'Jarraitu':next.state==='revise'?'Berridatzi':'Hasi';
    const old=target.querySelector('.bz-copy a.primary');
    if(old)notice.innerHTML=a(old.getAttribute('href'),'Nire praktika · '+esc(target.querySelector('h1')?.textContent||'Jarraitu')+' →','back');
    target.innerHTML='<section class="bz-home"><div class="bz-art bz-p1" aria-hidden="true"></div><div class="bz-copy"><div class="eyebrow">IKASGELA · '+esc(next.level)+' · '+titles[next.state]+'</div><h1>'+esc(next.title)+'</h1><p>'+esc(next.author||'Irakaslea')+' · '+date(next)+'</p>'+a(dest(false,next.id),action+I('arrow',18),'primary')+'</div></section>';
   }
-  if(fresh)notice.insertAdjacentHTML('afterbegin',a(dest(false,fresh.id),'Iritzi berria · '+esc(fresh.title)+' →','cl-new'));
+  notice.insertAdjacentHTML('afterbegin',feedbackLinks(rows,next));
  }
  // Display links to the existing workshop, keeping its revisions and drafts there.
  async function workshop(el,staff){
@@ -295,8 +301,7 @@ function HBGela({cloud,show,root,esc,I,say,go}){
       a('#ikasgela/plan','Plana edo ataza '+I('arrow',18),'cl-bright')+'</div>'+HBDesk.illustration(true)+'</section>';
      return;
     }
-    const fresh=!staff&&all.find(t=>t!==todo[0]&&unread(t));
-    const next=todo[0]||fresh;
+    const next=todo[0]||(!staff&&all.find(unread));
     const action=staff?'Zuzendu':next?.state==='done'?'Irakurri':next&&hasDraft(next)?'Jarraitu':next?.state==='revise'?'Berridatzi':'Hasi';
     const caption=staff?'Zuzentzeko · '+todo.length:next?.state==='done'?'Iritzi berria':next?.state==='revise'?'Irakaslearen iritzia · Berridatzi':'Hurrengo ataza';
     const title=next?next.title:staff?!students.length?data.teaching?'Oraindik ez dago ikaslerik':'Hasi zure taldea':'Dena egunean':!rows.length?'Ongi etorri':pending.length?'Irakaslearen zain':'Dena eginda';
@@ -308,7 +313,7 @@ function HBGela({cloud,show,root,esc,I,say,go}){
     q('Overview').innerHTML='<section class="cl-feature"><div><small>'+esc(next?caption:staff?'Irakaslea':'Ikaslea')+'</small><h2>'+esc(title)+'</h2><p>'+detail+'</p>'+
       (next?a(linkTo(next),action+I('arrow',18),'cl-bright'):!staff?a('#practice','Landu ariketak '+I('arrow',17),'cl-bright'):!students.length&&data.manager?a('/admin/#berria','Gehitu ikaslea','cl-bright'):'')+
       '</div>'+HBDesk.illustration(staff)+meter+'</section>'+
-      (fresh&&fresh!==next?a(linkTo(fresh),'<span><b>Iritzi berria</b> · '+esc(fresh.title)+'</span><strong>Irakurri →</strong>','cl-new'):'');
+      (staff?'':feedbackLinks(all,next));
    }
    if(!rows.length&&inline&&(!staff||!students.length))q('Overview').hidden=true;
    function paint(){

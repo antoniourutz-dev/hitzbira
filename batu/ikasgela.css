@@ -338,3 +338,8 @@
  .cl .cl-meter progress{width:100%}
 }
 #content #orLex{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+
+#hbNotice .cl-new{flex-wrap:wrap}
+#hbNotice .hb-feedback{min-width:0;width:100%;margin:0}
+#hbNotice .hb-feedback summary{cursor:pointer;padding:12px 0;font-weight:700;color:#075147}
+#hbNotice .hb-feedback .cl-new{display:flex;justify-content:space-between}

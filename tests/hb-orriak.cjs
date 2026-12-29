@@ -98,3 +98,33 @@ assert.equal(sortedJobs[0],jobs[2]);
 assert.equal(sortedJobs[1],jobs[3]);
 assert.equal(ctx.HBTaskOrder(jobs,true,'2026-03-03')[0],jobs[1]);
 console.log('HB_DESK shared search, 162 assignments, level and deadline priorities OK');
+
+// Home must keep all feedback reachable while putting the due task first.
+(async()=>{
+ const today='2026-12-29';
+ const box=()=>({isConnected:true,innerHTML:'',querySelector:()=>null,insertAdjacentHTML(_,html){this.innerHTML+=html}});
+ const els={hbToday:box(),hbNotice:box()};
+ const factory=vm.runInNewContext(fs.readFileSync('batu/ikasgela.js','utf8')+';HBGela',{
+  document:{getElementById:k=>els[k]},HBClassFlow:{day:date=>date.toISOString().slice(0,10)},
+  Date:class extends Date{constructor(value){super(value||today)}}
+ });
+ const task=(id,state,due)=>({id,state,due,level:'A2',title:id,author:'Irakaslea',version:1,step:1});
+ let rows=[task('correction','done','2026-12-25'),task('rewrite','revise','2027-01-05'),task('today','open',today),task('draft','open','2027-01-09')];
+ const drafts=new Map([['sustrai-gela-ikaslea-draft-0-open','{"body":"zati bat"}']]);
+ const cloud={user:()=>({id:'student'}),canSaveStories:()=>true,storage:{getItem:k=>drafts.get(k)},student:async(op,body)=>{
+  assert.equal(op,'schoolClassroom');assert.equal(body.op,'list');assert.equal(body.side,'student');return {data:{list:rows}};
+ }};
+ const gel=factory({cloud,esc:t=>String(t),I:()=>''});
+ await gel.refresh();
+ assert(els.hbToday.innerHTML.includes('ikaslea-today'));
+ assert(els.hbNotice.innerHTML.includes('ikaslea-correction'));
+ assert(els.hbNotice.innerHTML.includes('ikaslea-rewrite'));
+ rows=rows.filter(t=>t.id!=='today');await gel.refresh();
+ assert(els.hbToday.innerHTML.includes('ikaslea-draft'));
+ assert(els.hbToday.innerHTML.includes('Jarraitu'));
+ rows=rows.filter(t=>t.id!=='draft');await gel.refresh();
+ assert(els.hbToday.innerHTML.includes('ikaslea-rewrite'));
+ els.hbToday.isConnected=false;els.hbToday.innerHTML='replaced';await gel.refresh();
+ assert.equal(els.hbToday.innerHTML,'replaced');
+ console.log('HB_GAUR deadlines, multiple unread corrections, drafts, future revision and stale view OK');
+})().catch(err=>{console.error(err);process.exitCode=1});

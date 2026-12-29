@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 // is resized in place, so this also exercises orientation and live resizing.
 export async function layoutChecks(p,origin){
  const routes=[
+  ['#ikasgela/ikaslea','#clRows a'],['#ikasgela/irakaslea','#clRows a'],['#ikasgela/taldeak','.cl-pupil'],
+  ['#ikasgela/atazak','#clSearch'],['#ikasgela/plan','#clBuild'],['#practice/materialak','#hbMatches a'],
+  ['#practice/q=baldintza','#hbDeep b'],['#bilatu/q=baldintza','#orHits .or-card'],
   ['#home','.hero'],['#esaldiak','.bz-cards'],['#esaldia/omen','.bz-stage'],['#aurkibidea','.eg-chapters'],['#aurkibidea/3','.eg-sections'],['#orrialdea/357','.eg-leaf'],['#orria/ego-A2-3-1','#orForm'],['#practice','#hbMatches'],['#lib','.g-open'],['#fitxa/kontzesioa-c1','.g-drill'],
   ['#koadernoak','.sk-cover'],['#ariketak','.h-band'],['#ariketak/17','.h-item'],['#irakaslea/14.34b','#yrPanel'],
   ['idazlanak/tailerra/?eskola=','.ik-grid'],['idazlanak/tailerra/?eskola=c7-1','#ikForm'],['idazlanak/tailerra/?simulazioa=C1','.ik-grid'],['#exam','.exams'],['#notes','.stat'],['#bidea','.wb-step'],['#lanak','.wb-covers'],
