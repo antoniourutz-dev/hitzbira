@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const files=[...fs.readFileSync('batu/index.html','utf8').matchAll(/src="\/batu\/(\w+)\.js/g)].map(m=>m[1]).filter(x=>!['app','shell','berbetan'].includes(x));
-const ctx=vm.runInNewContext(files.map(f=>fs.readFileSync('batu/'+f+'.js','utf8')).join('\n')+'\n;({createHBGrammar,HBProbak,HBOrriak,HBAzaldu,B:Batu,D:BatuData})',{document:{addEventListener(){}},URLSearchParams});
+const ctx=vm.runInNewContext(files.map(f=>fs.readFileSync('batu/'+f+'.js','utf8')).join('\n')+'\n;({HBTaskOrder,HBClassBank,createHBGrammar,HBProbak,HBOrriak,HBAzaldu,B:Batu,D:BatuData})',{document:{addEventListener(){}},URLSearchParams});
 const env={...ctx,db:{lv:'A2'},btn:()=>'',esc:s=>String(s??''),link:(url,t)=>'<a>'+t+'</a>',I:()=>'',bank:{cards:[]},store:{getItem:()=>null}};
 const g=ctx.createHBGrammar(env),probak=ctx.HBProbak(env);
 const engine=ctx.HBOrriak({...env,g,probak}),pages=[...engine.pages.values()],ids=new Set();
@@ -80,3 +80,21 @@ assert.equal(Object.keys(ctx.HBAzaldu).length,72);
 const entries=engine.entries();
 assert(!entries.some(t=>!t.title||!t.url||t.url.includes('undefined')));
 console.log('HB_ORRIA',pages.length,'pages',ids.size,'prompts',refs.length,'workbook references',entries.length,'local entries',Object.keys(ctx.HBAzaldu).length,'guides');
+
+assert.equal(engine.lookup(entries,'19.12')[0].url,'#orria/k19-2');
+assert(engine.lookup(entries,'partitivo').some(r=>r.url==='#fitxa/partitiboa'));
+assert(engine.lookup(entries,'baldintza').length>100);
+assert(engine.lookup(entries,'banu nuke','B2').some(r=>r.url==='#esaldia/hipotesia'));
+assert(engine.lookup(entries,'condicional','C1').every(r=>!r.lv||r.lv==='C1'));
+for(const lv of ctx.D.levels){
+ const bank=ctx.HBClassBank(lv);
+ assert.equal(bank.length,27);
+ assert(bank.every(t=>t.brief&&t.goal&&t.title));
+}
+assert(!ctx.HBClassBank('A1')[0].brief.includes('ez non zauden'));
+const jobs=[{state:'revise',due:'2026-03-08'},{state:'sent',due:'2026-03-01'},{state:'open',due:'2026-03-03'},{state:'open',due:'2026-03-09',draft:true}];
+const sortedJobs=ctx.HBTaskOrder(jobs,false,'2026-03-03',t=>t.draft);
+assert.equal(sortedJobs[0],jobs[2]);
+assert.equal(sortedJobs[1],jobs[3]);
+assert.equal(ctx.HBTaskOrder(jobs,true,'2026-03-03')[0],jobs[1]);
+console.log('HB_DESK shared search, 162 assignments, level and deadline priorities OK');

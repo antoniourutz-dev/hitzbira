@@ -256,6 +256,8 @@ try{
  console.log('BATU_SAKON filter, ordering, recall, progress, workshop, transformations, writing and speaking OK');
  await p.goto(origin+'/laborategia/?atala=bidea',{waitUntil:'commit'});await p.waitForURL('**/batu/#practice');
  await p.locator('a[href="#practice/gramatika"]').click();
+ const moreLevels=p.locator('.hb-other:has(a[href="#ariketak"]) > summary');
+ if(await moreLevels.count())await moreLevels.click();
  await p.locator('a[href="#ariketak"]').first().waitFor();await sized();
  await p.goto(origin+'/laborategia/?aditzak=study&ikasi=lab',{waitUntil:'commit'});await p.waitForURL('**/batu/#lab');
  await p.locator('#sys').waitFor();await sized();
@@ -266,7 +268,7 @@ try{
    await p.setViewportSize({width,height:860});
    await p.goto(origin+'/idazlanak/tailerra/?gaiak=C1');
    await p.locator('#twLocal .tw-brief').first().waitFor();
-   assert.equal(await p.locator('#hbGlobalTabs a').count(),6);
+   assert.equal(await p.locator('#hbGlobalTabs a').count(),4);
    assert.equal(await p.locator('#twLocal .tw-brief').count(),8);
    await sized();
    await p.locator('[data-tw="task:hb01"]').click();
@@ -287,7 +289,7 @@ try{
  for(const path of ['/ivap/','/habe/','/baliabideak/','/gramatika/','/jokoak/','/ariketak/','/mi-espacio/','/idazlanak/']){
    await p.goto(origin+path,{waitUntil:'domcontentloaded'});
    await p.locator('#hbGlobalTabs a').first().waitFor({state:'attached'});
-   assert.equal(await p.locator('#hbGlobalTabs a').count(),6);
+   assert.equal(await p.locator('#hbGlobalTabs a').count(),4);
    if(['/ivap/','/habe/'].includes(path))assert.equal(await p.locator('#tabs').count(),1);
    for(const width of [360,1040,1366]){
      await p.setViewportSize({width,height:840});
@@ -295,6 +297,12 @@ try{
      assert(fits,'Header overflow '+path+' '+width);
    }
  }
+ await p.goto(origin+'/#practice');await p.locator('#hbFind').fill('baldintza');
+ const matches=await p.locator('#hbDeep b').innerText();
+ await p.locator('#hbMatches a[href^="#"]').first().click();await p.locator('.hb-return').first().click();
+ assert.equal(await p.locator('#hbFind').inputValue(),'baldintza');
+ await p.locator('#hbDeep a').first().click();await p.locator('#orHits b').first().waitFor();
+ assert.equal(await p.locator('#orHits b').first().innerText(),matches);
  await p.goto(origin+'/#practice');await p.locator('#hbFind').fill('idazlan');
  assert.equal(await p.locator('#hbMatches a[href="/idazlanak/tailerra/"]').count(),1);
  await p.locator('#hbMatches a[href="/idazlanak/tailerra/"]').click();

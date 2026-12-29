@@ -1,35 +1,46 @@
-/* One route map for the dashboard, the learning pages and the workshop. */
+/* Shared by the study desk, classroom and standalone modules.
+   The view follows the user's role. Only the server grants classroom access. */
 window.HBShell=(()=>{
- const tabs=[
-  ['home','Gaur','M3 10 12 3l9 7v11h-7v-7h-4v7H3z'],
-  ['practice','Landu','M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 6v15'],
-  ['listen','Entzun','M3 14v-3a9 9 0 1 1 18 0v3M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z'],
-  ['studio','Idatzi','M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4M13 21h8'],
-  ['exam','Azterketak','M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6'],
-  ['notes','Koadernoa','M6 3h13v18H6zM3 7h5M3 12h5M3 17h5M11 8h5M11 12h3']
- ];
- const icon=d=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+ const home='M3 10 12 3l9 7v11h-7v-7h-4v7H3z';
+ const book='M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 6v15';
+ const group='M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6';
+ const notes='M3 3h17v18H3zM7 3v18M10 8h6M10 12h5';
+ const check='M6 4H4v17h16V4h-3M8 2h8v5H8zM8 14l3 3 5-6';
+ const icon=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
  const header=document.querySelector('header.site-header');
  const secondary=header?.querySelector('.site-nav');
- function draw(active,count=0){
-   const el=secondary||header.querySelector('#tabs');
-   el.innerHTML=tabs.map(([id,label,d])=>{
-     const url=id==='studio'?'/idazlanak/tailerra/':(secondary?'/':'')+'#'+id;
-     return '<a href="'+url+'" '+(active===id?'aria-current="page"':'')+'>'+icon(d)+label+(id==='notes'&&count?'<b>'+Number(count)+'</b>':'')+'</a>';
-   }).join('');
+ const isStaff=()=>{
+  const profile=window.SustraiCloud?.profile?.();
+  return !!(profile?.school||profile?.schoolTeacher||profile?.teacher);
+ };
+ function draw(active,count=0,staff=isStaff(),demo=false){
+  const el=secondary||header?.querySelector('#tabs');
+  if(!el)return;
+  const tabs=staff?[
+   [demo?'ikasgela/irakaslea':'home','Gaur',home],
+   ['ikasgela/taldeak','Taldeak',group],['ikasgela/atazak','Atazak',check],
+   [demo?'practice/materialak':'practice','Materialak',book]
+  ]:[['home','Gaur',home],['practice','Landu',book],['ikasgela','Ikasgela',group],['notes','Koadernoa',notes]];
+  const selected=staff?({home:0,groups:1,tasks:2}[active]??3):({home:0,ikasgela:2,notes:3}[active]??1);
+  el.setAttribute('aria-label',staff?'Irakaslearen menua':'Ikaslearen menua');
+  el.innerHTML=tabs.map(([id,label,d],i)=>{
+    const url=(secondary?'/':'')+'#'+id;
+    return '<a href="'+url+'" '+(selected===i?'aria-current="page"':'')+'>'+icon(d)+label+
+     (id==='notes'&&count?'<b aria-label="'+Number(count)+' berrikusteko">'+(count>99?'99+':Number(count))+'</b>':'')+'</a>';
+  }).join('');
  }
  if(header){
-   header.classList.add('hb-top');
-   if(secondary){
-     const path=location.pathname.split('/')[1];
-     const active=({idazlanak:'studio',ivap:'exam',habe:'exam',azterketak:'exam',irakurmena:'exam',ahozkoa:'exam','mi-espacio':'notes','irakurgaia.html':'home'})[path]||'practice';
-     secondary.className=''; secondary.id='hbGlobalTabs';
-     draw(active);
-     const old=document.querySelector('nav.tabbar');
-     if(old)old.remove();
-     const plan=header.querySelector('.hb-trigger');
-     if(plan)plan.insertAdjacentHTML('beforebegin','<a class="hb-grammar" href="/#lib" aria-label="Gramatika">'+icon(tabs[1][2])+'<span>Gramatika</span></a>');
-   }
+  header.classList.add('hb-top');
+  if(secondary){
+   const path=location.pathname.split('/')[1];
+   const render=()=>draw(path==='mi-espacio'?'notes':path==='admin'?'groups':path==='idazlanak'&&location.search.includes('irakaslea')?'tasks':'practice');
+   secondary.className=''; secondary.id='hbGlobalTabs';
+   render();
+   window.SustraiCloud?.ready?.then(render);
+   document.querySelector('nav.tabbar')?.remove();
+   const plan=header.querySelector('.hb-trigger');
+   if(plan)plan.insertAdjacentHTML('beforebegin','<a class="hb-grammar" href="/#lib" aria-label="Gramatika">'+icon(book)+'<span>Gramatika</span></a>');
+  }
  }
- return {draw};
+ return {draw,isStaff};
 })();

@@ -28,6 +28,9 @@ export async function biziaChecks(ctx,origin){
  };
  try{
   await p.goto(origin+'/#home');await sizes('.bz-home');
+  assert.match(await q('#settings .level').innerText(),/A1/);
+  await q('#settings .level').click();await q('[data-act=level][data-val=C1]').click();
+  await q('.bz-home a[href="#esaldia/omen"]').waitFor();
   await q('.bz-home .primary').click();await sizes('#bz-pick0');
   await click('pick1');
   assert.equal(await q('.bz-option:disabled').count(),2);
