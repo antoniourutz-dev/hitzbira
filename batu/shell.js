@@ -2,6 +2,7 @@
    The view follows the user's role. Only the server grants classroom access. */
 window.HBShell=(()=>{
  const home='M3 10 12 3l9 7v11h-7v-7h-4v7H3z';
+ const search='M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6';
  const book='M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 6v15';
  const group='M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6';
  const notes='M3 3h17v18H3zM7 3v18M10 8h6M10 12h5';
@@ -39,7 +40,7 @@ window.HBShell=(()=>{
    window.SustraiCloud?.ready?.then(render);
    document.querySelector('nav.tabbar')?.remove();
    const plan=header.querySelector('.hb-trigger');
-   if(plan)plan.insertAdjacentHTML('beforebegin','<a class="hb-grammar" href="/#lib" aria-label="Gramatika">'+icon(book)+'<span>Gramatika</span></a>');
+   if(plan)plan.insertAdjacentHTML('beforebegin','<a class="hb-grammar" href="/#bilatu" aria-label="Bilatu">'+icon(search)+'<span>Bilatu</span></a>');
   }
  }
  return {draw,isStaff};

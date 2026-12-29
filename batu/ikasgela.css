@@ -337,3 +337,4 @@
  .cl .cl-meter{flex-wrap:wrap}
  .cl .cl-meter progress{width:100%}
 }
+#content #orLex{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}

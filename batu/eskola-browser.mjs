@@ -185,6 +185,10 @@ export async function checkWriting(ctx,origin){
   assert.match(await q('.cl-bright').innerText(),/Jarraitu/);
   await q('.cl-bright').click();
   assert.equal(await q('#clText').inputValue(),'Nire lehen zirriborroa');
+  await p.goto(origin+'/#ikasgela/atazak');await q('#clSearch').fill('Iker');
+  await q('#clRows a').first().click();await q('#clView h1').waitFor();
+  await q('.cl-bar a[href="#ikasgela/atazak"]').first().click();
+  assert.equal(await q('#clSearch').inputValue(),'Iker');
   await p.goto(origin+'/#ikasgela/taldeak');await q('a[href^="#ikasgela/plan~taldea~"]').first().click();
   assert.match(await q('#clTarget option:checked').innerText(),/Itsasoa/);
   await p.goto(origin+'/#practice/materialak');await q('a[href^="#ikasgela/plan~"]').first().click();

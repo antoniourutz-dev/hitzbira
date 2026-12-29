@@ -274,7 +274,7 @@ function practice(){
  const staffBank=staff?HBClassBank(db.lv):[];
  function assignments(term){
   if(!staff)return '';
-  const rows=staffBank.map((t,i)=>({url:'#ikasgela/plan~'+db.lv+'~'+i,title:t.title,head:t.title.toLowerCase(),body:(t.brief+' '+t.goal+' '+(t.lesson||'')).toLowerCase(),lv:db.lv,type:'plan'}));
+  const rows=staffBank.map((t,i)=>({url:'#ikasgela/plan~'+db.lv+'~'+i,title:t.title,head:t.title.toLowerCase(),body:[t.brief,t.goal,t.lesson,...(t.items||[]).map(x=>x.prompt+' '+x.why)].join(' ').toLowerCase(),lv:db.lv,type:'plan'}));
   const matches=orriak.lookup(rows,term);
   const links=matches.map(r=>[''+r.url,'edit',r.title,db.lv+' · Ikusi eta esleitu']);
   return '<div class="row hb-next"><h2>Esleitzeko prest · '+db.lv+'</h2>'+link('#ikasgela/plan','Plana sortu →','back')+'</div>'+
@@ -300,12 +300,14 @@ function practice(){
       updating=false;all=orriak.entries();filterList();
      });
     }
+    all=orriak.entries();
     const results=orriak.lookup(all,term),mine=orriak.lookup(all,term,db.lv);
     deep.setAttribute('aria-busy',String(updating));
     deep.innerHTML='<div class="rail"><b role="status">'+(updating?'Bilatzen…':results.length+' emaitza')+'</b>'+link('#bilatu/'+args,'Denak eta iragazkiak →','back')+
-      (mine.length?link('#bilatu/'+args+'&l='+db.lv,db.lv+' · '+mine.length,'soft tiny'):'')+'</div>';
+      (mine.length?link('#bilatu/'+args+'&l='+db.lv,db.lv+' · '+mine.length,'soft tiny'):'')+orriak.extraButton()+'</div>';
+    orriak.wireLex(deep.querySelector('#orLex'),filterList);
     out.innerHTML=assignments(term)+(results.length?grid(results.slice(0,10).map(r=>[r.url,'book',r.title,(r.only?.join(' / ')||r.lv||'A1 – C2')+' · '+r.label]))+
-      (results.length>10?link('#bilatu/'+args,'Ikusi '+results.length+' emaitzak →','back'):''):'<p>Saiatu hitz laburrago batekin edo '+link(base,'kendu iragazkia','back')+'.</p>');
+      (results.length>10?link('#bilatu/'+args,'Ikusi '+results.length+' emaitzak →','back'):''):updating||deep.querySelector('#orLex')?.disabled?'<p role="status">Bilatzen…</p>':'<p>Saiatu hitz laburrago batekin edo '+link(base,'kendu iragazkia','back')+'.</p>');
     return;
    }
    if(!group){
@@ -906,7 +908,7 @@ function route(){
  const [route,arg]=location.hash.slice(1).split('/');
  if(['case','exam'].includes(route)&&Object.hasOwn(D.exams,arg))examOrg=arg;
  if(route==='case')return [1,2].includes(db.circuits[examOrg]?.part)?startCase():exam();
- const routes={home,eguna:home,bilduma:()=>probak.collection.page(arg),lotu:()=>probak.transfer(arg),ikasgela:()=>gela.page(arg),practice,esaldiak:()=>bizia.catalogue(arg),esaldia:()=>bizia.page(arg),aurkibidea:()=>grammar.folio.index(arg),orrialdea:()=>grammar.folio.index(arg,true),orriak:()=>orriak.index(arg),orria:()=>orriak.sheet(arg),bilatu:()=>orriak.search(arg),berbetan:berba.page,irakurri:()=>probak.reading(arg),proba:()=>probak.open(arg),bitartekotza:()=>probak.mediation(arg),sendotu:()=>recovery.page(arg),akatsak:()=>recovery.bank(arg),bidea:path.dashboard,lanak:()=>path.book(arg),unitatea:()=>path.unit(arg),testua:()=>path.reading(arg),idatzi:()=>path.compose(arg),egiturak:()=>path.catalogue('egiturak'),aditzak:()=>path.catalogue('aditzak'),hitzak:()=>path.catalogue('hitzak'),city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:()=>{mediaLevel=D.levels.includes(arg)?arg:'all';listening()},path:paths,notes,review,lib:()=>grammar.lib(arg),liburua:()=>grammar.book.chapter(arg),sorta:()=>grammar.book.workbook(arg),sakon:()=>grammar.sakon.index(arg),koadernoak:()=>grammar.sakon.workshops(arg),ariketak:()=>grammar.sakon.hari.page(arg),irakaslea:()=>HBReview({s:grammar.sakon,show,esc,link,back},arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
+ const routes={home,eguna:home,bilduma:()=>probak.collection.page(arg),lotu:()=>probak.transfer(arg),ikasgela:()=>gela.page(arg),practice,esaldiak:()=>bizia.catalogue(arg),esaldia:()=>bizia.page(arg),aurkibidea:()=>grammar.folio.index(arg),orrialdea:()=>grammar.folio.index(arg,true),orriak:()=>orriak.index(arg),orria:()=>orriak.sheet(arg),bilatu:()=>orriak.search(arg),berbetan:berba.page,irakurri:()=>probak.reading(arg),proba:()=>probak.open(arg),bitartekotza:()=>probak.mediation(arg),sendotu:()=>recovery.page(arg),akatsak:()=>recovery.bank(arg),bidea:path.dashboard,lanak:()=>path.book(arg),unitatea:()=>path.unit(arg),testua:()=>path.reading(arg),idatzi:()=>path.compose(arg),egiturak:()=>path.catalogue('egiturak',arg),aditzak:()=>path.catalogue('aditzak',arg),hitzak:()=>path.catalogue('hitzak',arg),city:cityMap,scene:()=>startCity(/^(?:[0-9]|1\d|2[0-3])$/.test(arg)?+arg:L()*4),listen:()=>{mediaLevel=D.levels.includes(arg)?arg:'all';listening()},path:paths,notes,review,lib:()=>grammar.lib(arg),liburua:()=>grammar.book.chapter(arg),sorta:()=>grammar.book.workbook(arg),sakon:()=>grammar.sakon.index(arg),koadernoak:()=>grammar.sakon.workshops(arg),ariketak:()=>grammar.sakon.hari.page(arg),irakaslea:()=>HBReview({s:grammar.sakon,show,esc,link,back},arg),atal:()=>grammar.lab.map(arg),bizi:()=>grammar.lab.live(arg),erronka:()=>grammar.lab.exam(arg),fitxa:()=>grammar.page(arg),course,lab,custom,exam,talk:()=>produce(talkItem(L())),daily:()=>daily(),life,write:draft,voice,
   story:()=>startStory(/^[0-5]$/.test(arg)?+arg:chapterIndex()),
   remote:()=>/^[\w-]{1,60}$/.test(arg)?remote(arg):course(),audio:()=>probak.audio(/^(?:[0-9]|1[0-2])$/.test(arg)?+arg:0)};
  return (Object.hasOwn(routes,route)?routes[route]:home)();

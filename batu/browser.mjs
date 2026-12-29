@@ -312,6 +312,16 @@ try{
  await p.locator('#twResults button').first().click();
  await p.locator('#twAids details').first().waitFor();
  assert((await p.locator('#tw-prompt').inputValue()).length>0);
+ await p.goto(origin+'/#bilatu/q=egin');
+ await p.locator('#orSearch [name=t]').selectOption('aditzak');
+ await p.locator('#orLex:not(:disabled)').waitFor({timeout:20000});
+ const verb=p.locator('#orHits .or-card[href^="#aditzak/"]').first();
+ if(await verb.count()){
+  await verb.click();await p.locator('#wb-text').waitFor();
+  await p.locator('.hb-return').click();await p.locator('#orSearch').waitFor();
+  assert.equal(await p.locator('#orSearch [name=t]').inputValue(),'aditzak');
+  console.log('HB_LEXICON combined index, exercise and filter return OK',await p.locator('#orLex').innerText());
+ }else assert.match(await p.locator('#orLex').innerText(),/osatu gabe/);
  console.log('HB_SHELL learning sections, separate exam tabs, activity search, online writing and support OK');
  for(const width of [350,820,1440]){
    await p.setViewportSize({width,height:844});

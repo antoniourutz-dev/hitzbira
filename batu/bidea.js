@@ -293,14 +293,14 @@ function createHBBidea({recovery,B,D,g,db,store,cloud,canSave,today,finish,link,
   hitzak:['Hitzak testuan','lexiko_sarrerak','id,lema,kategoria,definizio_didaktikoa_eu,erabilera_joskera,adibide_originala_eu',q=>q.eq('berrikusi_behar_da',false),
    r=>[r.kategoria,r.lema,r.definizio_didaktikoa_eu,'Erabili «'+r.lema+'» testuinguru berri batean. Berridatzi esaldia hitz hori erabili gabe, esanahiari eutsiz.',r.adibide_originala_eu,r.erabilera_joskera]]
  };
- const cache=new Map(),filters={};
- async function catalogue(name){
-  const [title,table,cols,filter,shape]=sources[name];
-  show('<section class="wb">'+back('lanak','Lan-koadernoak')+'<h1>'+title+'</h1>'+rail(...Object.keys(sources).map(v=>link('#'+v,sources[v][0],v===name?'primary tiny':'soft tiny'))) +
-   '<section id="wb-data" class="wb-panel"><p role="status">Materiala kargatzen…</p></section></section>');
-  const host=el('wb-data');
-  if(!cache.has(name)){
-   try{
+ const cache=new Map(),filters={},pending=new Map();
+ // Reuse the published, access-controlled exercise banks. Requests are shared
+ // with their original pages and are never made by the landing page.
+ async function sourceItems(name){
+  if(cache.has(name))return cache.get(name);
+  if(pending.has(name))return pending.get(name);
+  const [,table,cols,filter,shape]=sources[name];
+  const job=(async()=>{
     const rows=[];
     for(let i=0;i<5000;i+=500){
      const {data:list,error}=await filter(cloud.client().from(table).select(cols)).order('id').range(i,i+499);
@@ -310,12 +310,32 @@ function createHBBidea({recovery,B,D,g,db,store,cloud,canSave,today,finish,link,
     const items=rows.map(r=>[name+'-'+r.id,...shape(r)]).filter(a=>a[2]&&a[3]&&a[5]).sort((a,b)=>a[2].localeCompare(b[2],'eu'));
     if(!items.length)throw Error();
     cache.set(name,items);
-   }catch{
-    host.innerHTML='<p>Ezin izan dugu materiala kargatu. Egiaztatu konexioa eta sarbidea.</p>'+rail(link('#'+name,'Saiatu berriro'),link('#lanak','Tokiko ariketak'));return;
-   }
+    return items;
+  })();
+  pending.set(name,job);
+  try{return await job}finally{pending.delete(name)}
+ }
+ async function vocabulary(){
+  const names=Object.keys(sources),batches=await Promise.allSettled(names.map(sourceItems));
+  return {partial:batches.some(b=>b.status==='rejected'),rows:batches.flatMap((b,i)=>b.status==='fulfilled'?b.value.map(([id,category,title,info])=>({
+   url:'#'+names[i]+'/'+encodeURIComponent(id),type:names[i],title,info,category
+  })):[])};
+ }
+ async function catalogue(name,arg=''){
+  const [title]=sources[name];
+  show('<section class="wb">'+back('lanak','Lan-koadernoak')+'<h1>'+title+'</h1>'+rail(...Object.keys(sources).map(v=>link('#'+v,sources[v][0],v===name?'primary tiny':'soft tiny'))) +
+   '<section id="wb-data" class="wb-panel"><p role="status">Materiala kargatzen…</p></section></section>');
+  const host=el('wb-data');
+  try{await sourceItems(name)}catch{
+   if(host.isConnected)host.innerHTML='<p>Ezin izan dugu materiala kargatu. Egiaztatu konexioa eta sarbidea.</p>'+rail(link('#'+name,'Saiatu berriro'),link('#lanak','Tokiko ariketak'));return;
   }
   if(!host.isConnected)return;
   const items=cache.get(name),f=filters[name]??={q:'',cat:'',count:12};
+  if(arg){
+   const item=items.find(r=>encodeURIComponent(r[0])===arg);
+   if(item)return openItem(item[0]);
+   say('Ez da sarrera aurkitu. Bilatu zerrendan.');
+  }
   const groups=[...new Set(items.map(x=>x[1]).filter(Boolean))].sort();
   host.innerHTML='<p>Hautatu egoera bat, idatzi zure adibidea eta alderatu ereduarekin.</p><div class="wb-search"><label>Bilatu<input id="wb-q" type="search" value="'+esc(f.q)+'"></label><label>Multzoa<select id="wb-cat"><option value="">Guztiak</option>'+groups.map(v=>'<option '+(v===f.cat?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label></div><p role="status" id="wb-total"></p><div class="wb-list" id="wb-list"></div><button class="soft" id="wb-more">Gehiago</button>';
   function render(){
@@ -342,6 +362,6 @@ function createHBBidea({recovery,B,D,g,db,store,cloud,canSave,today,finish,link,
   const rec=r?link('#unitatea/'+r.id,esc(r.title),'soft'):'';
   return '<div class="wb-follow">'+label('Nire ibilbidea')+rail(rec,link('#bidea','Ikusi hurrengo urratsa'+I('arrow',15),'back'))+'</div>';
  }
- return {observe,dashboard,banner,after,book,unit,reading,compose,catalogue,
+ return {observe,dashboard,banner,after,book,unit,reading,compose,catalogue,vocabulary,
   actions:{wbMix:mixed,wbPersonal:printMix,wbTrain:train,wbRecall:recall,wbTest:test,wbPrint:lv=>paper(g.track(lv)),wbSheet:id=>paper([books.get(id)]),wbRead:comprehension,wbOpen:openItem}};
 }

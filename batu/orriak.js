@@ -213,6 +213,31 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
  const fold=s=>String(s||'').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  const synonyms=['idazmena escritura idazlan','deklinabidea declinacion kasuak','ahozkoa oral mintzamena','aditzak verbos aditza','bitartekotza mediacion','entzumena escucha audio','irakurmena lectura','ariketak ejercicios','gramatika gramatica','partitiboa partitivo','lokailuak conectores','baldintza condicional','erlatiboa relativo','izenordainak pronombres','nork ergativo','nori dativo','galdegaia foco','nahiz aunque kontzesioa','ortografia idazkera','hitzordena orden','juntagailuak conjunciones'].map(x=>x.split(' '));
  let cached;
+ const lexLabels={hitzak:'Hiztegia',aditzak:'Aditzak',egiturak:'Esapideak'};
+ Object.assign(types,lexLabels);
+ let lex=[],loading,lexState='off';
+ function extraButton(){
+  return '<button type="button" class="soft tiny" id="orLex" '+(lexState==='busy'?'disabled':'')+' aria-pressed="'+(lexState==='ready')+'">'+
+   ({off:'Hitzak, aditzak eta esapideak ere bilatu',busy:'Hiztegia kargatzen…',ready:'Hiztegia ere aktibo · '+lex.length+' · Kendu',partial:'Hiztegia osatu gabe · Saiatu berriro'})[lexState]+'</button>';
+ }
+ async function includeVocabulary(enabled=true){
+  if(loading)return loading;
+  if(!enabled){lex=[];lexState='off';cached=null;return}
+  lexState='busy';
+  loading=path.vocabulary().then(({partial,rows})=>{
+   lex=rows;lexState=partial?'partial':'ready';cached=null;
+  }).catch(()=>{lexState='partial'}).finally(()=>{loading=null});
+  return loading;
+ }
+ function wireLex(button,redraw,resetType){
+  if(!button)return;
+  if(loading)loading.then(()=>{if(button.isConnected)redraw()});
+  button.onclick=()=>{
+   const enable=lexState!=='ready';
+   if(!enable)resetType?.();
+   includeVocabulary(enable);redraw();
+  };
+ }
  function entries(){
   const source=g.catalogue();
   if(cached?.source===source&&cached.level===db.lv&&cached.minutes===db.minutes)return cached.rows;
@@ -239,6 +264,11 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
    add(url,only?.length===1?only[0]:'','lab',title,info,section);
    rows[rows.length-1].only=only;
   }
+  for(const item of lex){
+   const only=item.type==='egiturak'?['C1','C2']:null;
+   add(item.url,'',item.type,item.title,item.info,item.category);
+   rows.at(-1).only=only;
+  }
   cached={rows,source,level:db.lv,minutes:db.minutes};
   return rows;
  }
@@ -259,7 +289,7 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
    // Topic searches start with an explanation, a worksheet and a scene.
    // Preserve the original order for numbers and free-text queries.
    if(/\b(baldintza\w*|condicional|banu|nuke|hipotesia)\b/.test(q)){
-    const order=['fitxa','orria','bizia','text','audio','med','lab'];
+    const order=['fitxa','orria','bizia','aditzak','egiturak','hitzak','text','audio','med','lab'];
     first.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));
    }
    return first.concat(rows.filter(r=>!first.includes(r)));
@@ -279,12 +309,17 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
    for(const name of ['q','l','t'])if(!data.get(name))data.delete(name);
    const target='#bilatu'+(data.size?'/'+data:'');
    if(location.hash!==target)history.replaceState({},'',target);
+   if(Object.hasOwn(lexLabels,type)&&lexState==='off')includeVocabulary();
+   all=entries();
    const results=lookup(all,raw,lv,type);
    out.innerHTML='<div class="or-tools"><b role="status">'+results.length+' emaitza</b>'+(!lv?link('#bilatu/'+new URLSearchParams({q:raw,l:db.lv,t:type}),'Nire maila · '+db.lv,'back'):'')+
     (lv?link('#bilatu/'+new URLSearchParams({q:raw,t:type}),'Maila guztietan bilatu','back'):'')+
-    (raw?link('#lib/q='+encodeURIComponent(raw),'Gramatikako aurkibidean bilatu','back'):'')+'</div>'+
-    (results.length?'<div class="or-cards">'+results.slice(0,limit).map(r=>link(r.url,'<small>'+esc((r.only?.join(' / ')||r.lv||'A1 – C2')+' · '+r.label)+'</small><strong>'+esc(strip(r.title))+'</strong><span>'+esc(cut(r.info))+'</span>','or-card')).join('')+'</div>':'<p>Saiatu hitz laburrago batekin edo '+link('#bilatu','kendu iragazkiak','back')+'.</p>')+
+    extraButton()+'</div>'+
+    (results.length?'<div class="or-cards">'+results.slice(0,limit).map(r=>link(r.url,'<small>'+esc((r.only?.join(' / ')||r.lv||'A1 – C2')+' · '+r.label)+'</small><strong>'+esc(strip(r.title))+'</strong><span>'+esc(cut(r.info))+'</span>','or-card')).join('')+'</div>' :loading?'<p role="status">Bilatzen…</p>':'<p>Saiatu hitz laburrago batekin edo '+link('#bilatu','kendu iragazkiak','back')+'.</p>')+
     (results.length>limit?'<button id="orMore" class="soft" type="button">Gehiago ikusi · '+(results.length-limit)+'</button>':'');
+   wireLex(out.querySelector('#orLex'),draw,()=>{
+    if(Object.hasOwn(lexLabels,type))form.elements.t.value='';
+   });
    const more=out.querySelector('#orMore');if(more)more.onclick=()=>{limit+=24;history.replaceState({...history.state,hbLimit:limit}, "",location.href);draw();out.querySelectorAll('.or-card')[limit-24]?.focus()};
   }
   form.oninput=()=>{limit=24;draw()};form.onsubmit=e=>{e.preventDefault();draw();out.querySelector('a.or-card')?.focus()};
@@ -299,5 +334,5 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
  function entry(){
   return '<nav class="or-entry" aria-label="Ikasmateriala">'+link('#bilatu',I('search')+'Bilatu gaia, adibidea edo ariketa','or-find')+link('#orriak/'+db.lv,I('practice',18)+'Ariketa-orriak · '+db.lv,'primary')+'</nav>';
  }
- return {pages,index,sheet,search,entry,entries,lookup};
+ return {pages,index,sheet,search,entry,entries,lookup,extraButton,wireLex};
 }
