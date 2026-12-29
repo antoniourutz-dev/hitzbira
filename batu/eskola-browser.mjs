@@ -130,6 +130,9 @@ export async function checkWriting(ctx,origin){
   await p.goto(origin+'/#ikasgela/irakaslea');
   await q('.cl-bright').click();await q('#clFeedback').waitFor();
   await q('[name=strength]').fill('Proposamen ona.');
+  await q('a[href="#esaldia/hipotesia"]').click();
+  await q('.hb-return').click();await q('#clFeedback').waitFor();
+  assert.equal(await q('[name=strength]').inputValue(),'Proposamen ona.');
   await q('[name=note]').fill('Begiratu baldintza.');
   await q('[name=next]').fill('Osatu beste adibide bat.');
   await q('#clFeedback .cl-btn').click();await q('.cl-feedback').waitFor();
@@ -148,7 +151,13 @@ export async function checkWriting(ctx,origin){
   await q('[data-gela=reinforce]').click();await q('#clBuild').waitFor();
   assert.match(await q('textarea[data-field=brief]').inputValue(),/Idatzi lagunari/);
   await q('.cl-switch a').last().click();await q('a[href="#ikasgela/plan"]').click();
+  assert.equal(await q('#clTarget').inputValue(),'');
+  assert(await q('#clBuild [type=submit]').isDisabled());
   await q('#clTarget').selectOption('2');
+  await q('[data-gela=preview]').click();await q('#clStudentView[open]').waitFor();
+  assert.equal(await q('#clStudentView article').count(),3);
+  assert.equal(await q('#clStudentView [data-field=key],#clStudentView [type=submit]').count(),0);
+  await q('#clStudentView button').click();
   for(const [level,title] of Object.entries({A1:'Lagun bati gonbita',A2:'Plan aldaketa',B1:'Ibilaldia antolatu',B2:'Herriko zerbitzuak',C1:'Etxebizitza eta datuak',C2:'Artxiboaren etorkizuna'})){
    await q('#clLevel').selectOption(level);
    assert.equal(await q('#clTasks details').count(),3);
@@ -176,6 +185,16 @@ export async function checkWriting(ctx,origin){
   assert.match(await q('.cl-bright').innerText(),/Jarraitu/);
   await q('.cl-bright').click();
   assert.equal(await q('#clText').inputValue(),'Nire lehen zirriborroa');
+  await p.goto(origin+'/#ikasgela/atazak');await q('#clSearch').fill('Iker');
+  await q('#clRows a').first().click();await q('#clView h1').waitFor();
+  await q('.cl-bar a[href="#ikasgela/atazak"]').first().click();
+  assert.equal(await q('#clSearch').inputValue(),'Iker');
+  await p.goto(origin+'/#ikasgela/taldeak');await q('a[href^="#ikasgela/plan~taldea~"]').first().click();
+  assert.match(await q('#clTarget option:checked').innerText(),/Itsasoa/);
+  await p.goto(origin+'/#practice/materialak');await q('a[href^="#ikasgela/plan~"]').first().click();
+  await q('#clBuild').waitFor();assert.equal(await q('#clTasks summary').count(),1);
+  assert.equal(await q('#clTarget').inputValue(),'');
+  await q('#clTarget').selectOption('2');assert.equal(await q('#clTasks summary').count(),1);
   await sizes();
   console.log('HB_CLASSROOM_UI review, correction, second delivery, approval, reinforcement and cohort OK');
   assert.deepEqual(errors,[]);

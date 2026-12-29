@@ -18,12 +18,12 @@ const brand=(await read('batu/index.html')).match(/<a class="brand".*?<\/a>/)[0]
 let unified=0;
 for(const name of await fs.readdir('dist',{recursive:true})){
  if(!name.endsWith('.html'))continue;
- let html=updateHead(await read(join('dist',name))).replace(/(\/(?:auth|progress-kit|mi-espacio\/app)\.js)\?v=[^"]+/g,'$1?v=hb-user-4').replace(/(\/ikasi\/(?:model|plan)\.js)\?v=[^"]+/g,'$1?v=20261223-eskola');
+ let html=updateHead(await read(join('dist',name))).replace(/(\/(?:auth|progress-kit|mi-espacio\/app)\.js)\?v=[^"]+/g,'$1?v=hb-user-4').replace(/(\/ikasi\/(?:model|plan)\.js)\?v=[^"]+/g,'$1?v=20261229-maila');
  if(name==='mi-espacio/index.html')html=html.replace('Sartu edo erregistratu','Saioa hasi').replace('Sortu kontua','Hasi saioa');
  if(name==='aditzak/index.html')html=html.replace('<head>',"<head><script>if(new URLSearchParams(location.search).has('atala'))location.replace('/batu/#lab')</script>");
  if(html.includes('class="site-header"')&&html.includes('class="site-nav"')){
    html=html.replace(/<a class="site-brand"[^>]*>[\s\S]*?<\/a>/,brand)
-     .replace('</head>','<link rel="stylesheet" href="/batu/shell.css?v=34">\n<link rel="stylesheet" href="/batu/pantailak.css?v=1">\n<script defer src="/batu/shell.js?v=33"></script>\n</head>')
+     .replace('</head>','<link rel="stylesheet" href="/batu/shell.css?v=40">\n<link rel="stylesheet" href="/batu/pantailak.css?v=2">\n<script defer src="/batu/shell.js?v=40"></script>\n</head>')
      .replace(/(<meta name="theme-color" content=")[^"]+/, '$1#fbfaf6');
    unified++;
  }

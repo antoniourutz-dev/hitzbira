@@ -39,8 +39,8 @@ body[data-hb] :is(.hb-sheet,.hb-context,.hb-banner,.hb-row,.hb-work,.hb-bridge) 
 @media(max-width:1030px){
  body header.site-header.hb-top{--s-header-h:64px;gap:8px}
  .hb-top .brand{margin-right:auto}
- body header.hb-top :is(#tabs,#hbGlobalTabs){position:fixed;inset:auto 0 0;z-index:48;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) repeat(2,minmax(0,1.22fr));padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--s-line);gap:0;box-sizing:border-box}
- .hb-top :is(#tabs,#hbGlobalTabs) a{min-width:0;display:flex;flex-direction:column;gap:5px;min-height:54px;font-size:clamp(9px,2.52vw,12px);letter-spacing:-.025em}
+ body header.hb-top :is(#tabs,#hbGlobalTabs){position:fixed;inset:auto 0 0;z-index:48;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.18fr);padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--s-line);gap:0;box-sizing:border-box}
+ .hb-top :is(#tabs,#hbGlobalTabs) a{min-width:0;display:flex;flex-direction:column;gap:5px;min-height:54px;font-size:clamp(12px,3.2vw,14px);letter-spacing:-.025em}
  .hb-top :is(#tabs,#hbGlobalTabs) a svg{display:block;width:21px;height:21px}
  .hb-top :is(#tabs,#hbGlobalTabs) a[aria-current]{background:var(--s-primary-soft);border-radius:13px}
  .hb-top :is(#tabs,#hbGlobalTabs) a[aria-current]:after,body.focus-mode header.hb-top :is(#tabs,#hbGlobalTabs){display:none}
@@ -57,7 +57,7 @@ body[data-hb] :is(.hb-sheet,.hb-context,.hb-banner,.hb-row,.hb-work,.hb-bridge) 
  .hb-top .hb-ring{display:none}
  .hb-studio-link{padding:14px;gap:10px}
 }
-@media(max-width:380px){.hb-top a.brand{font-size:20px}.hb-top a.brand svg{width:22px;margin-right:3px}body header.site-header.hb-top{padding-inline:7px;gap:4px}.hb-top :is(#tabs,#hbGlobalTabs) a{font-size:8.7px}}
+@media(max-width:380px){.hb-top a.brand{font-size:20px}.hb-top a.brand svg{width:22px;margin-right:3px}body header.site-header.hb-top{padding-inline:7px;gap:4px}.hb-top :is(#tabs,#hbGlobalTabs) a{font-size:12px}}
 .hb-find{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
 #hbFind{flex:1 1 270px;min-width:0;max-width:640px;border:1px solid #b7c8c3;background:white;border-radius:13px;font:inherit;padding:12px 16px}
 #hbMatches h2{margin:30px 0 15px}

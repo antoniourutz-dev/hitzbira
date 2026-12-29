@@ -480,11 +480,15 @@
       complete('grammar');feedback('grammar');
     };
   }
+  function startingLevel(){
+    const saved=store?.getItem(Bidaia.key);
+    return saved?Bidaia.load(saved).level:cloud?.profile?.()?.level||'A1';
+  }
   function boot(ok=true){
     writable=ok!==false&&cloud?.canSaveStories?.()!==false;
     try{store=cloud?.storage||localStorage;}catch{writable=false;}
     if(!writable)store=null;
-    const history=Bidaia.load(store?.getItem(Bidaia.key));
+    const history={level:startingLevel()};
     profile=M.load(store?.getItem(M.key),today,history.level);
     if(!profile.sixLevels && !profile.configured && page==='home' && history.level!==profile.prefs.level)profile.prefs.level=history.level;
     refresh();
@@ -508,7 +512,7 @@
     if(!writable)return;
     today=M.day();
     const raw=store.getItem(M.key);
-    profile=M.load(raw,today,Bidaia.load(store.getItem(Bidaia.key)).level);
+    profile=M.load(raw,today,startingLevel());
     window.hbStorySummary?.();
     refresh();
   }

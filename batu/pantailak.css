@@ -118,7 +118,7 @@
  body .hb-top #settings{gap:4px}
  body .hb-top a.brand {font-size:19px}
  body .hb-top a.brand svg {width:20px;margin-right:2px}
- body .hb-top :is(#tabs,#hbGlobalTabs) a{font-size:clamp(8px,2.55vw,9.5px);letter-spacing:-.04em}
+ body .hb-top :is(#tabs,#hbGlobalTabs) a{font-size:12px;letter-spacing:-.02em}
  #content .paper,#content .wb-panel,#content .sr-panel {padding:15px}
  #content .quick,#content .resource{gap:10px;padding-inline:12px}
  #content .resource strong,#content .quick strong {font-size:17px}

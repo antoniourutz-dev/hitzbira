@@ -116,15 +116,20 @@
    ${field('paste','Edo itsatsi hemen','',50000,4)}${btn('parse','Banatu atalak')}</details>`;
  function home(){
    doc=null;
+   const fallback=cloud.profile?.()?.level||'A1';
+   const level=HitzPlan.load(cloud.storage.getItem(HitzPlan.key),HitzPlan.day(),fallback).prefs.level;
    const drafts=local(),rows=mine(),pending=rows.filter(d=>d.status==='itzulita'&&!rows.some(v=>v.parent_id===d.id)&&!drafts.some(v=>v.previous===d.id));
    start('mine',`<div class="hb-row hb-apart"><h2>Nire idazlanak</h2>${btn('refresh','Eguneratu')}</div>
     ${S.briefs(assignments,groups)}
+    ${pending.length?`<div class="hb-oat"><b>Berridazteko prest</b>${pending.map(item).join('')}</div>`:''}
+    ${drafts.map(item).join('')}
+    <div class="hb-row"><a href="?gaiak=${level}">${level} · Aukeratu gaia →</a><a href="?tutorea=${level}">Idazketa tutorea →</a></div>
+    ${level==='C1'?'':'<details class="hb-fold"><summary>C1 · Idazten ikasi eta simulazioak</summary>'}
     ${school.feature()}
     <div class="hb-row">${btn('eskola','Ikusi 168 ariketak →','hb-go')+btn('azproba:C1','HABE · IVAP · HEO')}</div>
-    ${pending.length?`<div class="hb-oat"><b>Berridazteko prest</b>${pending.map(item).join('')}</div>`:''}
+    ${level==='C1'?'':'</details>'}
     <div class="tw-start"><div><small>A1 — C2 · 14 gai gidatu</small><h3>${drafts.length?'Beste gai bat probatu':'Zer idatziko dugu gaur?'}</h3><p>Mezu laburretik iritzi-artikulura. Aukeratu maila eta prestatu lehen paragrafoa.</p></div>${btn('catalogue','Aukeratu gaia →','hb-go')}</div>
-    ${drafts.map(item).join('')}
-    <div class="hb-row">${btn('new','Idazten hasi →','hb-go')}<a href="?tutorea=C1">Idazketa tutorea →</a><a href="/idazlanak/">IVAP eta HABEko atazak →</a></div>
+    <div class="hb-row">${btn('new','Idazten hasi →','hb-go')}<a href="/idazlanak/">IVAP eta HABEko atazak →</a></div>
     ${importBox()}${rows.length?'<h2>Bidalketak</h2>'+rows.map(item).join(''):''}`);
  }
  function display(d){

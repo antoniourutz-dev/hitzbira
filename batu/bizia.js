@@ -112,7 +112,7 @@ function createHBBizia({db,D,B,root,esc,I,link,back,btn,show,save,today,finish,p
   const bar='<ol class="bz-steps">'+stages.map((t,i)=>'<li'+(i===s.step?' aria-current="step"':'')+' class="'+(i<s.step?'bz-done':'')+'"><b>'+(i<s.step?I('ok',14):i+1)+'</b>'+t+'</li>').join('')+'</ol>';
   const intro=(body)=>{
    show('<section class="bz-session"><div class="row">'+back('esaldiak/'+r.level,'Egoerak')+tag(r.level+' · '+r.where)+'</div>'+bar+
-    '<div class="bz-stage'+(s.step?' bz-short':'')+'"><div class="bz-scene">'+art(r)+'<div>'+tag('Esaldi bizia')+'<h1>'+esc(r.title)+'</h1><p>'+esc(r.context)+'</p></div></div>'+
+    '<div class="bz-stage'+(s.step?' bz-short':'')+'"><div class="bz-scene">'+art(r)+'<div>'+tag('Esaldi bizia')+'<h1>'+esc(r.title)+'</h1>'+(s.step<3?'<p>'+esc(r.context)+'</p>':'')+'</div></div>'+
     '<div class="bz-work">'+body+'</div></div>'+(!canSave?'<p class="meta">Saio honetan ez da aurrerapenik gordeko.</p>':'')+'</section>');
    if(el('next'))el('next').onclick=()=>{s.step++;commit(s);page(id)};
   };
@@ -187,12 +187,12 @@ function createHBBizia({db,D,B,root,esc,I,link,back,btn,show,save,today,finish,p
    return;
   }
   if(s.step===3){
-   intro('<h2>Zure txanda</h2><p>'+esc(r.task)+'</p><div class="rail">'+button('talk',I('mic',18)+'Ahoz erantzun')+button('write',I('edit',18)+'Idatziz erantzun','soft')+'</div>'+
+   intro('<details><summary>Hasierako egoera</summary><p>'+esc(HBSceneContext(r))+'</p></details><h2>Zure txanda</h2><p>'+esc(r.task)+'</p><div class="rail">'+button('talk',I('mic',18)+'Ahoz erantzun')+button('write',I('edit',18)+'Idatziz erantzun','soft')+'</div>'+
      '<small>Alderatu ereduarekin eta baloratu zeure lana. Grabazioa zuk bakarrik entzungo duzu, eta ez da kontuan gordeko.</small>');
    const respond=oral=>produce({
     id:'bizia-'+id+(oral?'-oral':'-text'),scene:id,title:r.title,tag:r.level+' · '+r.where+' · 4 / 4',back:'esaldia/'+id,
-    oral,requireVoice:oral,textOnly:!oral,task:oral?'speaking':'writing',lead:r.task,text:r.context,model:r.model,checks:r.why,
-    criteria:['Eskatutakoari erantzun diot','Mezua solaskideari egokitu diot','Ñabardura zaindu dut · '+r.axes[0][1]+' / '+r.axes[0][2]],
+    oral,requireVoice:oral,textOnly:!oral,task:oral?'speaking':'writing',lead:'',text:r.task,model:r.model,checks:r.why,
+    criteria:id==='aurkeztu'?['Nire izena esan dut','Non nagoen esan dut','Maialeni non dagoen galdetu diot']:['Eskatutakoari erantzun diot','Mezua solaskideari egokitu diot','Ñabardura zaindu dut · '+r.axes[0][1]+' / '+r.axes[0][2]],
     onDone(pts){
      if(s.step!==3)return;
      s.pts=pts;s.oral=oral;s.runs++;s.day=today();s.step=4;

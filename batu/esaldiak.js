@@ -435,3 +435,11 @@ berrikuntza|Berria beti hobea?|Berrikuntza onuragarria izan daiteke, baina ez da
     lines:[0,1,2,3].map(k=>expand(form,k&1,k>>1)),recall:[0,1].map(j=>expand(gap,0,j))});
  }
 })();
+
+// The final task replaces the opening instruction, while the scene stays available.
+function HBSceneContext(r){
+ return r.lesson==='aurkeztu'?'Hondartzan zaude. Maialenek ez zaitu ezagutzen.':r.context;
+}
+function HBSceneBrief(r){
+ return 'Hasierako egoera · '+HBSceneContext(r)+'\n\nOrain · '+r.task;
+}
