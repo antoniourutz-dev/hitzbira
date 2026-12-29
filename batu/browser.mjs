@@ -298,10 +298,10 @@ try{
    }
  }
  await p.goto(origin+'/#practice');await p.locator('#hbFind').fill('baldintza');
- const matches=await p.locator('#hbDeep b').innerText();
+ const matches=await p.locator('#hbDeep[aria-busy=false] b').innerText();
  await p.locator('#hbMatches a[href^="#"]').first().click();await p.locator('.hb-return').first().click();
  assert.equal(await p.locator('#hbFind').inputValue(),'baldintza');
- await p.locator('#hbDeep a').first().click();await p.locator('#orHits b').first().waitFor();
+ await p.locator('#hbDeep a').first().click();await p.locator('#orHits[aria-busy=false] b').first().waitFor();
  assert.equal(await p.locator('#orHits b').first().innerText(),matches);
  await p.goto(origin+'/#practice');await p.locator('#hbFind').fill('idazlan');
  assert.equal(await p.locator('#hbMatches a[href="/idazlanak/tailerra/"]').count(),1);

@@ -91,7 +91,7 @@ function rememberOrigin(e){
  if(classroom&&!a.hash.startsWith('#esaldia/'))return;
  if(results&&!a.closest('#orHits')&&!$('hbFind')?.value.trim())return;
  if(results&&(!a.classList.contains('or-card')&&!a.classList.contains('resource')))return;
- originLink={from:location.hash,to:a.hash,classroom:!!classroom,top:window.scrollY,click:a.getAttribute('href')};
+ originLink={from:location.hash,to:a.hash,classroom:!!classroom,top:window.scrollY,click:a.getAttribute('href'),limit:history.state?.hbLimit};
  history.replaceState({...history.state,hbReturn:originLink},'',location.href);
 }
 document.addEventListener('click',rememberOrigin,true);
@@ -232,6 +232,7 @@ function materials(){
   ]],
  ];
  sections.push(['Nire ibilbidea',[
+  ['#practice/azterketak','exam','Azterketa eta errepaso gehiago','Neurrira, ereduak eta koadernoa'],
   ['#sendotu','repeat','Akatsak ulertu','Gramatika, ulermena, mintzamena eta idazmena'],
   ['#akatsak','edit','Adibideetatik praktikara','Akatsak, kontrasteak, kohesioa eta elkarreragina'],
   ['#bidea','grid','Nire plana','Maila, hutsak eta hurrengo berrikuspena'],
@@ -266,6 +267,7 @@ function practice(){
   [studio+'?tutorea='+db.lv,'edit','Idatzi',db.lv+' · Idazketa tutorea']
  ];
  const areas=categories.map(([id,ic,title,sub])=>['#practice/'+id,ic,title,sub]);
+ areas[3][0]='#exam';areas[3][3]='HABE, IVAP, EGA eta HEO';
  areas[0][2]='Elkarrizketak eta istorioak';areas[1][2]='Idazmen-tailerra';
  areas.push(['#hitzak','book','Hiztegia','Hitzak testuan'],['#orriak/'+db.lv,'practice','Ariketa-orriak',db.lv+' · Landu eta zuzendu']);
  const grid=items=>'<div class="grid list">'+items.map(r=>resource(...r)).join('')+'</div>';
@@ -283,20 +285,24 @@ function practice(){
    '<label class="desk-search">'+I('search',21)+'<input type="search" id="hbFind" maxlength="100" aria-label="Bilatu material guztietan" placeholder="Bilatu gaia, esaldia edo zenbakia…"></label></div>'+
    '<div id="hbDeep"></div><div id="hbMatches"></div></section>');
  const field=$('hbFind');field.value=query.slice(0,100);
- let all;
+ let all,updating=false;
  function filterList(){
    if(!field.isConnected)return;
    const term=field.value.trim(),args=new URLSearchParams({q:term}),target=base+(term?'/'+args:'');
    if(location.hash!==target)history.replaceState({},'',target);
    const deep=$('hbDeep'),out=$('hbMatches');
-   deep.innerHTML='';
+   deep.innerHTML='';deep.setAttribute('aria-busy','false');
    if(term){
     if(!all){
-     all=orriak.entries();
-     grammar.live().then(()=>{if(field.isConnected&&field.value.trim()){all=orriak.entries();filterList()}}).catch(()=>{});
+     all=orriak.entries();updating=true;
+     grammar.live().catch(()=>{}).then(()=>{
+      if(!field.isConnected)return;
+      updating=false;all=orriak.entries();filterList();
+     });
     }
     const results=orriak.lookup(all,term),mine=orriak.lookup(all,term,db.lv);
-    deep.innerHTML='<div class="rail"><b role="status">'+results.length+' emaitza</b>'+link('#bilatu/'+args,'Denak eta iragazkiak →','back')+
+    deep.setAttribute('aria-busy',String(updating));
+    deep.innerHTML='<div class="rail"><b role="status">'+(updating?'Bilatzen…':results.length+' emaitza')+'</b>'+link('#bilatu/'+args,'Denak eta iragazkiak →','back')+
       (mine.length?link('#bilatu/'+args+'&l='+db.lv,db.lv+' · '+mine.length,'soft tiny'):'')+'</div>';
     out.innerHTML=assignments(term)+(results.length?grid(results.slice(0,10).map(r=>[r.url,'book',r.title,(r.only?.join(' / ')||r.lv||'A1 – C2')+' · '+r.label]))+
       (results.length>10?link('#bilatu/'+args,'Ikusi '+results.length+' emaitzak →','back'):''):'<p>Saiatu hitz laburrago batekin edo '+link(base,'kendu iragazkia','back')+'.</p>');
@@ -801,7 +807,7 @@ function exam(){
  show(uiTitle('Prestatu azterketa','AZTERKETAK · '+db.lv)+'<div class="rail">'+link('#listen/'+db.lv,'Nire mailan landu · '+db.lv,'soft')+'<small>'+esc(title)+' · '+esc(l)+'</small></div>'+'<div class="rail exams">'+Object.entries(D.exams).map(([k,a])=>btn('org',esc(a[0]),o===k?'primary':'soft',k)).join('')+'</div>'+
  (['HABE','IVAP','EOI'].includes(o)?'<section class="paper"><div class="eyebrow">HITZBIRA · IDAZMENA</div><h2>Idatzi erlojuaren kontra</h2><p>'+({HABE:'A1 eta A2ko praktika. B1, B2 eta C1 mailan, testu bat edo bi. C2 mailan, bitartekotza eta idazlan espezializatua.',IVAP:'C1 · 90 minutu. Administrazio arloko idazkia eta bigarren testu formala, gutxienez 180 hitz bakoitzean.',EOI:'HEO C1 · 100 minutu. Euskarazko bi testu, 120–140 eta 200–235 hitzekoak.'})[o]+'</p><div class="rail">'+link(studio+'?simulazioa='+(o==='HABE'?db.lv:o),'Egin simulazioa'+I('arrow',17),'primary')+(db.lv==='C1'?link(studio+'?eskola=','C1 · 168 ariketa','soft'):link(studio+'?tutorea='+db.lv,db.lv+' · Idazketa tutorea','soft'))+'</div><p class="meta">Praktika propioa · Erlojua, zirriborroa eta autoebaluazioa</p></section>':'')+
  '<section class="paper">'+wrap('<div class="eyebrow">'+esc(l)+' · '+esc(parts)+'</div>',btn('goal',db.exam===o?I('ok')+'Kendu helburua':'Hautatu helburua','soft tiny'))+'<h2>'+esc(title)+'</h2><p>'+description+'</p>'+
- (official?'<div class="grid list">'+[resource('/'+o.toLowerCase()+'/?mode=simulation','time','Irakurmena','Denbora neurtuta'),resource('/idazlanak/?org='+o+'&mode=simulation','edit','Idazmena','Enuntziatua eta kontagailua'),resource('/ahozkoa/?org='+o+'&mode=simulation','mic','Mintzamena','Prestaketa eta azalpena')].join('')+'</div><details id="catalogDetails"><summary>'+'Aukeratu deialdia edo ataza'+'</summary><div id="officialList">…</div></details>':'')+
+ (official?'<div class="grid list">'+[resource('/'+o.toLowerCase()+'/?mode=simulation','time','Irakurmena','Denbora neurtuta'),resource('/idazlanak/?org='+o+'&mode=simulation','edit','Idazmena','Enuntziatua eta kontagailua'),resource('/ahozkoa/?org='+o+'&mode=simulation','mic','Mintzamena','Prestaketa eta azalpena'),resource('#listen/'+db.lv,'ear','Entzumena · '+db.lv,'HitzBiraren praktika · Audioak eta galderak')].join('')+'</div><details id="catalogDetails"><summary>'+'Aukeratu deialdia edo ataza'+'</summary><div id="officialList">…</div></details>':'')+
  (o==='HABE'?'<p class="meta">'+'2026ko C1 irekia · irakurmena 60 min, idazmena 90 min, entzumena 30 min eta mintzamena 40 min.'+'</p>':'')+
  (url?link(url,'Ikusi erreferentzia ofiziala','back'):'')+'</section>'+
  (o==='EOI'?'<section class="paper"><div class="eyebrow">B1 · B2 · C1</div><h2>Bitartekotza</h2><p>Hautatu egoera bat eta eman informazioa beste pertsona bati.</p>'+link('#bitartekotza','Ikusi 6 atazak','primary')+'</section>':'')+
@@ -888,6 +894,7 @@ const bizia=createHBBizia({db,D,B,root,esc,I,link,back,btn,show,save,today,finis
 });
 function route(){
  const restore=originLink?.from===location.hash?originLink:history.state?.hbReturn;
+ if(restore?.from===location.hash&&restore.limit)history.replaceState({...history.state,hbLimit:restore.limit},'',location.href);
  if(restore?.from===location.hash&&!restore.classroom)requestAnimationFrame(()=>{
   if(restore.from!==location.hash)return;
   const hit=[...root.querySelectorAll('#hbMatches a,#orHits a')].find(a=>a.getAttribute('href')===restore.click);

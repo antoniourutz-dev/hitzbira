@@ -212,7 +212,10 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
  const types={fitxa:'Gramatika',orria:'Ariketa-orriak',audio:'Entzumena',text:'Irakurmena',med:'Bitartekotza',bizia:'Esaldi bizia',lab:'Beste baliabideak'};
  const fold=s=>String(s||'').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  const synonyms=['idazmena escritura idazlan','deklinabidea declinacion kasuak','ahozkoa oral mintzamena','aditzak verbos aditza','bitartekotza mediacion','entzumena escucha audio','irakurmena lectura','ariketak ejercicios','gramatika gramatica','partitiboa partitivo','lokailuak conectores','baldintza condicional','erlatiboa relativo','izenordainak pronombres','nork ergativo','nori dativo','galdegaia foco','nahiz aunque kontzesioa','ortografia idazkera','hitzordena orden','juntagailuak conjunciones'].map(x=>x.split(' '));
+ let cached;
  function entries(){
+  const source=g.catalogue();
+  if(cached?.source===source&&cached.level===db.lv&&cached.minutes===db.minutes)return cached.rows;
   const rows=[];
   const add=(url,lv,type,title,info,...tags)=>{
    const label=types[type],head=fold(title),body=fold([label,lv,info,...tags].join(' '));
@@ -236,6 +239,7 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
    add(url,only?.length===1?only[0]:'','lab',title,info,section);
    rows[rows.length-1].only=only;
   }
+  cached={rows,source,level:db.lv,minutes:db.minutes};
   return rows;
  }
  function lookup(all,raw,lv='',type=''){
@@ -243,7 +247,7 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
    const bits=q?q.split(' ').map(w=>['banu','nuke'].includes(w)?[w,'baldintza','hipotesia']:synonyms.find(a=>a.includes(w))||[w]):[];
    const numeric=/^\d+(?:\.\d+)+b?$/.test(raw);
    const rank=r=>{
-    if(numeric)return r.type==='orria'&&pages.get(r.url.slice(7))?.tags.includes(raw)?-1:r.info.startsWith('§ '+raw+' ')?0:99;
+    if(numeric)return r.type==='orria'&&pages.get(r.url.slice(7))?.tags.includes(raw)?-1:r.info?.startsWith('§ '+raw+' ')?0:99;
     if(!bits.every(a=>a.some(w=>r.head.includes(w)||r.body.includes(w))))return 99;
     const bonus=r.lv===db.lv?-1:0;
     if(!q)return (r.type==='orria'?0:2)+bonus;
@@ -252,6 +256,12 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
    const rows=all.filter(r=>(!lv||(r.only?r.only.includes(lv):!r.lv||r.lv===lv))&&(!type||r.type===type)).map(r=>[rank(r),r]).filter(([k])=>k<99).sort(([a],[b])=>a-b).map(([,r])=>r);
    // Show a route into each skill before listing more hits in a single large category.
    const first=type||numeric?[]:[...new Map([...rows].reverse().map(r=>[r.type,r])).values()].sort((a,b)=>rows.indexOf(a)-rows.indexOf(b));
+   // Topic searches start with an explanation, a worksheet and a scene.
+   // Preserve the original order for numbers and free-text queries.
+   if(/\b(baldintza\w*|condicional|banu|nuke|hipotesia)\b/.test(q)){
+    const order=['fitxa','orria','bizia','text','audio','med','lab'];
+    first.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));
+   }
    return first.concat(rows.filter(r=>!first.includes(r)));
  }
  function search(arg){
@@ -271,6 +281,7 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
    if(location.hash!==target)history.replaceState({},'',target);
    const results=lookup(all,raw,lv,type);
    out.innerHTML='<div class="or-tools"><b role="status">'+results.length+' emaitza</b>'+(!lv?link('#bilatu/'+new URLSearchParams({q:raw,l:db.lv,t:type}),'Nire maila · '+db.lv,'back'):'')+
+    (lv?link('#bilatu/'+new URLSearchParams({q:raw,t:type}),'Maila guztietan bilatu','back'):'')+
     (raw?link('#lib/q='+encodeURIComponent(raw),'Gramatikako aurkibidean bilatu','back'):'')+'</div>'+
     (results.length?'<div class="or-cards">'+results.slice(0,limit).map(r=>link(r.url,'<small>'+esc((r.only?.join(' / ')||r.lv||'A1 – C2')+' · '+r.label)+'</small><strong>'+esc(strip(r.title))+'</strong><span>'+esc(cut(r.info))+'</span>','or-card')).join('')+'</div>':'<p>Saiatu hitz laburrago batekin edo '+link('#bilatu','kendu iragazkiak','back')+'.</p>')+
     (results.length>limit?'<button id="orMore" class="soft" type="button">Gehiago ikusi · '+(results.length-limit)+'</button>':'');
@@ -278,7 +289,12 @@ function HBOrriak({materials=()=>[],g,B,D,db,root,store,show,back,esc,link,btn,I
   }
   form.oninput=()=>{limit=24;draw()};form.onsubmit=e=>{e.preventDefault();draw();out.querySelector('a.or-card')?.focus()};
   form.onreset=e=>{e.preventDefault();go('bilatu')};
-  draw();g.live().then(()=>{if(form.isConnected){all=entries();draw()}}).catch(()=>{});
+  out.setAttribute('aria-busy','true');
+  draw();g.live().catch(()=>{}).then(()=>{
+   if(!form.isConnected)return;
+   const current=entries();if(current!==all){all=current;draw()}
+   out.setAttribute('aria-busy','false');
+  });
  }
  function entry(){
   return '<nav class="or-entry" aria-label="Ikasmateriala">'+link('#bilatu',I('search')+'Bilatu gaia, adibidea edo ariketa','or-find')+link('#orriak/'+db.lv,I('practice',18)+'Ariketa-orriak · '+db.lv,'primary')+'</nav>';
